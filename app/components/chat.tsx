@@ -35,6 +35,7 @@ import { useMessageScroll } from "../hooks/useMessageScroll";
 import { useQueuedMessageDelivery } from "@/app/hooks/useQueuedMessageDelivery";
 import { useChatHandlers } from "../hooks/useChatHandlers";
 import { useGlobalState } from "../contexts/GlobalState";
+import { useI18n } from "../contexts/I18nContext";
 import { resolveFreeDesktopSandboxPreference } from "@/lib/activation/free-desktop-sandbox";
 import { useComposerInput } from "../contexts/ComposerState";
 import { useChatRoutePresentation } from "../contexts/ChatRoutePresentationContext";
@@ -514,6 +515,7 @@ export const Chat = ({ autoResume }: { autoResume: boolean }) => {
 };
 
 const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
+  const { t } = useI18n();
   const convex = useConvex();
   const { sendDisabledReason: connectionSendDisabledReason } =
     useSelectedComputerConnection();
@@ -2342,7 +2344,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
       try {
         const newChatId = await branchChatMutation({ messageId });
         if (!newChatId) {
-          toast.error("That message is no longer available to branch.");
+          toast.error(t("chat.branchUnavailable"));
           return;
         }
         initializeChat(newChatId);
@@ -2352,7 +2354,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
         toast.error(getBranchErrorMessage(error));
       }
     },
-    [branchChatMutation, initializeChat, router],
+    [branchChatMutation, initializeChat, router, t],
   );
 
   const isRouteTransitioning =

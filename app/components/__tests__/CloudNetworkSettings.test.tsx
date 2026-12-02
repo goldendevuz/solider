@@ -1,3 +1,16 @@
+jest.mock("@/app/contexts/I18nContext", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { translate } = require("@/lib/i18n/translate");
+  return {
+    useI18n: () => ({
+      locale: "en",
+      setLocale: () => {},
+      t: (key: string, params?: Record<string, string | number>) =>
+        translate("en", key, params),
+    }),
+  };
+});
+
 import {
   render,
   screen,

@@ -5,6 +5,20 @@ import type { ComponentProps } from "react";
 import { FileUrlCacheProvider } from "@/app/contexts/FileUrlCacheContext";
 import { FilePartRenderer } from "../FilePartRenderer";
 
+jest.mock("@/app/contexts/I18nContext", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { translate } = require("@/lib/i18n/translate");
+  return {
+    I18nProvider: ({ children }: { children: unknown }) => children,
+    useI18n: () => ({
+      locale: "en",
+      setLocale: () => {},
+      t: (key: string, params?: Record<string, string | number>) =>
+        translate("en", key, params),
+    }),
+  };
+});
+
 jest.mock("next/image", () => ({
   __esModule: true,
   default: ({ alt, src, ...props }: any) => {

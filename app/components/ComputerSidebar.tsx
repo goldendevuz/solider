@@ -21,6 +21,7 @@ import {
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import type { UIMessage } from "ai";
 import { useGlobalState } from "../contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { ComputerCodeBlock } from "./ComputerCodeBlock";
 import { TerminalCodeBlock } from "./TerminalCodeBlock";
 import { ExpandedTerminalButton } from "./ExpandedTerminalButton";
@@ -100,12 +101,17 @@ interface ComputerSidebarProps {
 
 const DiffView = dynamic(() => import("./DiffView").then((m) => m.DiffView), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-      Loading diff...
-    </div>
-  ),
+  loading: () => <DiffViewLoading />,
 });
+
+const DiffViewLoading = () => {
+  const { t } = useI18n();
+  return (
+    <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+      {t("computerSidebar.loadingDiff")}
+    </div>
+  );
+};
 
 const formatFileSize = (sizeBytes?: number): string | null => {
   if (typeof sizeBytes !== "number") return null;
@@ -123,6 +129,7 @@ const SidebarPreviewImage = ({
   file: FilePart & { page?: number };
   label: string;
 }) => {
+  const { t } = useI18n();
   const getFileUrlAction = useAction(api.s3Actions.getFileUrlAction);
   const fileUrlCache = useFileUrlCacheContext();
   const [fileUrl, setFileUrl] = useState<string | null>(() => {
@@ -166,7 +173,7 @@ const SidebarPreviewImage = ({
           if (url) {
             setFileUrl(url);
           } else {
-            setError("Preview URL unavailable");
+            setError(t("computerSidebar.previewUrlUnavailable"));
           }
         }
       } catch (fetchError) {
@@ -174,7 +181,7 @@ const SidebarPreviewImage = ({
           setError(
             fetchError instanceof Error
               ? fetchError.message
-              : "Failed to load preview",
+              : t("computerSidebar.failedToLoadPreview"),
           );
         }
       }
@@ -185,7 +192,7 @@ const SidebarPreviewImage = ({
     return () => {
       cancelled = true;
     };
-  }, [file.fileId, file.url, fileUrlCache, getFileUrlAction]);
+  }, [file.fileId, file.url, fileUrlCache, getFileUrlAction, t]);
 
   if (error) {
     return (
@@ -198,7 +205,7 @@ const SidebarPreviewImage = ({
   if (!fileUrl) {
     return (
       <div className="flex min-h-[180px] w-full items-center justify-center px-4 text-center text-xs text-muted-foreground">
-        Loading preview...
+        {t("computerSidebar.loadingPreview")}
       </div>
     );
   }
@@ -210,7 +217,7 @@ const SidebarPreviewImage = ({
           type="button"
           className="group relative block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           onClick={() => setViewerOpen(true)}
-          aria-label={`View ${label} in full size`}
+          aria-label={t("computerSidebar.viewFullSize", { label })}
         >
           <Image
             src={fileUrl}
@@ -242,16 +249,28 @@ const SidebarPreviewImage = ({
 };
 
 const ViewFileSummary = ({ file }: { file: NonNullable<SidebarContent> }) => {
+  const { t } = useI18n();
   if (!isSidebarFile(file)) return null;
 
   const filename = file.filename || file.path.split("/").pop() || file.path;
-  const kindLabel = file.kind === "pdf" ? "PDF" : "Image";
+  const kindLabel =
+    file.kind === "pdf" ? t("computerSidebar.pdf") : t("computerSidebar.image");
   const sizeLabel = formatFileSize(file.sizeBytes);
   const metadata = [file.mediaType, sizeLabel].filter(Boolean).join(" | ");
 
   const pageSummary =
     file.renderedPages && file.renderedPages.length > 0
-      ? `Page${file.renderedPages.length === 1 ? "" : "s"} ${file.renderedPages.join(", ")}${file.pageCount ? ` of ${file.pageCount}` : ""}${file.truncatedPages && file.renderedPageLimit ? ` | first ${file.renderedPageLimit} shown` : ""}`
+      ? t("computerSidebar.pageSummary", {
+          pages: file.renderedPages.join(", "),
+          count: file.renderedPages.length,
+          pageCount: file.pageCount
+            ? ` ${t("computerSidebar.ofPageCount", { count: file.pageCount })}`
+            : "",
+          truncated:
+            file.truncatedPages && file.renderedPageLimit
+              ? ` | ${t("computerSidebar.firstPagesShown", { count: file.renderedPageLimit })}`
+              : "",
+        })
       : null;
 
   if (file.previewFiles && file.previewFiles.length > 0) {
@@ -267,7 +286,10 @@ const ViewFileSummary = ({ file }: { file: NonNullable<SidebarContent> }) => {
               file={previewFile}
               label={
                 previewFile.page
-                  ? `${filename} page ${previewFile.page}`
+                  ? t("computerSidebar.filenamePage", {
+                      filename,
+                      page: previewFile.page,
+                    })
                   : filename
               }
             />
@@ -289,7 +311,7 @@ const ViewFileSummary = ({ file }: { file: NonNullable<SidebarContent> }) => {
             )}
           </div>
           <div className="text-sm font-medium text-foreground">
-            Viewed {kindLabel.toLowerCase()} file
+            {t("computerSidebar.viewedFile", { kind: kindLabel.toLowerCase() })}
           </div>
           <div className="mt-1 break-words font-mono text-xs text-muted-foreground">
             {filename}
@@ -312,7 +334,9 @@ const ViewFileSummary = ({ file }: { file: NonNullable<SidebarContent> }) => {
           )}
           {!file.error && file.previewError && (
             <div className="mt-4 rounded-md border border-border bg-background/70 px-3 py-2 text-left text-xs text-muted-foreground">
-              Preview unavailable: {file.previewError}
+              {t("computerSidebar.previewUnavailable", {
+                error: file.previewError,
+              })}
             </div>
           )}
         </div>
@@ -338,6 +362,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
   onBrowserContinue,
   onTakeoverRequestConsumed,
 }) => {
+  const { t } = useI18n();
   const computerSidebarOverlay = useComputerSidebarOverlay();
   const [isExpanded, setIsExpanded] = useState(false);
   const isFullscreen = isExpanded && !computerSidebarOverlay;
@@ -548,12 +573,12 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
   const toolName = getToolName(displayContent);
   const displayTarget = getDisplayTarget(displayContent);
   const headerTitle = isFinding
-    ? "Finding"
+    ? t("computerSidebar.finding")
     : isToolError
-      ? "Tool details"
+      ? t("computerSidebar.toolDetails")
       : isProxy
-        ? "Solider\u2019s Proxy"
-        : "Solider\u2019s Computer";
+        ? t("computerSidebar.soliderProxy")
+        : t("computerSidebar.soliderComputer");
 
   const handleClose = () => {
     setIsExpanded(false);
@@ -638,7 +663,9 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                       onClick={() => setIsExpanded((expanded) => !expanded)}
                       className="hidden desktop:inline-flex w-7 h-7 relative rounded-md items-center justify-center cursor-pointer hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       aria-label={
-                        isFullscreen ? "Exit full screen" : "Expand sidebar"
+                        isFullscreen
+                          ? t("computerSidebar.exitFullScreen")
+                          : t("computerSidebar.expandSidebar")
                       }
                       aria-pressed={isFullscreen}
                     >
@@ -656,7 +683,9 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    {isFullscreen ? "Exit full screen" : "Full screen"}
+                    {isFullscreen
+                      ? t("computerSidebar.exitFullScreen")
+                      : t("computerSidebar.fullScreen")}
                   </TooltipContent>
                 </Tooltip>
               )}
@@ -667,7 +696,9 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                     onClick={handleClose}
                     className="w-7 h-7 relative rounded-md inline-flex items-center justify-center gap-2.5 cursor-pointer hover:bg-muted/50 transition-colors"
                     aria-label={
-                      usesCloseAction ? "Close details" : "Minimize sidebar"
+                      usesCloseAction
+                        ? t("computerSidebar.closeDetails")
+                        : t("computerSidebar.minimizeSidebar")
                     }
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -691,7 +722,9 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                   </button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  {usesCloseAction ? "Close" : "Minimize"}
+                  {usesCloseAction
+                    ? t("computerSidebar.close")
+                    : t("computerSidebar.minimize")}
                 </TooltipContent>
               </Tooltip>
             </div>
@@ -702,18 +735,18 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                 className="shrink-0 whitespace-nowrap"
                 title={
                   isToolError
-                    ? `${toolName} needs attention`
-                    : `Solider is using ${toolName}`
+                    ? t("computerSidebar.toolNeedsAttention", { toolName })
+                    : t("computerSidebar.soliderUsingTool", { toolName })
                 }
               >
                 {isToolError ? (
                   <>
-                    <span className="text-foreground">{toolName}</span> needs
-                    attention
+                    <span className="text-foreground">{toolName}</span>{" "}
+                    {t("computerSidebar.needsAttention")}
                   </>
                 ) : (
                   <>
-                    Solider is using{" "}
+                    {t("computerSidebar.soliderIsUsing")}
                     <span className="text-foreground">{toolName}</span>
                   </>
                 )}
@@ -759,13 +792,13 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                 role="alert"
                 className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
               >
-                <span>Live updates disconnected.</span>
+                <span>{t("computerSidebar.liveUpdatesDisconnected")}</span>
                 <button
                   type="button"
                   onClick={realtimeRecovery.onRetry}
                   className="shrink-0 font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Reconnect
+                  {t("computerSidebar.reconnect")}
                 </button>
               </div>
             )}
@@ -780,7 +813,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                 <div className="flex items-center gap-2">
                   {isProxy ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
-                      Proxy
+                      {t("computerSidebar.proxy")}
                     </div>
                   ) : isTerminal ? (
                     <Terminal
@@ -789,27 +822,27 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                     />
                   ) : isWebSearch ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium text-center">
-                      Search
+                      {t("computerSidebar.search")}
                     </div>
                   ) : isNotes ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
-                      Notes
+                      {t("computerSidebar.notes")}
                     </div>
                   ) : isFinding ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
-                      Vulnerability report
+                      {t("computerSidebar.vulnerabilityReport")}
                     </div>
                   ) : isToolError ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
-                      Error details
+                      {t("computerSidebar.errorDetails")}
                     </div>
                   ) : isSharedFiles ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
-                      Shared Files
+                      {t("computerSidebar.sharedFiles")}
                     </div>
                   ) : isFile && resolvedFile?.action === "searching" ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
-                      Search Results
+                      {t("computerSidebar.searchResults")}
                     </div>
                   ) : isFile && resolvedFile ? (
                     <div className="max-w-[250px] truncate text-muted-foreground text-sm font-medium">
@@ -965,13 +998,13 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                             {sidebarContent.isSearching ? (
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  Searching...
+                                  {t("computerSidebar.searching")}
                                 </div>
                               </div>
                             ) : sidebarContent.results.length === 0 ? (
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  No results found
+                                  {t("computerSidebar.noResultsFound")}
                                 </div>
                               </div>
                             ) : (
@@ -1011,13 +1044,13 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                             sidebarContent.files.length === 0 ? (
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  Preparing files...
+                                  {t("computerSidebar.preparingFiles")}
                                 </div>
                               </div>
                             ) : sidebarContent.files.length === 0 ? (
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  No files shared
+                                  {t("computerSidebar.noFilesShared")}
                                 </div>
                               </div>
                             ) : (
@@ -1057,7 +1090,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                             {sidebarContent.isExecuting ? (
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  Processing...
+                                  {t("computerSidebar.processing")}
                                 </div>
                               </div>
                             ) : sidebarContent.action === "update" &&
@@ -1067,7 +1100,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                                 {sidebarContent.original && (
                                   <div>
                                     <div className="text-xs text-muted-foreground font-medium mb-2">
-                                      Before
+                                      {t("computerSidebar.before")}
                                     </div>
                                     <div className="bg-muted/30 rounded-md p-3">
                                       <div className="flex items-center gap-2 mb-1">
@@ -1103,7 +1136,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                                 )}
                                 <div>
                                   <div className="text-xs text-muted-foreground font-medium mb-2">
-                                    After
+                                    {t("computerSidebar.after")}
                                   </div>
                                   <div className="bg-muted/30 rounded-md p-3">
                                     <div className="flex items-center gap-2 mb-1">
@@ -1141,14 +1174,15 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                               // Delete action: show confirmation
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  Note &quot;{sidebarContent.affectedTitle}
-                                  &quot; deleted
+                                  {t("computerSidebar.noteDeleted", {
+                                    title: sidebarContent.affectedTitle ?? "",
+                                  })}
                                 </div>
                               </div>
                             ) : sidebarContent.notes.length === 0 ? (
                               <div className="flex items-center justify-center py-8">
                                 <div className="text-muted-foreground text-sm">
-                                  No notes found
+                                  {t("computerSidebar.noNotesFound")}
                                 </div>
                               </div>
                             ) : (
@@ -1205,7 +1239,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                         ? "text-muted-foreground/30 cursor-not-allowed"
                         : "text-muted-foreground hover:text-blue-500"
                     }`}
-                    aria-label="Previous tool execution"
+                    aria-label={t("computerSidebar.previousToolExecution")}
                   >
                     <SkipBack size={16} />
                   </button>
@@ -1218,7 +1252,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                         ? "text-muted-foreground/30 cursor-not-allowed"
                         : "text-muted-foreground hover:text-blue-500"
                     }`}
-                    aria-label="Next tool execution"
+                    aria-label={t("computerSidebar.nextToolExecution")}
                   >
                     <SkipForward size={16} />
                   </button>
@@ -1259,7 +1293,10 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                         aria-valuemin={0}
                         aria-valuemax={maxIndex}
                         aria-valuenow={currentIndex}
-                        aria-label={`Tool execution ${currentIndex + 1} of ${toolExecutions.length}`}
+                        aria-label={t("computerSidebar.toolExecutionPosition", {
+                          current: currentIndex + 1,
+                          total: toolExecutions.length,
+                        })}
                         className="relative block h-[14px] w-[14px] rounded-full bg-blue-500 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 border-2 border-background drop-shadow-[0px_1px_4px_rgba(0,0,0,0.06)]"
                       ></span>
                     </span>
@@ -1289,11 +1326,11 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                       onClick={handleJumpToLive}
                       className="h-10 px-4 border border-border flex items-center gap-2 bg-background hover:bg-muted shadow-[0px_5px_16px_0px_rgba(0,0,0,0.1),0px_0px_1.25px_0px_rgba(0,0,0,0.1)] rounded-full cursor-pointer absolute left-[50%] translate-x-[-50%]"
                       style={{ bottom: "calc(100% + 10px)" }}
-                      aria-label="Jump to live"
+                      aria-label={t("computerSidebar.jumpToLive")}
                     >
                       <Play size={16} className="text-foreground" />
                       <span className="text-foreground text-sm font-medium">
-                        Jump to live
+                        {t("computerSidebar.jumpToLive")}
                       </span>
                     </button>
                   )}
@@ -1325,6 +1362,7 @@ const SubagentComputerSidebar = ({
   origin: SidebarSubagentOrigin;
   sidebarContent: SidebarContent;
 }) => {
+  const { t } = useI18n();
   const run = useQuery(api.subagents.getOwned, {
     subagentId: origin.subagentId,
   });
@@ -1433,7 +1471,7 @@ const SubagentComputerSidebar = ({
       pinHistoricalNavigation
       onFollowingLiveChange={handleFollowingLiveChange}
       backNavigation={{
-        label: "Back to subagent",
+        label: t("computerSidebar.backToSubagent"),
         onBack: returnToSubagent,
       }}
       realtimeRecovery={

@@ -16,6 +16,7 @@ import {
 import { ShareDialog } from "./ShareDialog";
 import { navigateToAuth } from "@/app/hooks/useTauri";
 import { formatTaskTitle } from "@/app/utils/task-ui-copy";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ChatHeaderProps {
   hasMessages: boolean;
@@ -47,6 +48,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   isChatNotFound = false,
   branchedFromChatTitle,
 }) => {
+  const { t } = useI18n();
   const { user, loading } = useAuth();
   const {
     toggleChatSidebar,
@@ -106,7 +108,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                       size="default"
                       className="min-w-[74px] rounded-[10px]"
                     >
-                      Sign in
+                      {t("chatHeader.signIn")}
                     </Button>
                     <Button
                       onClick={() => navigateToAuth("/signup")}
@@ -114,7 +116,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                       size="default"
                       className="min-w-16 rounded-[10px]"
                     >
-                      Sign up
+                      {t("chatHeader.signUp")}
                     </Button>
                   </>
                 )}
@@ -129,7 +131,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Toggle task sidebar"
+                  aria-label={t("chatHeader.toggleTaskSidebar")}
                   onClick={toggleChatSidebar}
                   className="h-7 w-7 mr-2"
                 >
@@ -147,7 +149,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                     size="sm"
                     className="rounded-[10px]"
                   >
-                    Sign in
+                    {t("chatHeader.signIn")}
                   </Button>
                   <Button
                     onClick={() => navigateToAuth("/signup")}
@@ -155,7 +157,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                     size="sm"
                     className="rounded-[10px]"
                   >
-                    Sign up
+                    {t("chatHeader.signUp")}
                   </Button>
                 </>
               )}
@@ -185,7 +187,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Open sidebar"
+                  aria-label={t("chatHeader.openSidebar")}
                   onClick={toggleChatSidebar}
                   className="h-7 w-7 flex-shrink-0 md:hidden"
                 >
@@ -206,13 +208,13 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                             </TooltipTrigger>
                             <TooltipContent>
                               <p className="text-xs">
-                                Branched from: {branchedFromChatTitle}
+                                {t("chatHeader.branchedFrom", { title: branchedFromChatTitle })}
                               </p>
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
                       )}
-                      {taskTitle || (isExistingChat ? " " : "New Task")}
+                      {taskTitle || (isExistingChat ? " " : t("chatHeader.newTask"))}
                     </>
                   )}
                 </span>
@@ -221,7 +223,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             <div className="flex items-center gap-2 flex-shrink-0">
               {/* Share button stays in the desktop layout so title loading does not shift it. */}
               <button
-                aria-label="Share"
+                aria-label={t("chatHeader.share")}
                 data-testid="share-chat-button"
                 onClick={() => setShowShareDialog(true)}
                 className={`relative flex-shrink-0 rounded-full h-[34px] px-3 py-0 text-sm font-medium transition-colors hover:bg-[#ffffff1a] max-md:hidden ${
@@ -232,14 +234,14 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
               >
                 <div className="flex w-full items-center justify-center gap-1.5">
                   <Share className="h-4 w-4 -ms-0.5" />
-                  Share
+                  {t("chatHeader.share")}
                 </div>
               </button>
               {isMobile && isInChat && showSidebarToggle && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Start new task"
+                  aria-label={t("chatHeader.startNewTask")}
                   onClick={handleNewChat}
                   className="h-7 w-7"
                 >

@@ -18,6 +18,7 @@ import { FilePart, FilePartRendererProps } from "@/types/file";
 import { toast } from "sonner";
 import { useFileUrlCacheContext } from "../contexts/FileUrlCacheContext";
 import { isTauriEnvironment, openDownloadsFolder } from "../hooks/useTauri";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const FilePartRendererComponent = ({
   part,
@@ -25,6 +26,7 @@ const FilePartRendererComponent = ({
   messageId,
   totalFileParts = 1,
 }: FilePartRendererProps) => {
+  const { t } = useI18n();
   const getFileUrlAction = useAction(api.s3Actions.getFileUrlAction);
   const fileUrlCache = useFileUrlCacheContext();
   // Use ref to access cache without adding to useEffect dependencies
@@ -99,7 +101,7 @@ const FilePartRendererComponent = ({
           const url = await getFileUrlAction({ fileId: part.fileId });
           if (!url) {
             setFileUrl(null);
-            setUrlError("File not available");
+            setUrlError(t("filePart.unavailable"));
             return;
           }
 
@@ -114,10 +116,10 @@ const FilePartRendererComponent = ({
             error instanceof ConvexError
               ? (error.data as { message?: string })?.message ||
                 error.message ||
-                "Failed to load file"
+                t("filePart.loadFailed")
               : error instanceof Error
                 ? error.message
-                : "Failed to load file";
+                : t("filePart.loadFailed");
           setUrlError(errorMessage);
           toast.error(errorMessage);
         }
@@ -135,7 +137,7 @@ const FilePartRendererComponent = ({
     // Note: fileUrl is intentionally not in deps - we check it inside the effect
     // fileUrlCacheRef is a ref, so it doesn't need to be in deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [part.url, part.fileId, part.mediaType, getFileUrlAction]);
+  }, [part.url, part.fileId, part.mediaType, getFileUrlAction, t]);
 
   const handleDownload = useCallback(async (url: string, fileName: string) => {
     try {
@@ -154,22 +156,22 @@ const FilePartRendererComponent = ({
       URL.revokeObjectURL(blobUrl);
 
       if (isTauriEnvironment()) {
-        toast.success(`Downloaded ${fileName}`, {
-          description: "Saved to Downloads folder",
+        toast.success(t("filePart.downloaded", { name: fileName }), {
+          description: t("filePart.savedToDownloads"),
           action: {
-            label: "Show in folder",
+            label: t("filePart.showInFolder"),
             onClick: () => openDownloadsFolder(),
           },
         });
       }
     } catch (error) {
       console.error("Error downloading file:", error);
-      toast.error("Failed to download file");
+      toast.error(t("filePart.downloadFailed"));
       window.open(url, "_blank", "noopener,noreferrer");
     } finally {
       setDownloadingFile(false);
     }
-  }, []);
+  }, [t]);
 
   const handleNonImageFileClick = useCallback(
     async (fileName: string) => {
@@ -212,8 +214,8 @@ const FilePartRendererComponent = ({
           setFileUrl(url);
           await handleDownload(url, fileName);
         } else {
-          setUrlError("Failed to get download URL");
-          toast.error("Failed to get download URL");
+          setUrlError(t("filePart.downloadUrlFailed"));
+          toast.error(t("filePart.downloadUrlFailed"));
         }
       } catch (error) {
         console.error("Failed to fetch download URL:", error);
@@ -221,15 +223,15 @@ const FilePartRendererComponent = ({
           error instanceof ConvexError
             ? (error.data as { message?: string })?.message ||
               error.message ||
-              "Failed to fetch download URL"
+              t("filePart.fetchDownloadUrlFailed")
             : error instanceof Error
               ? error.message
-              : "Failed to fetch download URL";
+              : t("filePart.fetchDownloadUrlFailed");
         setUrlError(errorMessage);
         toast.error(errorMessage);
       }
     },
-    [fileUrl, handleDownload, part.fileId, part.url, getFileUrlAction],
+    [fileUrl, handleDownload, part.fileId, part.url, getFileUrlAction, t],
   );
 
   // Memoize file preview component to prevent unnecessary re-renders
@@ -278,7 +280,7 @@ const FilePartRendererComponent = ({
             disabled={downloadingFile}
             className="group p-2 w-full max-w-80 min-w-64 border rounded-lg bg-background hover:bg-secondary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             type="button"
-            aria-label={`Download ${fileName}`}
+            aria-label={t("filePart.download", { name: fileName })}
           >
             {content}
           </button>
@@ -296,7 +298,7 @@ const FilePartRendererComponent = ({
     };
     PreviewCard.displayName = "FilePreviewCard";
     return PreviewCard;
-  }, [handleNonImageFileClick, downloadingFile]);
+  }, [handleNonImageFileClick, downloadingFile, t]);
 
   // Memoize ConvexFilePart to prevent unnecessary re-renders
   const ConvexFilePart = memo(
@@ -307,7 +309,7 @@ const FilePartRendererComponent = ({
           <FilePreviewCard
             partId={partId}
             icon={<AlertCircle className="h-6 w-6 text-red-500" />}
-            fileName={part.name || part.filename || "Unknown file"}
+            fileName={part.name || part.filename || t("filePart.unknownFile")}
             subtitle={urlError}
             url={undefined}
             fileId={undefined}
@@ -321,7 +323,7 @@ const FilePartRendererComponent = ({
       if (part.storage === "local-desktop") {
         return (
           <LocalFilePreviewCard
-            fileName={part.name || part.filename || "Local file"}
+            fileName={part.name || part.filename || t("filePart.localFile")}
           />
         );
       }
@@ -332,8 +334,8 @@ const FilePartRendererComponent = ({
           <FilePreviewCard
             partId={partId}
             icon={<AlertCircle className="h-6 w-6 text-red-500" />}
-            fileName={part.name || part.filename || "Unknown file"}
-            subtitle="File not available"
+            fileName={part.name || part.filename || t("filePart.unknownFile")}
+            subtitle={t("filePart.unavailable")}
             url={undefined}
             fileId={undefined}
           />
@@ -353,7 +355,9 @@ const FilePartRendererComponent = ({
               <div key={partId} className="overflow-hidden rounded-lg">
                 <div
                   className={`${loadingClass} bg-token-main-surface-secondary text-token-text-tertiary relative flex items-center justify-center overflow-hidden rounded-lg`}
-                  aria-label={`Loading ${part.name || part.filename || "image"}`}
+                  aria-label={t("filePart.loading", {
+                    name: part.name || part.filename || t("filePart.image"),
+                  })}
                   role="status"
                 >
                   <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -366,15 +370,17 @@ const FilePartRendererComponent = ({
             <FilePreviewCard
               partId={partId}
               icon={<AlertCircle className="h-6 w-6 text-red-500" />}
-              fileName={part.name || part.filename || "Unknown image"}
-              subtitle="Image URL not available"
+              fileName={part.name || part.filename || t("filePart.unknownImage")}
+              subtitle={t("filePart.imageUrlUnavailable")}
               url={undefined}
               fileId={undefined}
             />
           );
         }
 
-        const altText = part.name || `Uploaded image ${partIndex + 1}`;
+        const altText =
+          part.name ||
+          t("filePart.uploadedImage", { number: partIndex + 1 });
         const isMultipleImages = totalFileParts > 1;
 
         // Different styling for single vs multiple images
@@ -402,7 +408,7 @@ const FilePartRendererComponent = ({
                   setSelectedImage({ src: actualUrl, alt: altText })
                 }
                 className={buttonClass}
-                aria-label={`View ${altText} in full size`}
+                aria-label={t("filePart.viewFullSize", { name: altText })}
                 type="button"
               >
                 <Image
@@ -424,8 +430,8 @@ const FilePartRendererComponent = ({
         <FilePreviewCard
           partId={partId}
           icon={<File className="h-6 w-6 text-white" />}
-          fileName={part.name || part.filename || "Document"}
-          subtitle="Document"
+          fileName={part.name || part.filename || t("filePart.document")}
+          subtitle={t("filePart.document")}
           url={actualUrl}
           fileId={part.fileId}
         />
@@ -454,8 +460,8 @@ const FilePartRendererComponent = ({
       <FilePreviewCard
         partId={partId}
         icon={<File className="h-6 w-6 text-white" />}
-        fileName={part.name || part.filename || "Unknown file"}
-        subtitle="Document"
+        fileName={part.name || part.filename || t("filePart.unknownFile")}
+        subtitle={t("filePart.document")}
         url={part.url}
         fileId={part.fileId}
       />
