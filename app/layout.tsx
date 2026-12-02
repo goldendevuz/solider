@@ -7,6 +7,12 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalStateProvider } from "./contexts/GlobalState";
+import { I18nProvider } from "./contexts/I18nContext";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  pickLocaleFromAcceptLanguage,
+} from "@/lib/i18n/locales";
 import { AgentAutoReviewAvailabilityProvider } from "./contexts/AgentAutoReviewAvailabilityContext";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { TodoBlockProvider } from "./contexts/TodoBlockContext";
@@ -146,6 +152,10 @@ export default async function RootLayout({
     cookieStore.get(FIRST_TOUCH_ATTRIBUTION_COOKIE_NAME)?.value,
   );
   const countryCode = countryCodeFromHeaders(requestHeaders);
+  const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(cookieLocale)
+    ? cookieLocale
+    : pickLocaleFromAcceptLanguage(requestHeaders.get("accept-language"));
   const analyticsConsent = getAnalyticsConsentDecision({
     cookieValue: cookieStore.get(ANALYTICS_CONSENT_COOKIE_NAME)?.value,
     countryCode,
@@ -155,6 +165,7 @@ export default async function RootLayout({
   });
 
   const content = (
+    <I18nProvider initialLocale={locale}>
     <GlobalStateProvider>
       <AnalyticsConsentManager
         consentRequired={analyticsConsent.consentRequired}
@@ -178,11 +189,12 @@ export default async function RootLayout({
         </AgentAutoReviewAvailabilityProvider>
       </AnalyticsConsentManager>
     </GlobalStateProvider>
+    </I18nProvider>
   );
 
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} dark h-full`}
       suppressHydrationWarning
     >

@@ -1,5 +1,10 @@
 import { createProviderFallbackFetch } from "./provider-fallback";
 import {
+  OPENROUTER_MODELS_PER_REQUEST,
+  createPoolFailoverFetch,
+  parsePool,
+} from "./openrouter-pool-failover";
+import {
   DEEPSEEK_1017_MODEL_KEY,
   DEEPSEEK_1017_SLUG,
   DEEPSEEK_1017_CANONICAL_SLUG,
@@ -1276,8 +1281,18 @@ export const createOpenRouterPatchFetch =
 
 const openrouterPatchFetch = createOpenRouterPatchFetch();
 
+// Havzalar ro'yxati uzun bo'lishi mumkin (OPENROUTER rad etadi >3), shuning uchun
+// bo'laklarga bo'lib navbat bilan sinaydi; atrof-muhit har chaqiruvda o'qiladi.
+const openrouterPoolFetch = createPoolFailoverFetch(
+  openrouterPatchFetch,
+  () => [
+    parsePool(process.env.OPENROUTER_MODEL_OVERRIDE),
+    parsePool(process.env.OPENROUTER_FREE_MODEL_OVERRIDE),
+  ],
+);
+
 const openrouter = createOpenRouter({
-  fetch: createProviderFallbackFetch(openrouterPatchFetch),
+  fetch: createProviderFallbackFetch(openrouterPoolFetch),
   headers: openrouterAttributionHeaders,
 });
 
@@ -1310,17 +1325,17 @@ type OpenRouterInstance = typeof openrouter;
 // so a user picking a paid-looking tier in the UI got no different behavior
 // than Auto, which defeated the point of unlocking that picker (see
 // lib/experiments/solider-model-tiers.ts).
-const buildOpenrouterPool = (envVar: string, maxEntries = 3): string[] =>
-  (process.env[envVar] ?? "")
-    .split(",")
-    .map((slug) => slug.trim())
-    .filter((slug) => slug.length > 0)
-    .slice(0, maxEntries);
+const buildOpenrouterPool = (
+  envVar: string,
+  maxEntries = Number.POSITIVE_INFINITY,
+): string[] => parsePool(process.env[envVar]).slice(0, maxEntries);
+// Birinchi so'rov faqat dastlabki 3 modelni yuboradi; qolganlari
+// `createPoolFailoverFetch` orqali keyingi urinishlarda ishlatiladi.
 const poolToInstance = (pool: string[]): OpenRouterInstance | null =>
   pool.length > 0
     ? ((() =>
         openrouter(pool[0], {
-          extraBody: { models: pool },
+          extraBody: { models: pool.slice(0, OPENROUTER_MODELS_PER_REQUEST) },
         })) as unknown as OpenRouterInstance)
     : null;
 const openrouterPaidOverride = poolToInstance(
@@ -1655,7 +1670,11 @@ const withFreePoolRequest = (
     return {
       ...init,
       headers,
-      body: JSON.stringify({ ...body, model: freePool[0], models: freePool }),
+      body: JSON.stringify({
+        ...body,
+        model: freePool[0],
+        models: freePool.slice(0, OPENROUTER_MODELS_PER_REQUEST),
+      }),
     };
   } catch {
     return null;
@@ -1665,7 +1684,7 @@ const withFreePoolRequest = (
 export const createProjectKeyFallbackFetch =
   (
     projectApiKey: string,
-    baseFetch: typeof fetch = openrouterPatchFetch,
+    baseFetch: typeof fetch = openrouterPoolFetch,
     freePool: string[] = buildOpenrouterPool("OPENROUTER_FREE_MODEL_OVERRIDE"),
     // Free models cost $0, so the shared key is not billed; fall back to the
     // project key only if no shared key is configured.

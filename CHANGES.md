@@ -147,3 +147,18 @@ Deferred to its own pass; none of it is guessed at here:
 
 Until then, only the PortSwigger Web Security Academy default is reachable
 without a user-edited network policy.
+
+## Notijorat qayta qurish (redesign-nonprofit)
+
+- **Haqiqiy model ro'yxati.** `lib/ai/model-catalog.ts` + `GET /api/models`: model
+  nomi, provayder, Bepul/Pullik belgisi. "HackerAI Standard/Pro/Max" nomlari olib
+  tashlandi (ular aslida bir xil havzaga ulanardi). Bir xil modelga olib boradigan
+  tanlovlar bittaga birlashadi.
+- **Ko'p bepul model.** `lib/ai/openrouter-pool-failover.ts`: OpenRouter 3 tadan
+  ortiq `models` qabul qilmaydi, shuning uchun havza 3 tadan bo'laklanib navbat
+  bilan sinaladi. Zaxira provayderlar (`provider-fallback.ts`) endi har biri
+  bir nechta model sinaydi, cheklov (429) model bo'yicha hisoblanadi; GitHub
+  Models qo'shildi.
+- **3 tilli interfeys (uz/ru/en).** `lib/i18n`, `app/contexts/I18nContext.tsx`.
+  Kalitlar tengligi testda tekshiriladi.
+- Model qulfi (`solider-model-tiers.ts`) doim ochiq.

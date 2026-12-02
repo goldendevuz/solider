@@ -23,6 +23,11 @@ type FallbackProviderSpec = {
   /** Overrides the default model, e.g. GROQ_FALLBACK_MODEL. */
   modelEnv: string;
   defaultModel: string;
+  /**
+   * Qo'shimcha bepul modellar. Ko'p provayderda cheklov har bir model uchun
+   * alohida hisoblanadi, shuning uchun bitta model 429 bersa, keyingisi ishlaydi.
+   */
+  extraModels?: readonly string[];
   url: string;
   /** Fields a stricter API rejects are left out unless enabled here. */
   reasoningEffort?: boolean;
@@ -36,6 +41,11 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
     keysEnv: "GROQ_API_KEY",
     modelEnv: "GROQ_FALLBACK_MODEL",
     defaultModel: "openai/gpt-oss-120b",
+    extraModels: [
+      "openai/gpt-oss-20b",
+      "llama-3.3-70b-versatile",
+      "qwen/qwen3-32b",
+    ],
     url: "https://api.groq.com/openai/v1/chat/completions",
     reasoningEffort: true,
     parallelToolCalls: true,
@@ -46,6 +56,7 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
     keysEnv: "CEREBRAS_API_KEY",
     modelEnv: "CEREBRAS_FALLBACK_MODEL",
     defaultModel: "gpt-oss-120b",
+    extraModels: ["qwen-3-235b-a22b-instruct-2507", "llama-3.3-70b"],
     url: "https://api.cerebras.ai/v1/chat/completions",
     reasoningEffort: true,
     parallelToolCalls: true,
@@ -56,6 +67,7 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
     keysEnv: "SAMBANOVA_API_KEY",
     modelEnv: "SAMBANOVA_FALLBACK_MODEL",
     defaultModel: "gpt-oss-120b",
+    extraModels: ["Meta-Llama-3.3-70B-Instruct", "DeepSeek-V3.1"],
     url: "https://api.sambanova.ai/v1/chat/completions",
     streamUsage: true,
   },
@@ -64,6 +76,7 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
     keysEnv: "HUGGINGFACE_API_KEY",
     modelEnv: "HUGGINGFACE_FALLBACK_MODEL",
     defaultModel: "openai/gpt-oss-120b",
+    extraModels: ["Qwen/Qwen3-235B-A22B-Instruct-2507"],
     url: "https://router.huggingface.co/v1/chat/completions",
     streamUsage: true,
   },
@@ -72,6 +85,10 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
     keysEnv: "NVIDIA_API_KEY",
     modelEnv: "NVIDIA_FALLBACK_MODEL",
     defaultModel: "z-ai/glm-5.3-flash",
+    extraModels: [
+      "nvidia/nemotron-3-ultra-550b-a55b",
+      "meta/llama-3.3-70b-instruct",
+    ],
     url: "https://integrate.api.nvidia.com/v1/chat/completions",
     streamUsage: true,
   },
@@ -80,14 +97,26 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
     keysEnv: "MISTRAL_API_KEY",
     modelEnv: "MISTRAL_FALLBACK_MODEL",
     defaultModel: "mistral-medium-latest",
+    extraModels: ["mistral-small-latest"],
     url: "https://api.mistral.ai/v1/chat/completions",
     parallelToolCalls: true,
+  },
+  {
+    // GitHub Models: shaxsiy token bilan bepul (kunlik cheklov bor).
+    name: "github",
+    keysEnv: "GITHUB_MODELS_API_KEY",
+    modelEnv: "GITHUB_MODELS_FALLBACK_MODEL",
+    defaultModel: "openai/gpt-4.1-mini",
+    extraModels: ["openai/gpt-4.1", "meta/Llama-3.3-70B-Instruct"],
+    url: "https://models.github.ai/inference/chat/completions",
+    streamUsage: true,
   },
   {
     name: "google",
     keysEnv: "GEMINI_API_KEY",
     modelEnv: "GEMINI_FALLBACK_MODEL",
     defaultModel: "gemini-3-flash-preview",
+    extraModels: ["gemini-2.5-flash"],
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     streamUsage: true,
   },
@@ -96,7 +125,10 @@ export const FALLBACK_PROVIDERS: readonly FallbackProviderSpec[] = [
 export type ResolvedFallbackProvider = {
   spec: FallbackProviderSpec;
   keys: string[];
+  /** Birinchi model (eski kod bilan mosligi uchun). */
   model: string;
+  /** Sinab ko'riladigan barcha modellar, tartib bilan. */
+  models?: string[];
 };
 
 export const parseKeys = (raw: string | undefined): string[] =>
@@ -117,15 +149,13 @@ export const resolveFallbackProviders = (
     : FALLBACK_PROVIDERS;
   return specs.flatMap((spec) => {
     const keys = parseKeys(env[spec.keysEnv]);
-    return keys.length
-      ? [
-          {
-            spec,
-            keys,
-            model: env[spec.modelEnv]?.trim() || spec.defaultModel,
-          },
-        ]
-      : [];
+    if (!keys.length) return [];
+    // *_FALLBACK_MODEL vergul bilan bir nechta model qabul qiladi.
+    const configured = parseKeys(env[spec.modelEnv]);
+    const models = configured.length
+      ? configured
+      : [spec.defaultModel, ...(spec.extraModels ?? [])];
+    return [{ spec, keys, model: models[0], models }];
   });
 };
 
@@ -228,8 +258,13 @@ export const createFallbackKeyState = (): FallbackKeyState => ({
 // one rate-limited key is skipped everywhere.
 const sharedKeyState = createFallbackKeyState();
 
-const cooldownKey = (provider: ResolvedFallbackProvider, key: string) =>
-  `${provider.spec.name}:${key}`;
+// Kalit rad etilsa (401/403) u butun provayderda to'xtatiladi; 429 va xatolar
+// esa faqat o'sha model uchun, chunki cheklov odatda har model uchun alohida.
+const cooldownKey = (
+  provider: ResolvedFallbackProvider,
+  key: string,
+  model?: string,
+) => `${provider.spec.name}:${key}${model ? `:${model}` : ""}`;
 
 const rateLimitCooldownMs = (response: Response): number => {
   const seconds = Number(response.headers.get("retry-after"));
@@ -243,6 +278,7 @@ const orderedKeys = (
   provider: ResolvedFallbackProvider,
   state: FallbackKeyState,
   all: boolean,
+  model?: string,
 ): string[] => {
   const { keys, spec } = provider;
   const cursor = state.cursors.get(spec.name) ?? 0;
@@ -252,7 +288,9 @@ const orderedKeys = (
   if (all) return rotated;
   const now = Date.now();
   return rotated.filter(
-    (key) => (state.cooldownUntil.get(cooldownKey(provider, key)) ?? 0) <= now,
+    (key) =>
+      (state.cooldownUntil.get(cooldownKey(provider, key)) ?? 0) <= now &&
+      (state.cooldownUntil.get(cooldownKey(provider, key, model)) ?? 0) <= now,
   );
 };
 
@@ -312,46 +350,52 @@ export const createProviderFallbackFetch =
     for (const all of [false, true]) {
       let attempted = false;
       for (const provider of chain) {
-        const sent = toProviderRequestBody(body, messages, provider);
-        for (const key of orderedKeys(provider, state, all)) {
-          attempted = true;
-          const headers = new Headers(init.headers);
-          headers.set("Authorization", `Bearer ${key}`);
-          headers.delete("HTTP-Referer");
-          headers.delete("X-Title");
-          let replay: Response;
-          try {
-            replay = await fetch(provider.spec.url, {
-              ...init,
-              headers,
-              body: sent,
-            });
-          } catch (error) {
-            if (init.signal?.aborted) throw error;
-            state.cooldownUntil.set(
-              cooldownKey(provider, key),
-              Date.now() + PROVIDER_ERROR_COOLDOWN_MS,
-            );
-            break;
+        for (const model of provider.models ?? [provider.model]) {
+          const sent = toProviderRequestBody(body, messages, {
+            spec: provider.spec,
+            model,
+          });
+          for (const key of orderedKeys(provider, state, all, model)) {
+            attempted = true;
+            const headers = new Headers(init.headers);
+            headers.set("Authorization", `Bearer ${key}`);
+            headers.delete("HTTP-Referer");
+            headers.delete("X-Title");
+            let replay: Response;
+            try {
+              replay = await fetch(provider.spec.url, {
+                ...init,
+                headers,
+                body: sent,
+              });
+            } catch (error) {
+              if (init.signal?.aborted) throw error;
+              state.cooldownUntil.set(
+                cooldownKey(provider, key, model),
+                Date.now() + PROVIDER_ERROR_COOLDOWN_MS,
+              );
+              break;
+            }
+            if (replay.ok) return replay;
+            const cooldownMs =
+              replay.status === 429
+                ? rateLimitCooldownMs(replay)
+                : replay.status === 401 || replay.status === 403
+                  ? REJECTED_KEY_COOLDOWN_MS
+                  : replay.status >= 500
+                    ? PROVIDER_ERROR_COOLDOWN_MS
+                    : 0;
+            if (cooldownMs > 0) {
+              const keyWide = replay.status === 401 || replay.status === 403;
+              state.cooldownUntil.set(
+                cooldownKey(provider, key, keyWide ? undefined : model),
+                Date.now() + cooldownMs,
+              );
+            }
+            // Another key of this provider helps only against a key-specific
+            // refusal; anything else moves on to the next provider.
+            if (![401, 403, 429].includes(replay.status)) break;
           }
-          if (replay.ok) return replay;
-          const cooldownMs =
-            replay.status === 429
-              ? rateLimitCooldownMs(replay)
-              : replay.status === 401 || replay.status === 403
-                ? REJECTED_KEY_COOLDOWN_MS
-                : replay.status >= 500
-                  ? PROVIDER_ERROR_COOLDOWN_MS
-                  : 0;
-          if (cooldownMs > 0) {
-            state.cooldownUntil.set(
-              cooldownKey(provider, key),
-              Date.now() + cooldownMs,
-            );
-          }
-          // Another key of this provider helps only against a key-specific
-          // refusal; anything else moves on to the next provider.
-          if (![401, 403, 429].includes(replay.status)) break;
         }
       }
       if (attempted) break;
