@@ -2683,7 +2683,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
             }
             aria-label={
               computerSidebarOverlay && sidebarOpen
-                ? "HackerAI’s Computer"
+                ? "Solider’s Computer"
                 : undefined
             }
             tabIndex={computerSidebarOverlay ? -1 : undefined}

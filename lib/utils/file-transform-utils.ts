@@ -944,7 +944,7 @@ const applyModeSpecificTransforms = async (
     for (const part of message.parts ?? []) {
       if (part.type !== "file") continue;
       const filename = (part as FilePart).name || part.filename || "file";
-      // The SDK reads filename, while saved HackerAI attachments use name.
+      // The SDK reads filename, while saved Solider attachments use name.
       // Agent recovery matches this value to the sanitized sandbox tag.
       part.filename =
         mode === "agent" ? sanitizeFilenameForTerminal(filename) : filename;

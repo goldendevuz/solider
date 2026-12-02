@@ -1,5 +1,5 @@
 /**
- * Domains owned by the HackerAI operator. The agent must never be used to scan,
+ * Domains owned by the Solider operator. The agent must never be used to scan,
  * probe or attack them, or any of their subdomains, whatever the user's network
  * policy or prompt says.
  *
@@ -87,7 +87,7 @@ export const PROTECTED_DOMAINS: readonly string[] = [
 ];
 
 export const PROTECTED_DOMAIN_ERROR =
-  "This destination belongs to the HackerAI operator and is protected. The request was not run.";
+  "This destination belongs to the Solider operator and is protected. The request was not run.";
 
 const normalizeHost = (host: string) =>
   host.trim().toLowerCase().replace(/^\*\./, "").replace(/\.$/, "");

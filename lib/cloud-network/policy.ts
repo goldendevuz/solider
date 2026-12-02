@@ -128,7 +128,7 @@ export function normalizeNetworkPolicy(input: unknown): NetworkPolicy {
           throw new Error("IPv6 is not supported by this setting.");
         if (allowEntryCoversProtectedHost(host))
           throw new Error(
-            "This destination belongs to the HackerAI operator and cannot be allowed.",
+            "This destination belongs to the Solider operator and cannot be allowed.",
           );
         return host;
       }),

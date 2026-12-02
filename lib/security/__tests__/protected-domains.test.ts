@@ -35,7 +35,7 @@ describe("protected domains", () => {
     for (const entry of ["solider.uz", "*.uz", "api.top3.uz"]) {
       expect(() =>
         normalizeNetworkPolicy({ mode: "restricted", allow: [entry] }),
-      ).toThrow("HackerAI operator");
+      ).toThrow("Solider operator");
     }
   });
 });

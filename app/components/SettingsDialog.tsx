@@ -222,7 +222,7 @@ const SettingsDialog = ({
         onOpenChange={setShowNotesDialog}
       />
 
-      {/* Customize HackerAI Dialog */}
+      {/* Customize Solider Dialog */}
       <CustomizeHackerAIDialog
         open={showCustomizeDialog}
         onOpenChange={setShowCustomizeDialog}

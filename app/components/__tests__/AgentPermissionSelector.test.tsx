@@ -180,7 +180,7 @@ describe("AgentPermissionSelector", () => {
     fireEvent.click(screen.getByRole("button", { name: /^full access$/i }));
     expect(
       screen.getByRole("dialog", {
-        name: /how should HackerAI actions be approved/i,
+        name: /how should Solider actions be approved/i,
       }),
     ).toBeInTheDocument();
     expect(

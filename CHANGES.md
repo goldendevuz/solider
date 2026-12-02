@@ -162,3 +162,18 @@ without a user-edited network policy.
 - **3 tilli interfeys (uz/ru/en).** `lib/i18n`, `app/contexts/I18nContext.tsx`.
   Kalitlar tengligi testda tekshiriladi.
 - Model qulfi (`solider-model-tiers.ts`) doim ochiq.
+- **Pullik qatlam olib tashlandi (UI + API).** Pricing sahifasi va dialoglari,
+  `/api/billing|subscribe|subscription*|extra-usage|pricing|team`, referallar
+  menyusi, "Upgrade" tugmalari, Usage/Extra Usage/Members tablari, hisob tarifi.
+  Fayl yuklash, model tanlovi va bulutli Agent hamma uchun ochiq.
+  Limit/xato xabarlari to'lov taklif qilmaydi, faqat nima bo'lgani va qachon tiklanishini aytadi.
+- **Brend.** HackerAI nomi/logotipi Solider bilan almashtirildi (belgi, ikonlar,
+  manifest, SEO, README, ommaviy sahifalar). HackerAI faqat minnatdorchilik va
+  litsenziya matnida qoldi. `/download` sahifasi olib tashlandi.
+- **Ommaviy sahifalar uch tilda** (`lib/i18n/pages.ts`): loyiha haqida, ishonch,
+  maxfiylik, shartlar. Bosh sahifa qayta dizayn qilindi.
+- **Hali qolgan (kod bor, UI ulanmagan):** `lib/billing`, `lib/pricing`,
+  `convex/extraUsage*`, `convex/subscriptionPauses`, Stripe/influencer webhook'lari.
+  Convex sxemasidagi jadvallarga tegilmadi (ma'lumot yo'qolmasligi uchun).
+- **Hali ingliz tilida:** chat oynasi ichki matnlari, sozlamalarning ko'p tablari.
+  Yangi matn har doim `lib/i18n/messages/{uz,ru,en}.ts` ga qo'shiladi.

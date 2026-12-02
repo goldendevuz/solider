@@ -27,6 +27,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   ORGANIZATION_JSON_LD,
   SITE_DESCRIPTION,
+  SITE_LOGO_URL,
   SITE_NAME,
   SITE_URL,
   WEBSITE_JSON_LD,
@@ -50,8 +51,8 @@ const geistMono = Geist_Mono({
 });
 
 const APP_NAME = SITE_NAME;
-const APP_DEFAULT_TITLE = "HackerAI - AI-Powered Penetration Testing Assistant";
-const APP_TITLE_TEMPLATE = "%s | HackerAI";
+const APP_DEFAULT_TITLE = "Solider - AI-Powered Penetration Testing Assistant";
+const APP_TITLE_TEMPLATE = "%s | Solider";
 const APP_DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
@@ -64,23 +65,16 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   manifest: "/manifest.json",
   keywords: [
-    "hackerai",
-    "pentestgpt",
-    "hacker ai",
-    "pentest ai",
-    "penetration testing tool",
-    "penetration testing ai",
-    "hacking ai",
-    "pentesting ai",
-    "pentest automation",
-    "security assessment ai",
-    "vulnerability scanner ai",
-    "offensive security ai",
-    "red team ai",
-    "cybersecurity ai assistant",
-    "bug bounty ai",
-    "pentest gpt",
-    "security ai",
+    "solider",
+    "solider.uz",
+    "pentest",
+    "xavfsizlik",
+    "zaifliklarni topish",
+    "AI yordamchi",
+    "security testing",
+    "bug bounty",
+    "безопасность",
+    "пентест",
   ],
   openGraph: {
     type: "website",
@@ -92,10 +86,10 @@ export const metadata: Metadata = {
     description: APP_DESCRIPTION,
     images: [
       {
-        url: "https://hackerai.co/icon-512x512.png",
+        url: SITE_LOGO_URL,
         width: 512,
         height: 512,
-        alt: "HackerAI",
+        alt: "Solider",
       },
     ],
   },
@@ -108,10 +102,10 @@ export const metadata: Metadata = {
     description: APP_DESCRIPTION,
     images: [
       {
-        url: "https://hackerai.co/icon-512x512.png",
+        url: SITE_LOGO_URL,
         width: 512,
         height: 512,
-        alt: "HackerAI",
+        alt: "Solider",
       },
     ],
   },

@@ -1,115 +1,54 @@
 <p align="center">
-  <a href="https://hackerai.co/">
-    <img src="public/icon-512x512.png" width="150" alt="HackerAI Logo">
-  </a>
+  <img src="public/logo.svg" width="120" alt="Solider logo">
 </p>
 
-<h1 align="center">HackerAI</h1>
+<h1 align="center">Solider</h1>
 
-<h2 align="center">Your AI-Powered Penetration Testing Assistant</h2>
+<p align="center">
+  Bepul va notijorat AI yordamchi — zaifliklarni topish va tuzatish uchun.<br>
+  <em>Free, non-profit AI assistant for authorized security testing.</em><br>
+  <a href="https://solider.uz">solider.uz</a> · O‘zbekcha · Русский · English
+</p>
 
-<div align="center">
+---
 
-[![License](https://img.shields.io/badge/License-Apache%202.0%20with%20Commercial%20Restrictions-red.svg)](LICENSE)
-[![Website](https://img.shields.io/badge/Website-hackerai.co-2d3748.svg)](https://hackerai.co)
+## Nima bu?
 
-</div>
+Solider — suhbat orqali ishlaydigan AI yordamchi. Terminal va brauzer bilan ishlaydi, zaifliklarni tahlil qiladi, hisobot tayyorlaydi. **Faqat o‘zingizniki yoki yozma ruxsat olingan tizimlarda** ishlating.
 
-## Getting started
+- **Hech qachon pullik emas.** Tarif, obuna, kredit, reklama va xayriya yo‘q.
+- **Modellar haqida ochiq.** Tanlagichda har bir model, provayder va *Bepul/Pullik* belgisi ko‘rinadi (`GET /api/models`).
+- **Ko‘p bepul model.** Bepul modellar 3 tadan bo‘laklanib navbat bilan sinaladi, so‘ng zaxira provayderlar (Groq, Cerebras, SambaNova, Hugging Face, NVIDIA, GitHub Models, Mistral, Google).
+- **3 til:** uz, ru, en (`lib/i18n`).
 
-Coding agents should start with [AGENTS.md](AGENTS.md).
+## Litsenziya va minnatdorchilik
 
-### Prerequisites
+Solider [HackerAI](https://github.com/hackerai-tech/hackerai) loyihasining fork’i. Kod **Apache 2.0** va HackerAI, LLC ning **qo‘shimcha shartlari** ostida (qarang: [LICENSE](LICENSE)):
 
-You'll need the following accounts:
+> Tijoriy maqsadlarda ishlatish — masalan pullik xizmat, kirishni sotish, daromad keltiradigan mahsulotga qo‘shish — alohida litsenziyasiz taqiqlangan.
 
-**Required:**
+Shu sababli Solider **hech qanday daromad olmaydi**. Biror kishi bu fork’ni tijoriy maqsadda ishlatmoqchi bo‘lsa, HackerAI, LLC dan litsenziya olishi shart. O‘zgarishlar ro‘yxati: [CHANGES.md](CHANGES.md), uchinchi tomon: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- [OpenRouter](https://openrouter.ai/) - AI model provider
-- [OpenAI](https://platform.openai.com/) - Identifies security requests that should use [abliteration.ai](https://abliteration.ai/) models
-- [E2B](https://e2b.dev/) - Isolated cloud execution in Agent mode
-- [Convex](https://www.convex.dev/) - Database and backend
-- [Amazon S3](https://aws.amazon.com/s3/) - File storage
-- [WorkOS](https://workos.com/) - Authentication and user management
-- [Trigger.dev](https://trigger.dev/) - Required durable runtime for agent tasks
+## Ishga tushirish
 
-**Optional:**
-
-- [abliteration.ai](https://abliteration.ai/) - AI models for security requests that standard models may refuse
-- [Perplexity](https://perplexity.ai/) - Web search functionality
-- [Jina AI](https://jina.ai/reader) - Web URL content retrieval
-- [Redis](https://redis.io/) - Stream resumption
-- [Upstash Redis](https://upstash.com/) - Rate limiting
-- [PostHog](https://posthog.com/) - Analytics
-- [Stripe](https://stripe.com/) - Payment processing
-
-### Clone the repo
-
-```bash
-git clone https://github.com/hackerai-tech/hackerai.git
-```
-
-### Navigate to the project directory
-
-```bash
-cd hackerai
-```
-
-### Install dependencies
+Talablar: Node 22+, pnpm 10, Convex hisobi, WorkOS, OpenRouter kaliti va E2B (bulutli Agent uchun).
 
 ```bash
 pnpm install
+cp .env.local.example .env.local   # kalitlarni to‘ldiring
+pnpm dev
 ```
 
-### Run the setup script
+Bepul model havzasi va zaxira provayderlar `.env.local.example` ichida tushuntirilgan (`OPENROUTER_FREE_MODEL_OVERRIDE`, `*_API_KEY`, `*_FALLBACK_MODEL`).
+
+## Tekshiruv
 
 ```bash
-pnpm run setup
+pnpm exec tsc --noEmit
+pnpm exec eslint app lib convex
+pnpm test
 ```
 
-To use abliteration.ai for eligible security requests, create an API key in the
-[abliteration.ai console](https://abliteration.ai/console) and set
-`ABLITERATION_API_KEY` in `.env.local`, Vercel, and Trigger.dev. Without this
-optional key, HackerAI continues using its standard models.
+## Xavfsizlik
 
-### Start the development server
-
-This runs both Next.js and Convex dev servers:
-
-```bash
-pnpm run dev
-```
-
-Or run them separately in two terminals:
-
-```bash
-pnpm run dev:next
-pnpm run dev:convex
-```
-
-### Run the Trigger.dev worker
-
-Agent mode runs the agent loop on a [Trigger.dev](https://trigger.dev/) task.
-To use the agent locally:
-
-1. Create a project at https://cloud.trigger.dev and copy your **dev** secret
-   key (`tr_dev_…`) into `.env.local` as `TRIGGER_SECRET_KEY`.
-2. In the Trigger.dev dashboard → your project → **Environment Variables**,
-   add the env vars the task needs to run (these live on the worker, not on
-   Vercel): `NEXT_PUBLIC_CONVEX_URL`, `CONVEX_SERVICE_ROLE_KEY`,
-   `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `AWS_S3_ACCESS_KEY_ID`,
-   `AWS_S3_SECRET_ACCESS_KEY`, `AWS_S3_REGION`, `AWS_S3_BUCKET_NAME`, and
-   `E2B_API_KEY`. Cloud Agent execution uses E2B.
-   Add any optional keys you use
-   (`ABLITERATION_API_KEY`, `PERPLEXITY_API_KEY`, `JINA_API_KEY`, etc.).
-3. Start the worker in a third terminal:
-
-   ```bash
-   pnpm dev:trigger
-   ```
-
-   This starts the default Trigger.dev worker used by local Agent requests.
-   To start an explicitly routed Trigger.dev branch instead, set a stable
-   branch name with
-   `TRIGGER_DEV_BRANCH=my-local-agent pnpm dev:trigger`. Only use that override
-   when the request path is configured to target the same Trigger.dev branch.
+Zaiflik topsangiz, GitHub’da maxfiy *security advisory* oching. Ruxsatsiz tizimlarga hujum qilish taqiqlangan va qonunga zid.

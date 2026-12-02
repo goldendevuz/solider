@@ -66,8 +66,6 @@ export const en = {
   },
   nav: {
     settings: "Settings",
-    downloadApp: "Download App",
-    installApp: "Install App",
     help: "About",
     trust: "Security & Trust",
     sourceCode: "Source code",
@@ -80,6 +78,65 @@ export const en = {
   chat: {
     attachFiles: "Attach files",
     addFiles: "Add files",
+  },
+  footer: {
+    about: "About",
+    trust: "Security & Trust",
+    privacy: "Privacy Policy",
+    terms: "Terms of Use",
+    project: "Project",
+    legal: "Legal",
+    source: "Source code",
+    issues: "Report an issue",
+    rights:
+      "Solider is free and non-profit. Built on the open-source HackerAI project.",
+    updated: "Last updated {date}",
+    start: "Start for free",
+  },
+  header: {
+    about: "About",
+    trust: "Trust",
+    signIn: "Sign in",
+    getStarted: "Get started",
+    explore: "Explore",
+    openNav: "Open navigation",
+    closeNav: "Close navigation",
+    navigation: "Navigation",
+    primary: "Primary",
+    mobile: "Mobile",
+    home: "Solider home",
+  },
+  landing: {
+    title: "What will we secure today?",
+    subtitle:
+      "Find and fix vulnerabilities by working with AI. Free for everyone.",
+    badgeFree: "Free",
+    badgeNonProfit: "Non-profit",
+    badgeLanguages: "3 languages",
+    typingPrefix: "Ask Solider to ",
+    tail1: "find vulnerabilities in...",
+    tail2: "audit the security of...",
+    tail3: "test the defenses of...",
+    tail4: "review the code of...",
+    tail5: "write a pentest report for...",
+    tail6: "hunt for bugs in...",
+    f1Title: "Free, always",
+    f1Body:
+      "No plans, ads or credits. When one free model hits its limit, the next one takes over.",
+    f2Title: "Real tools",
+    f2Body:
+      "A terminal and a browser in a safe cloud environment, plus file uploads and reports.",
+    f3Title: "Honest about models",
+    f3Body:
+      "You see which model and provider answers, and whether it is free or paid, before you send.",
+    authorizedOnly: "For systems you own or are authorized to test.",
+  },
+  consent: {
+    prefix: "By messaging Solider, you agree to the ",
+    terms: "Terms",
+    middle: " and have read the ",
+    privacy: "Privacy Policy",
+    cookies: "Cookie settings",
   },
 } as const;
 

@@ -1,32 +1,20 @@
 import type { Metadata } from "next";
-import { PRICING } from "@/lib/pricing/config";
 
-export const SITE_NAME = "HackerAI";
-export const SITE_URL = "https://hackerai.co";
+export const SITE_NAME = "Solider";
+export const SITE_URL = "https://solider.uz";
 export const SITE_DESCRIPTION =
-  "HackerAI is an AI agent for penetration testing that helps security practitioners investigate targets, use terminal and browser tools, analyze findings, and prepare reports.";
+  "Solider — bepul va notijorat AI yordamchi: zaifliklarni topish va tuzatish, faqat o‘zingizniki yoki ruxsat olingan tizimlarda. Free, non-profit AI assistant for authorized security testing.";
 export const SITE_LOGO_URL = `${SITE_URL}/icon-512x512.png`;
-export const SITE_SCREENSHOT_URL = `${SITE_URL}/images/hackerai-workspace.png`;
-export const GITHUB_URL = "https://github.com/hackerai-tech/hackerai";
-export const HELP_CENTER_URL = "https://help.hackerai.co/en/";
-export const LOCAL_AGENT_HELP_URL =
-  "https://help.hackerai.co/en/articles/12961920-connecting-a-hackerai-agent-to-your-local-machine";
-export const EXTRA_USAGE_HELP_URL =
-  "https://help.hackerai.co/en/articles/13455916-extra-usage-for-paid-hackerai-plans";
-export const CANCELLATION_HELP_URL =
-  "https://help.hackerai.co/en/articles/14053370-how-do-i-cancel-my-hackerai-subscription";
-export const REFUND_HELP_URL =
-  "https://help.hackerai.co/en/articles/12242991-how-do-i-request-a-refund-for-my-hackerai-subscription";
-export const STATUS_PAGE_URL = "https://status.hackerai.co/";
+export const GITHUB_URL = "https://github.com/goldendevuz/solider";
+export const UPSTREAM_URL = "https://github.com/hackerai-tech/hackerai";
+export const ISSUES_URL = `${GITHUB_URL}/issues`;
 
 export const PUBLIC_PAGE_LAST_MODIFIED = {
-  home: "2026-09-02",
-  product: "2026-09-02",
-  pricing: "2026-10-06",
-  download: "2026-09-02",
-  trust: "2026-10-14",
-  privacy: "2026-10-14",
-  terms: "2026-10-14",
+  home: "2026-12-02",
+  product: "2026-12-02",
+  trust: "2026-12-02",
+  privacy: "2026-12-02",
+  terms: "2026-12-02",
 } as const;
 
 export function formatPublicPageDate(date: string): string {
@@ -51,7 +39,6 @@ export const ORGANIZATION_JSON_LD = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
-  legalName: "HackerAI LLC",
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
@@ -69,31 +56,11 @@ export const WEBSITE_JSON_LD = {
   name: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
+  inLanguage: ["uz", "ru", "en"],
   publisher: {
     "@id": `${SITE_URL}/#organization`,
   },
 } as const;
-
-const PAID_PLAN_OFFERS = (
-  [
-    ["pro", "HackerAI Pro"],
-    ["pro-plus", "HackerAI Pro+"],
-    ["ultra", "HackerAI Ultra"],
-    ["team", "HackerAI Team (per seat)"],
-  ] as const
-).map(([key, name]) => ({
-  "@type": "Offer",
-  name,
-  price: String(PRICING[key].monthly),
-  priceCurrency: "USD",
-  url: `${SITE_URL}/pricing`,
-  priceSpecification: {
-    "@type": "UnitPriceSpecification",
-    price: String(PRICING[key].monthly),
-    priceCurrency: "USD",
-    billingDuration: "P1M",
-  },
-}));
 
 export const SOFTWARE_APPLICATION_JSON_LD = {
   "@context": "https://schema.org",
@@ -103,21 +70,16 @@ export const SOFTWARE_APPLICATION_JSON_LD = {
   url: `${SITE_URL}/product`,
   description: SITE_DESCRIPTION,
   applicationCategory: "SecurityApplication",
-  applicationSubCategory: "Penetration testing assistant",
-  operatingSystem: "Web, macOS, Windows, Linux, iOS, Android",
-  image: SITE_SCREENSHOT_URL,
+  operatingSystem: "Web",
   dateModified: PUBLIC_PAGE_LAST_MODIFIED.product,
   publisher: {
     "@id": `${SITE_URL}/#organization`,
   },
-  offers: [
-    {
-      "@type": "Offer",
-      name: "HackerAI Free",
-      price: "0",
-      priceCurrency: "USD",
-      url: `${SITE_URL}/pricing`,
-    },
-    ...PAID_PLAN_OFFERS,
-  ],
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "UZS",
+    url: SITE_URL,
+  },
 } as const;

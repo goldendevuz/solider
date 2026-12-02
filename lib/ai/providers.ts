@@ -1097,7 +1097,7 @@ export const attachOpenRouterStreamErrorMetadata = (
 // - Kimi requires a `reasoning` field on assistant tool-call messages when
 //   reasoning mode is enabled, but the AI SDK does not always include one.
 // - OpenRouter pins encrypted reasoning blobs to the endpoint that created
-//   them. HackerAI routes across providers between steps, so the visible
+//   them. Solider routes across providers between steps, so the visible
 //   assistant text remains in the prompt while provider-private blobs are
 //   omitted from every request.
 // - xAI rejects forced tool choice while reasoning is enabled, and Grok 4.6
@@ -1317,7 +1317,7 @@ type OpenRouterInstance = typeof openrouter;
 // rather than left to fail server-side on every call that hits the limit.
 //
 // Solider.uz change: two independent pools, not one. OPENROUTER_MODEL_OVERRIDE
-// stays the paid/"HackerAI Standard+" pool (a few cheap, reliable models, not
+// stays the paid/"Solider Standard+" pool (a few cheap, reliable models, not
 // actually free -- picked for low per-lab cost). OPENROUTER_FREE_MODEL_OVERRIDE
 // is a separate pool of genuine ":free" OpenRouter models, used only for the
 // keys buildProviderMap below marks as the free-tier default. Without this
@@ -1476,13 +1476,13 @@ export const modelDisplayNames: Record<ModelName, string> &
   [ABLITERATION_MODEL_KEY]: "Abliteration abliterated-model-large-flash",
   [ABLITERATION_LARGE_V2_MODEL_KEY]:
     "Abliteration abliterated-model-large-flash",
-  "ask-model": "Auto, an intelligent model router built by HackerAI",
-  "ask-model-free": "Auto, an intelligent model router built by HackerAI",
-  "ask-model-free-glm": "Auto, an intelligent model router built by HackerAI",
+  "ask-model": "Auto, an intelligent model router built by Solider",
+  "ask-model-free": "Auto, an intelligent model router built by Solider",
+  "ask-model-free-glm": "Auto, an intelligent model router built by Solider",
   "ask-model-free-deepseek-v41":
-    "Auto, an intelligent model router built by HackerAI",
-  "agent-model": "Auto, an intelligent model router built by HackerAI",
-  "agent-model-free": "Auto, an intelligent model router built by HackerAI",
+    "Auto, an intelligent model router built by Solider",
+  "agent-model": "Auto, an intelligent model router built by Solider",
+  "agent-model-free": "Auto, an intelligent model router built by Solider",
   "model-grok-4.6": "xAI Grok 4.6",
   "model-grok-4.5": "xAI Grok 4.5",
   "model-grok-4.5-pro": "xAI Grok 4.5",
@@ -1500,8 +1500,8 @@ export const modelDisplayNames: Record<ModelName, string> &
   "model-deepseek-v4-flash-vision-pro": "DeepSeek V4.1 Flash",
   [DEEPSEEK_1017_MODEL_KEY]: "DeepSeek V4.1 Flash 1017",
   "model-kimi-k3": "Moonshot Kimi K3",
-  "fallback-agent-model": "Auto, an intelligent model router built by HackerAI",
-  "fallback-ask-model": "Auto, an intelligent model router built by HackerAI",
+  "fallback-agent-model": "Auto, an intelligent model router built by Solider",
+  "fallback-ask-model": "Auto, an intelligent model router built by Solider",
   "title-generator-model": "GLM 5.3 Flash",
   "auxiliary-vision-model": "Auxiliary vision model",
 };

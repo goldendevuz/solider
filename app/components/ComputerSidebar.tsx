@@ -552,8 +552,8 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
     : isToolError
       ? "Tool details"
       : isProxy
-        ? "HackerAI\u2019s Proxy"
-        : "HackerAI\u2019s Computer";
+        ? "Solider\u2019s Proxy"
+        : "Solider\u2019s Computer";
 
   const handleClose = () => {
     setIsExpanded(false);
@@ -703,7 +703,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                 title={
                   isToolError
                     ? `${toolName} needs attention`
-                    : `HackerAI is using ${toolName}`
+                    : `Solider is using ${toolName}`
                 }
               >
                 {isToolError ? (
@@ -713,7 +713,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                   </>
                 ) : (
                   <>
-                    HackerAI is using{" "}
+                    Solider is using{" "}
                     <span className="text-foreground">{toolName}</span>
                   </>
                 )}

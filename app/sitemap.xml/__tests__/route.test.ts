@@ -35,15 +35,15 @@ describe("GET /sitemap.xml", () => {
     expect(body).toContain(
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     );
-    expect(body).toContain("<loc>https://hackerai.co/</loc>");
-    expect(body).toContain("<loc>https://hackerai.co/product</loc>");
+    expect(body).toContain("<loc>https://solider.uz/</loc>");
+    expect(body).toContain("<loc>https://solider.uz/product</loc>");
     expect(body).not.toContain("/pricing");
-    expect(body).toContain("<loc>https://hackerai.co/download</loc>");
-    expect(body).toContain("<loc>https://hackerai.co/trust</loc>");
-    expect(body).toContain("<loc>https://hackerai.co/privacy-policy</loc>");
-    expect(body).toContain("<loc>https://hackerai.co/terms-of-service</loc>");
+    expect(body).not.toContain("/download");
+    expect(body).toContain("<loc>https://solider.uz/trust</loc>");
+    expect(body).toContain("<loc>https://solider.uz/privacy-policy</loc>");
+    expect(body).toContain("<loc>https://solider.uz/terms-of-service</loc>");
     expect(body.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g)).toHaveLength(
-      6,
+      5,
     );
     expect(body).not.toContain("http://hackerai.co");
   });

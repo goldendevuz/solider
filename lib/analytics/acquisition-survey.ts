@@ -2,13 +2,13 @@ import { z } from "zod";
 import { v5 as uuidv5 } from "uuid";
 
 export const ACQUISITION_SURVEY_FLAG_KEY = "hac-57-post-activation-survey";
-export const ACQUISITION_SURVEY_NAME = "HackerAI primary use case v2";
+export const ACQUISITION_SURVEY_NAME = "Solider primary use case v2";
 export const ACQUISITION_SURVEY_VERSION = 2;
 // Retain the old key only to respect previous dismissals/completions.
 export const ACQUISITION_SURVEY_STORAGE_KEY = "hackerai:acquisition-survey:v1";
 export const USE_CASE_SURVEY_STORAGE_KEY = "hackerai:use-case-survey:v2";
 export const SURVEY_NEW_USER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
-export const USE_CASE_QUESTION = "What are you mainly using HackerAI for?";
+export const USE_CASE_QUESTION = "What are you mainly using Solider for?";
 export const USE_CASE_OPTIONS = [
   { value: "bug_bounty", label: "Bug bounty" },
   { value: "pentesting", label: "Penetration testing" },

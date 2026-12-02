@@ -8,11 +8,10 @@ import {
   canonicalMetadata,
   formatPublicPageDate,
 } from "../site";
-import { PRICING } from "@/lib/pricing/config";
 
 describe("public site metadata", () => {
   it("builds self-referencing canonical paths against the site metadata base", () => {
-    expect(SITE_URL).toBe("https://hackerai.co");
+    expect(SITE_URL).toBe("https://solider.uz");
     expect(canonicalMetadata("/product")).toEqual({
       alternates: { canonical: "/product" },
     });
@@ -20,13 +19,9 @@ describe("public site metadata", () => {
   });
 
   it.each([
-    ["/", "https://hackerai.co/?utm_source=chatgpt&utm_medium=referral"],
-    ["/product", "https://hackerai.co/product?ref=assistant"],
-    ["/pricing", "https://hackerai.co/pricing?trk=partner"],
-    [
-      "/download",
-      "https://hackerai.co/download?snoball_referral=campaign#desktop",
-    ],
+    ["/", "https://solider.uz/?utm_source=chatgpt&utm_medium=referral"],
+    ["/product", "https://solider.uz/product?ref=assistant"],
+    ["/trust", "https://solider.uz/trust?trk=partner"],
   ] as const)(
     "keeps the %s canonical clean for parameterized entry URLs",
     (path, entryUrl) => {
@@ -39,49 +34,30 @@ describe("public site metadata", () => {
     },
   );
 
-  it("publishes supported organization and software application entities", () => {
+  it("publishes organization and website entities", () => {
     expect(ORGANIZATION_JSON_LD).toMatchObject({
-      "@context": "https://schema.org",
       "@type": "Organization",
-      "@id": "https://hackerai.co/#organization",
-      name: "HackerAI",
-      url: "https://hackerai.co",
+      "@id": "https://solider.uz/#organization",
+      name: "Solider",
+      url: "https://solider.uz",
     });
     expect(WEBSITE_JSON_LD).toMatchObject({
-      "@context": "https://schema.org",
       "@type": "WebSite",
-      "@id": "https://hackerai.co/#website",
-      name: "HackerAI",
-      url: "https://hackerai.co",
-      publisher: { "@id": "https://hackerai.co/#organization" },
+      "@id": "https://solider.uz/#website",
+      name: "Solider",
+      inLanguage: ["uz", "ru", "en"],
+      publisher: { "@id": "https://solider.uz/#organization" },
     });
-    expect(SOFTWARE_APPLICATION_JSON_LD).toMatchObject({
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "@id": "https://hackerai.co/product#software-application",
-      name: "HackerAI",
-      url: "https://hackerai.co/product",
-      publisher: { "@id": "https://hackerai.co/#organization" },
-    });
-    const expectedOffers = [
-      ["HackerAI Free", "0"],
-      ["HackerAI Pro", String(PRICING.pro.monthly)],
-      ["HackerAI Pro+", String(PRICING["pro-plus"].monthly)],
-      ["HackerAI Ultra", String(PRICING.ultra.monthly)],
-      ["HackerAI Team (per seat)", String(PRICING.team.monthly)],
-    ];
+  });
 
-    for (const [name, price] of expectedOffers) {
-      expect(SOFTWARE_APPLICATION_JSON_LD.offers).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            "@type": "Offer",
-            name,
-            price,
-            priceCurrency: "USD",
-          }),
-        ]),
-      );
-    }
+  it("describes the app as free: a single zero-price offer and no paid plans", () => {
+    expect(SOFTWARE_APPLICATION_JSON_LD).toMatchObject({
+      "@type": "SoftwareApplication",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0" },
+    });
+    expect(JSON.stringify(SOFTWARE_APPLICATION_JSON_LD)).not.toMatch(
+      /pricing|Pro\b|Ultra|Team/,
+    );
   });
 });

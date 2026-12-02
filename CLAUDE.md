@@ -1,4 +1,4 @@
-# HackerAI
+# Solider
 
 @AGENTS.md
 

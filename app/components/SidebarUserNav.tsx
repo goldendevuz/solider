@@ -7,14 +7,12 @@ import {
   ChevronRight,
   Settings,
   CircleUserRound,
-  Download,
   Info,
   ShieldCheck,
   Code2,
 } from "lucide-react";
 import Link from "next/link";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useIsStandalone } from "@/hooks/use-is-standalone";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,7 +41,6 @@ const SidebarUserNav = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
   const { user } = useAuth();
   const { t } = useI18n();
   const isMobile = useIsMobile();
-  const isStandalone = useIsStandalone();
 
   if (!user) return null;
 
@@ -141,17 +138,6 @@ const SidebarUserNav = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
             <Settings className="mr-2 h-4 w-4 text-foreground" />
             <span>{t("nav.settings")}</span>
           </DropdownMenuItem>
-
-          {!isStandalone && (
-            <DropdownMenuItem asChild className="py-1.5">
-              <Link href="/download">
-                <Download className="mr-2 h-4 w-4 text-foreground" />
-                <span>
-                  {isMobile ? t("nav.installApp") : t("nav.downloadApp")}
-                </span>
-              </Link>
-            </DropdownMenuItem>
-          )}
 
           <DropdownMenuSeparator />
 

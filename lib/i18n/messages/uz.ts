@@ -67,8 +67,6 @@ export const uz: Messages = {
   },
   nav: {
     settings: "Sozlamalar",
-    downloadApp: "Ilovani yuklab olish",
-    installApp: "Ilovani o‘rnatish",
     help: "Loyiha haqida",
     trust: "Xavfsizlik va ishonch",
     sourceCode: "Manba kodi",
@@ -81,5 +79,64 @@ export const uz: Messages = {
   chat: {
     attachFiles: "Fayl biriktirish",
     addFiles: "Fayl qo‘shish",
+  },
+  footer: {
+    about: "Loyiha haqida",
+    trust: "Xavfsizlik va ishonch",
+    privacy: "Maxfiylik siyosati",
+    terms: "Foydalanish shartlari",
+    project: "Loyiha",
+    legal: "Huquqiy",
+    source: "Manba kodi",
+    issues: "Muammo haqida xabar berish",
+    rights:
+      "Solider bepul va notijorat. Ochiq manbali HackerAI loyihasi asosida qurilgan.",
+    updated: "Oxirgi yangilanish: {date}",
+    start: "Bepul boshlash",
+  },
+  header: {
+    about: "Loyiha haqida",
+    trust: "Ishonch",
+    signIn: "Kirish",
+    getStarted: "Boshlash",
+    explore: "Bo‘limlar",
+    openNav: "Menyuni ochish",
+    closeNav: "Menyuni yopish",
+    navigation: "Navigatsiya",
+    primary: "Asosiy",
+    mobile: "Mobil",
+    home: "Solider bosh sahifa",
+  },
+  landing: {
+    title: "Bugun nimani himoyalaymiz?",
+    subtitle:
+      "Sun’iy intellekt bilan zaifliklarni toping va tuzating. Hamma uchun bepul.",
+    badgeFree: "Bepul",
+    badgeNonProfit: "Notijorat",
+    badgeLanguages: "3 til",
+    typingPrefix: "Solider’dan so‘rang: ",
+    tail1: "zaifliklarni toping...",
+    tail2: "xavfsizligini tekshiring...",
+    tail3: "himoyasini sinab ko‘ring...",
+    tail4: "kodini ko‘rib chiqing...",
+    tail5: "pentest hisobotini yozing...",
+    tail6: "xatolarni qidiring...",
+    f1Title: "Doim bepul",
+    f1Body:
+      "Tarif, reklama va kreditlar yo‘q. Bitta bepul model limitga tushsa, keyingisi davom ettiradi.",
+    f2Title: "Haqiqiy vositalar",
+    f2Body:
+      "Xavfsiz bulutli muhitda terminal va brauzer, fayl yuklash va hisobotlar.",
+    f3Title: "Modellar haqida ochiq",
+    f3Body:
+      "Yuborishdan oldin qaysi model va provayder javob berishini, bepul yoki pullikligini ko‘rasiz.",
+    authorizedOnly: "Faqat o‘zingizniki yoki ruxsat olingan tizimlar uchun.",
+  },
+  consent: {
+    prefix: "Solider’ga xabar yuborib, siz ",
+    terms: "Shartlar",
+    middle: " bilan rozi bo‘lasiz va ",
+    privacy: "Maxfiylik siyosati",
+    cookies: "Cookie sozlamalari",
   },
 };

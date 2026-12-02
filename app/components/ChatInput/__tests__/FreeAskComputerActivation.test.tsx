@@ -18,7 +18,7 @@ let mockIsTauri = false;
 let mockDetectedPlatform = {
   platform: "macos",
   displayName: "macOS",
-  downloadUrl: "https://example.com/HackerAI.dmg",
+  downloadUrl: "https://example.com/Solider.dmg",
 };
 
 jest.mock("@/lib/analytics/client", () => ({
@@ -52,7 +52,7 @@ describe("FreeAskComputerActivation", () => {
     mockDetectedPlatform = {
       platform: "macos",
       displayName: "macOS",
-      downloadUrl: "https://example.com/HackerAI.dmg",
+      downloadUrl: "https://example.com/Solider.dmg",
     };
     mockCaptureAuthenticatedEvent.mockClear();
     mockCaptureComputerActivationImpression.mockReset().mockReturnValue(true);
@@ -170,10 +170,7 @@ describe("FreeAskComputerActivation", () => {
     );
 
     const download = screen.getByTestId("free-ask-computer-download");
-    expect(download).toHaveAttribute(
-      "href",
-      "https://example.com/HackerAI.dmg",
-    );
+    expect(download).toHaveAttribute("href", "https://example.com/Solider.dmg");
     expect(download).toHaveAttribute("target", "_blank");
     expect(download).toHaveTextContent("Download HackerAI Desktop");
     expect(download).not.toHaveClass("hidden");

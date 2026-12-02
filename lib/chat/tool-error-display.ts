@@ -206,8 +206,8 @@ export function createToolInputErrorContent({
       ? "Some report fields didn’t match the required format. No finding was saved."
       : `${SAFE_TOOL_INPUT_ERROR_TEXT} The tool did not run.`,
     nextStep: isFinding
-      ? "Ask HackerAI to correct the report fields and save the finding once more."
-      : "Ask HackerAI to correct the tool parameters and try again.",
+      ? "Ask Solider to correct the report fields and save the finding once more."
+      : "Ask Solider to correct the tool parameters and try again.",
     issues: extractSafeToolValidationIssues(errorText),
     isExecuting: false,
     toolCallId,
@@ -248,7 +248,7 @@ export function createFindingFailureContent({
           summary:
             "One or more evidence references could not be accepted. A capture may be missing or inaccessible in the connected environment. No finding was saved.",
           nextStep:
-            "Ask HackerAI to check the evidence paths and access, restore any missing captures, and submit the report again after correcting them.",
+            "Ask Solider to check the evidence paths and access, restore any missing captures, and submit the report again after correcting them.",
         }
       : reason === "chat_not_found"
         ? {
@@ -256,22 +256,22 @@ export function createFindingFailureContent({
             summary:
               "The source chat is no longer available, so the finding couldn’t be linked and saved.",
             nextStep:
-              "Continue in an active chat and ask HackerAI to validate the issue again before saving it.",
+              "Continue in an active chat and ask Solider to validate the issue again before saving it.",
           }
         : reason === "invalid_result"
           ? {
               title: "The vulnerability report couldn’t be confirmed",
               summary:
-                "The save response was incomplete, so HackerAI couldn’t verify that a finding was created.",
+                "The save response was incomplete, so Solider couldn’t verify that a finding was created.",
               nextStep:
-                "Ask HackerAI to check the report and retry once. If it still fails, start a new Agent run.",
+                "Ask Solider to check the report and retry once. If it still fails, start a new Agent run.",
             }
           : {
               title: "The vulnerability report wasn’t saved",
               summary:
-                "HackerAI couldn’t save the confirmed finding because of a temporary error.",
+                "Solider couldn’t save the confirmed finding because of a temporary error.",
               nextStep:
-                "Ask HackerAI to save the finding once more. If it still fails, continue in a new Agent run.",
+                "Ask Solider to save the finding once more. If it still fails, continue in a new Agent run.",
             };
 
   return {
@@ -302,7 +302,7 @@ export function createReportToolFailureContent({
   const updating = operation === "update";
   const summary =
     reason === "conflict"
-      ? "This report changed after HackerAI read it. The newer edit was preserved."
+      ? "This report changed after Solider read it. The newer edit was preserved."
       : reason === "evidence"
         ? "One or more evidence references could not be accepted. A capture may be missing or inaccessible. No changes were saved."
         : reason === "validation"
@@ -313,7 +313,7 @@ export function createReportToolFailureContent({
               ? "The report or its source chat is no longer available for this action."
               : updating
                 ? "The update response could not be confirmed. The report may already have changed."
-                : "HackerAI could not read the saved reports for this chat.";
+                : "Solider could not read the saved reports for this chat.";
   return {
     kind: "tool-error",
     errorKind:
@@ -335,9 +335,9 @@ export function createReportToolFailureContent({
     summary,
     nextStep:
       reason === "evidence"
-        ? "Ask HackerAI to check the evidence paths and access, restore missing captures, and correct the report before trying again."
+        ? "Ask Solider to check the evidence paths and access, restore missing captures, and correct the report before trying again."
         : updating
-          ? "Ask HackerAI to read the current report, reconcile the correction with its latest contents, and update it only if the change is still needed."
-          : "Continue in the original chat and ask HackerAI to list its saved reports again.",
+          ? "Ask Solider to read the current report, reconcile the correction with its latest contents, and update it only if the change is still needed."
+          : "Continue in the original chat and ask Solider to list its saved reports again.",
   };
 }

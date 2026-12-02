@@ -65,7 +65,7 @@ it.each([
         undefined,
         selectedMode,
       );
-      expect(prompt).toContain(`The selected HackerAI model mode is ${label}.`);
+      expect(prompt).toContain(`The selected Solider model mode is ${label}.`);
       expect(prompt).not.toMatch(/GLM|Z\.ai|DeepSeek|powered by/i);
     }
   },
