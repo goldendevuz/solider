@@ -51,7 +51,8 @@ const geistMono = Geist_Mono({
 });
 
 const APP_NAME = SITE_NAME;
-const APP_DEFAULT_TITLE = "Solider - AI-Powered Penetration Testing Assistant";
+const APP_DEFAULT_TITLE =
+  "Solider — bepul sun’iy intellekt xavfsizlik yordamchisi";
 const APP_TITLE_TEMPLATE = "%s | Solider";
 const APP_DESCRIPTION = SITE_DESCRIPTION;
 
