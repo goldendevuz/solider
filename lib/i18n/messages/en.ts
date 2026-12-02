@@ -336,7 +336,10 @@ export const en = {
     f3Title: "Honest about models",
     f3Body:
       "You see which model and provider answers, and whether it is free or paid, before you send.",
-    authorizedOnly: "For systems you own or are authorized to test.",
+    authorizedOnly: "For systems you own or have written permission to test.",
+    exampleTitle: "Example",
+    exampleQuery: "“Is there SQL injection on my login page?”",
+    exampleResult: "→ Report: severity, steps, how to fix",
   },
   messageSearch: {
     title: "Search messages",

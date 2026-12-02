@@ -14,7 +14,7 @@ import { navigateToAuth } from "../hooks/useTauri";
 import { useTypingAnimation } from "../hooks/useTypingAnimation";
 import { upsertDraft } from "@/lib/utils/client-storage";
 import Loading from "@/components/ui/loading";
-import { Gift, Layers, TerminalSquare } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { PublicSiteFooter } from "@/components/public/PublicSiteFooter";
 import { useI18n } from "../contexts/I18nContext";
 import { useHasAuthenticatedBefore } from "../hooks/useHasAuthenticatedBefore";
@@ -29,9 +29,9 @@ const TAIL_KEYS = [
 ] as const;
 
 const FEATURES = [
-  { icon: Gift, title: "landing.f1Title", body: "landing.f1Body" },
-  { icon: TerminalSquare, title: "landing.f2Title", body: "landing.f2Body" },
-  { icon: Layers, title: "landing.f3Title", body: "landing.f3Body" },
+  { title: "landing.f1Title", body: "landing.f1Body" },
+  { title: "landing.f2Title", body: "landing.f2Body" },
+  { title: "landing.f3Title", body: "landing.f3Body" },
 ] as const;
 
 // Mehmon uchun bosh sahifa: xabar yuborilsa, ro'yxatdan o'tishga yo'naltiradi.
@@ -66,7 +66,7 @@ const UnauthenticatedContent = () => {
       <main className="relative flex-1">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-60 [background:radial-gradient(60%_60%_at_50%_0%,rgba(0,153,181,0.28),transparent),radial-gradient(40%_50%_at_85%_10%,rgba(30,181,58,0.20),transparent)]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-muted/50 to-transparent"
         />
 
         <section className="relative flex flex-col items-center px-6 pt-[10vh] pb-12">
@@ -80,7 +80,7 @@ const UnauthenticatedContent = () => {
             ).map((key) => (
               <li
                 key={key}
-                className="rounded-full border border-border bg-background/70 px-3 py-1 text-muted-foreground backdrop-blur"
+                className="rounded-full border border-border bg-background px-3 py-1 text-muted-foreground"
               >
                 {t(key)}
               </li>
@@ -88,7 +88,7 @@ const UnauthenticatedContent = () => {
           </ul>
 
           <div className="mb-6 flex flex-col items-center px-4 text-center">
-            <h1 className="text-balance bg-gradient-to-r from-[#0099B5] to-[#1EB53A] bg-clip-text text-4xl font-bold text-transparent md:text-6xl md:leading-[1.1]">
+            <h1 className="text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl md:leading-[1.1]">
               {t("landing.title")}
             </h1>
             <p className="mt-4 max-w-2xl text-balance text-lg text-muted-foreground md:text-xl">
@@ -110,23 +110,36 @@ const UnauthenticatedContent = () => {
               restoreDraftAttachments={false}
               offlineProtection={false}
             />
-            <p className="mt-3 text-center text-xs text-muted-foreground">
-              {t("landing.authorizedOnly")}
+            <p
+              role="note"
+              className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground"
+            >
+              <ShieldAlert
+                className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <span>{t("landing.authorizedOnly")}</span>
             </p>
+            <div className="mt-4 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm">
+              <p className="font-medium text-foreground">
+                {t("landing.exampleTitle")}
+              </p>
+              <p className="mt-2 font-mono text-[13px] leading-relaxed text-muted-foreground">
+                {t("landing.exampleQuery")}
+                <br />
+                {t("landing.exampleResult")}
+              </p>
+            </div>
           </div>
         </section>
 
-        <section className="relative mx-auto grid max-w-5xl gap-4 px-6 pb-16 md:grid-cols-3">
-          {FEATURES.map(({ icon: Icon, title, body }) => (
-            <article
-              key={title}
-              className="rounded-2xl border border-border bg-card/60 p-5 backdrop-blur"
-            >
-              <span className="mb-3 flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0099B5] to-[#1EB53A] text-white">
-                <Icon className="size-5" aria-hidden="true" />
-              </span>
-              <h2 className="text-base font-semibold">{t(title)}</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+        <section className="relative mx-auto grid max-w-5xl gap-x-10 gap-y-8 px-6 pb-16 md:grid-cols-3">
+          {FEATURES.map(({ title, body }) => (
+            <article key={title} className="border-t border-border pt-4">
+              <h2 className="text-base font-semibold text-foreground">
+                {t(title)}
+              </h2>
+              <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">
                 {t(body)}
               </p>
             </article>

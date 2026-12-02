@@ -338,7 +338,11 @@ export const uz: Messages = {
     f3Title: "Modellar haqida ochiq",
     f3Body:
       "Yuborishdan oldin qaysi model va provayder javob berishini, bepul yoki pullikligini ko‘rasiz.",
-    authorizedOnly: "Faqat o‘zingizniki yoki ruxsat olingan tizimlar uchun.",
+    authorizedOnly:
+      "Faqat o‘zingizniki yoki yozma ruxsat olingan tizimlarni tekshiring.",
+    exampleTitle: "Namuna",
+    exampleQuery: "“Login sahifamda SQL-injection bormi?”",
+    exampleResult: "→ Hisobot: xavf darajasi, qadamlar, tuzatish yo‘li",
   },
   messageSearch: {
     title: "Xabarlarni qidirish",
