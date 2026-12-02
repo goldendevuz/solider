@@ -25,6 +25,7 @@ import type {
   SidebarSubagents,
 } from "@/types/chat";
 import { ToolSidebarOriginProvider } from "@/app/contexts/ToolSidebarOriginContext";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { AgentActivityRow } from "./AgentActivityRow";
 import { AgentToolGroupRow } from "./AgentToolGroupRow";
 import { FeedbackInput } from "./FeedbackInput";

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Download, ZoomIn, ZoomOut } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ImageViewerProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const ImageViewer = ({
   imageAlt,
   fileName,
 }: ImageViewerProps) => {
+  const { t } = useI18n();
   const [isImageLoading, setIsImageLoading] = useState(true);
   const [zoom, setZoom] = useState(100);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -243,7 +245,7 @@ export const ImageViewer = ({
           type="button"
           className="flex size-7 cursor-pointer items-center justify-center rounded transition-colors hover:bg-white/10"
           onClick={handleDownload}
-          aria-label="Download image"
+          aria-label={t("imageViewer.download")}
         >
           <Download className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -254,7 +256,7 @@ export const ImageViewer = ({
             className="flex size-7 items-center justify-center rounded transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleZoomOut}
             disabled={zoom <= 25}
-            aria-label="Zoom out"
+            aria-label={t("imageViewer.zoomOut")}
           >
             <ZoomOut className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -266,7 +268,7 @@ export const ImageViewer = ({
             className="flex size-7 items-center justify-center rounded transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleZoomIn}
             disabled={zoom >= 300}
-            aria-label="Zoom in"
+            aria-label={t("imageViewer.zoomIn")}
           >
             <ZoomIn className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -281,7 +283,7 @@ export const ImageViewer = ({
           e.stopPropagation();
           handleClose();
         }}
-        aria-label="Close image viewer"
+        aria-label={t("imageViewer.close")}
         tabIndex={0}
       >
         <svg
@@ -323,7 +325,7 @@ export const ImageViewer = ({
       >
         {/* Screen reader title */}
         <div id="image-viewer-title" className="sr-only">
-          Image Viewer
+          {t("imageViewer.title")}
         </div>
         <div id="image-viewer-description" className="sr-only">
           {imageAlt}
@@ -341,7 +343,7 @@ export const ImageViewer = ({
             <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-lg">
               <div className="flex items-center space-x-2">
                 <div className="animate-spin rounded-full h-6 w-6 border-2 border-white border-t-transparent" />
-                <span className="text-sm text-white">Loading...</span>
+                <span className="text-sm text-white">{t("imageViewer.loading")}</span>
               </div>
             </div>
           )}
