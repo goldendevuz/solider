@@ -18,8 +18,10 @@ import {
 } from "@/lib/cloud-network/policy";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export function CloudNetworkSettings() {
+  const { t } = useI18n();
   const [saved, setSaved] = useState<NetworkSettings | null>(null);
   const [mode, setMode] = useState<NetworkPolicy["mode"]>("unrestricted");
   const [allow, setAllow] = useState("");
@@ -44,7 +46,7 @@ export function CloudNetworkSettings() {
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setError("Could not load cloud network settings. Reload to retry.");
+          setError(t("cloudNetwork.loadError"));
       });
     posthog?.capture("cloud_network_settings_viewed");
     return () => controller.abort();
@@ -59,7 +61,7 @@ export function CloudNetworkSettings() {
       controller.abort();
       clearTimeout(timer);
       setError(
-        "The update is taking longer than expected. Reload or retry saving.",
+        t("cloudNetwork.timeout"),
       );
     }, 120_000);
     async function poll() {
@@ -76,7 +78,7 @@ export function CloudNetworkSettings() {
         if (!controller.signal.aborted) {
           setSaved(null);
           setError(
-            "Could not refresh cloud network settings. Reload to retry.",
+            t("cloudNetwork.refreshError"),
           );
         }
       }
@@ -106,8 +108,18 @@ export function CloudNetworkSettings() {
           : [],
     });
   } catch (e) {
-    validationError =
-      e instanceof Error ? e.message : "Use valid allowed destinations.";
+    const validationMessages: Record<string, string> = {
+      "Use a valid hostname, wildcard, IPv4 address, or IPv4 CIDR. URLs and ports are not supported.": t("cloudNetwork.invalidHost"),
+      "Use a hostname, wildcard, IPv4 address, or IPv4 CIDR. URLs and ports are not supported.": t("cloudNetwork.invalidCidr"),
+      "Use a canonical IPv4 address.": t("cloudNetwork.canonicalIp"),
+      "IPv6 is not supported by this setting.": t("cloudNetwork.ipv6Unsupported"),
+      "This destination belongs to the Solider operator and cannot be allowed.": t("cloudNetwork.protectedDestination"),
+      "Add an allowed destination or choose No internet.": t("cloudNetwork.destinationRequired"),
+      "Choose a network mode and use at most 100 destinations of up to 253 characters each.": t("cloudNetwork.policyInvalid"),
+    };
+    validationError = e instanceof Error
+      ? validationMessages[e.message] ?? e.message
+      : t("cloudNetwork.invalidDestinations");
   }
   const hasChanges = Boolean(
     saved &&
@@ -129,7 +141,7 @@ export function CloudNetworkSettings() {
       if (!response.ok) throw new Error();
       adopt(await response.json());
     } catch {
-      setError("Could not load cloud network settings. Reload to retry.");
+      setError(t("cloudNetwork.loadError"));
     } finally {
       setOperation(null);
     }
@@ -150,17 +162,17 @@ export function CloudNetworkSettings() {
         throw new Error(
           result.error ??
             result.cause ??
-            "Could not apply network settings. Reload and retry.",
+            t("cloudNetwork.applyError"),
         );
       }
       adopt(result);
-      toast.success("Network settings updated.");
+      toast.success(t("cloudNetwork.updated"));
     } catch (e) {
       // Even a lost response may have persisted a new revision. Read it before
       // retrying.
       setSaved(null);
       setError(
-        e instanceof Error ? e.message : "Could not apply network settings.",
+        e instanceof Error ? e.message : t("cloudNetwork.applyFailed"),
       );
     } finally {
       setOperation(null);
@@ -173,13 +185,13 @@ export function CloudNetworkSettings() {
     >
       <div>
         <h3 id="cloud-network-title" className="font-medium">
-          Cloud network access
+          {t("cloudNetwork.title")}
         </h3>
         <p className="text-sm text-muted-foreground">
-          Choose what all tasks in your cloud workspace can access.
+          {t("cloudNetwork.description")}
         </p>
       </div>
-      <Label htmlFor="cloud-network-mode">Access</Label>
+      <Label htmlFor="cloud-network-mode">{t("cloudNetwork.access")}</Label>
       <Select
         value={mode}
         onValueChange={(value) => setMode(value as NetworkPolicy["mode"])}
@@ -189,37 +201,35 @@ export function CloudNetworkSettings() {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="unrestricted">Internet access</SelectItem>
-          <SelectItem value="restricted">Allowed destinations only</SelectItem>
-          <SelectItem value="offline">No internet</SelectItem>
+          <SelectItem value="unrestricted">{t("cloudNetwork.internetAccess")}</SelectItem>
+          <SelectItem value="restricted">{t("cloudNetwork.allowedOnly")}</SelectItem>
+          <SelectItem value="offline">{t("cloudNetwork.noInternet")}</SelectItem>
         </SelectContent>
       </Select>
       {mode === "restricted" && (
         <div className="space-y-2">
-          <Label htmlFor="cloud-network-allow">Allowed destinations</Label>
+          <Label htmlFor="cloud-network-allow">{t("cloudNetwork.allowedDestinations")}</Label>
           <Textarea
             id="cloud-network-allow"
             value={allow}
             onChange={(e) => setAllow(e.target.value)}
             disabled={busy || !saved || updating}
-            placeholder={"example.com\n*.example.com\n192.0.2.0/24"}
+            placeholder={t("cloudNetwork.placeholder")}
             rows={4}
           />
           <p className="text-xs text-muted-foreground">
-            One domain, IP address, or IP range per line.
+            {t("cloudNetwork.onePerLine")}
           </p>
         </div>
       )}
       {saved?.status === "failed" && (
         <p role="status" className="text-sm text-amber-600 dark:text-amber-400">
-          The last update was not fully verified. Some workspaces may already
-          use these rules. Retry the update. If an update is still in progress,
-          wait up to two minutes.
+          {t("cloudNetwork.unverified")}
         </p>
       )}
       {updating && (
         <p role="status" className="text-sm">
-          A network update is in progress.
+          {t("cloudNetwork.updating")}
         </p>
       )}
       {error && (
@@ -237,15 +247,15 @@ export function CloudNetworkSettings() {
           {showSave && (
             <Button onClick={save} disabled={busy || updating || !policy}>
               {operation === "save"
-                ? "Saving…"
+                ? t("cloudNetwork.saving")
                 : hasChanges
-                  ? "Save changes"
-                  : "Retry"}
+                  ? t("cloudNetwork.saveChanges")
+                  : t("cloudNetwork.retry")}
             </Button>
           )}
           {showReload && (
             <Button variant="outline" onClick={reload} disabled={busy}>
-              {operation === "reload" ? "Reloading…" : "Reload settings"}
+              {operation === "reload" ? t("cloudNetwork.reloading") : t("cloudNetwork.reloadSettings")}
             </Button>
           )}
         </div>
