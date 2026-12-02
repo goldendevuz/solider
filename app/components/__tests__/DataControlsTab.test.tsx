@@ -53,19 +53,27 @@ describe("destructive data controls", () => {
     global.fetch = jest.fn().mockReturnValue(request.promise);
     (useConvex().query as jest.Mock).mockReturnValue(cleanup.promise);
     render(<DataControlsTab />);
-    await user.click(screen.getByRole("button", { name: "Delete all tasks" }));
-    await user.click(screen.getByRole("button", { name: "Confirm deletion" }));
-    expect(screen.getByRole("button", { name: "Deleting..." })).toBeDisabled();
+    await user.click(
+      screen.getByRole("button", { name: "Barcha vazifalarni o‘chirish" }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "O‘chirishni tasdiqlash" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "O‘chirilmoqda..." }),
+    ).toBeDisabled();
     await user.keyboard("{Escape}");
     expect(screen.getByRole("alertdialog")).toBeVisible();
     await act(async () => request.resolve({ ok: true, status: 202 }));
-    expect(screen.getByRole("button", { name: "Deleting..." })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "O‘chirilmoqda..." }),
+    ).toBeDisabled();
     expect(useConvex().query).toHaveBeenCalledTimes(1);
     // A cleanup failure must leave the dialog available and must not redirect.
     await act(async () => cleanup.resolve("failed"));
     expect(screen.getByRole("alertdialog")).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Confirm deletion" }),
+      screen.getByRole("button", { name: "O‘chirishni tasdiqlash" }),
     ).toBeEnabled();
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
@@ -76,13 +84,15 @@ describe("destructive data controls", () => {
     const user = userEvent.setup();
     render(<DataControlsTab />);
     await user.click(
-      screen.getByRole("button", { name: "Delete terminal sandbox" }),
+      screen.getByRole("button", { name: "Terminal sinov muhitini o‘chirish" }),
     );
     await user.click(
-      screen.getByRole("button", { name: "Delete", exact: true }),
+      screen.getByRole("button", { name: "O‘chirish", exact: true }),
     );
-    expect(screen.getByRole("button", { name: "Deleting..." })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Deleting..." }));
+    expect(
+      screen.getByRole("button", { name: "O‘chirilmoqda..." }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "O‘chirilmoqda..." }));
     await user.keyboard("{Escape}");
     expect(screen.getByRole("alertdialog")).toBeVisible();
     expect(global.fetch).toHaveBeenCalledTimes(1);
@@ -107,7 +117,7 @@ describe("model improvement control", () => {
   it("shows the server default on", () => {
     render(<DataControlsTab />);
     expect(
-      screen.getByRole("switch", { name: "Improve the model for everyone" }),
+      screen.getByRole("switch", { name: "Modelni hamma uchun yaxshilash" }),
     ).toBeChecked();
   });
 
@@ -117,7 +127,7 @@ describe("model improvement control", () => {
       setMockQueryResult(value);
       render(<DataControlsTab />);
       const control = screen.getByRole("switch", {
-        name: "Improve the model for everyone",
+        name: "Modelni hamma uchun yaxshilash",
       });
       expect(control).toBeDisabled();
       expect(control).not.toBeChecked();
@@ -130,19 +140,21 @@ describe("model improvement control", () => {
     save.mockReturnValue(request.promise);
     const view = render(<DataControlsTab />);
     await user.click(
-      screen.getByRole("switch", { name: "Improve the model for everyone" }),
+      screen.getByRole("switch", { name: "Modelni hamma uchun yaxshilash" }),
     );
     expect(save).toHaveBeenCalledWith({ enabled: false });
     expect(screen.getByRole("switch")).toBeDisabled();
     expect(screen.getByRole("switch")).not.toBeChecked();
-    expect(screen.getByRole("status")).toHaveTextContent("Saving…");
+    expect(screen.getByRole("status")).toHaveTextContent("Saqlanmoqda…");
     expect(toast.success).not.toHaveBeenCalled();
     await user.click(screen.getByRole("switch"));
     expect(save).toHaveBeenCalledTimes(1);
     setMockQueryResult({ enabled: false, updatedAt: 123 });
     await act(async () => request.resolve(null));
     expect(screen.getByRole("switch")).not.toBeChecked();
-    expect(toast.success).toHaveBeenCalledWith("Model improvement disabled.");
+    expect(toast.success).toHaveBeenCalledWith(
+      "Modelni yaxshilash o‘chirildi.",
+    );
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     view.unmount();
     render(<DataControlsTab />);
@@ -157,11 +169,11 @@ describe("model improvement control", () => {
       const user = userEvent.setup();
       render(<DataControlsTab />);
       await user.click(
-        screen.getByRole("switch", { name: "Improve the model for everyone" }),
+        screen.getByRole("switch", { name: "Modelni hamma uchun yaxshilash" }),
       );
       await waitFor(() =>
         expect(toast.error).toHaveBeenCalledWith(
-          "Couldn't save your model improvement preference. Please try again.",
+          "Modelni yaxshilash sozlamasini saqlab bo‘lmadi. Qayta urinib ko‘ring.",
         ),
       );
       expect(save).toHaveBeenCalledWith({ enabled: !enabled });
@@ -172,21 +184,23 @@ describe("model improvement control", () => {
       );
       expect(screen.getByRole("switch")).toBeEnabled();
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "Your change wasn't saved. The switch shows your saved preference.",
+        "O‘zgarish saqlanmadi. Tugmada saqlangan sozlama ko‘rsatilgan.",
       );
       save.mockImplementationOnce(async () => {
         setMockQueryResult({ enabled: !enabled, updatedAt: 456 });
         return null;
       });
       await user.click(
-        screen.getByRole("button", { name: "Retry saving preference" }),
+        screen.getByRole("button", { name: "Sozlamani qayta saqlash" }),
       );
       await waitFor(() =>
         expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
       );
       expect(save).toHaveBeenLastCalledWith({ enabled: !enabled });
       expect(toast.success).toHaveBeenCalledWith(
-        enabled ? "Model improvement disabled." : "Model improvement enabled.",
+        enabled
+          ? "Modelni yaxshilash o‘chirildi."
+          : "Modelni yaxshilash yoqildi.",
       );
       expect(screen.getByRole("switch")).toHaveAttribute(
         "aria-checked",

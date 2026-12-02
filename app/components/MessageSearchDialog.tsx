@@ -31,6 +31,7 @@ import {
   splitTextBySearchTerm,
 } from "@/lib/utils/message-search";
 import { formatTaskTitle } from "@/app/utils/task-ui-copy";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface MessageSearchResult {
   id: string;
@@ -47,8 +48,7 @@ interface MessageSearchDialogProps {
   onClose: () => void;
 }
 
-type DateCategory =
-  "Today" | "Yesterday" | "Previous 7 Days" | "Previous 30 Days" | "Older";
+type DateCategory = "today" | "yesterday" | "previous7Days" | "previous30Days" | "older";
 
 const resolveNextCursor = (result: {
   isDone: boolean;
@@ -59,6 +59,7 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
   const convex = useConvex();
@@ -92,11 +93,11 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
   const getChatDateCategory = (chat: Doc<"chats">): DateCategory => {
     const chatDate = new Date(chat.update_time);
 
-    if (isToday(chatDate)) return "Today";
-    if (isYesterday(chatDate)) return "Yesterday";
-    if (isThisWeek(chatDate)) return "Previous 7 Days";
-    if (isThisMonth(chatDate)) return "Previous 30 Days";
-    return "Older";
+    if (isToday(chatDate)) return "today";
+    if (isYesterday(chatDate)) return "yesterday";
+    if (isThisWeek(chatDate)) return "previous7Days";
+    if (isThisMonth(chatDate)) return "previous30Days";
+    return "older";
   };
 
   const getChatsByCategory = (category: DateCategory) => {
@@ -353,8 +354,8 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
 
   const formatSearchResultDate = (timestamp: number) => {
     const date = new Date(timestamp);
-    if (isToday(date)) return "Today";
-    if (isYesterday(date)) return "Yesterday";
+    if (isToday(date)) return t("messageSearch.today");
+    if (isYesterday(date)) return t("messageSearch.yesterday");
     return format(date, "MMM d");
   };
 
@@ -378,12 +379,12 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
         showCloseButton={false}
       >
         <DialogHeader className="border-b flex-shrink-0 p-0">
-          <DialogTitle className="sr-only">Search Messages</DialogTitle>
+          <DialogTitle className="sr-only">{t("messageSearch.title")}</DialogTitle>
           <div className="ms-6 me-4 flex h-16 items-center justify-between">
             <div className="flex items-center gap-3 flex-1 min-w-0">
               <Search size={20} className="text-muted-foreground shrink-0" />
               <Input
-                placeholder="Search messages..."
+                placeholder={t("messageSearch.placeholder")}
                 value={searchQuery}
                 maxLength={MAX_MESSAGE_SEARCH_QUERY_LENGTH}
                 onChange={(e) =>
@@ -416,9 +417,9 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                       size={48}
                       className="mx-auto mb-4 opacity-50"
                     />
-                    <p className="text-sm">No tasks yet</p>
+                    <p className="text-sm">{t("messageSearch.noTasks")}</p>
                     <p className="text-xs mt-2">
-                      Start a task to see your tasks here
+                      {t("messageSearch.startTaskHint")}
                     </p>
                   </div>
                 </div>
@@ -426,11 +427,11 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                 <div className="py-2">
                   {(
                     [
-                      "Today",
-                      "Yesterday",
-                      "Previous 7 Days",
-                      "Previous 30 Days",
-                      "Older",
+                      "today",
+                      "yesterday",
+                      "previous7Days",
+                      "previous30Days",
+                      "older",
                     ] as DateCategory[]
                   ).map((category) => {
                     const categoryChats = getChatsByCategory(category);
@@ -440,7 +441,7 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                     return (
                       <div key={category}>
                         <div className="px-6 py-2 text-xs font-semibold text-muted-foreground bg-background sticky top-0 z-10">
-                          {category}
+                          {t(`messageSearch.${category}` as "messageSearch.today" | "messageSearch.yesterday" | "messageSearch.previous7Days" | "messageSearch.previous30Days" | "messageSearch.older")}
                         </div>
                         {categoryChats.map((chat) => (
                           <div
@@ -472,7 +473,7 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                         ref={chatsLoaderRef}
                         className="flex justify-center py-4 text-muted-foreground"
                       >
-                        <div className="text-sm">Scroll for more tasks...</div>
+                        <div className="text-sm">{t("messageSearch.scrollMoreTasks")}</div>
                       </div>
                     )}
 
@@ -480,7 +481,7 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                   {chatsQuery.isLoading && chats.length > 0 && (
                     <div className="flex justify-center py-4">
                       <Loader2 className="animate-spin mr-2" size={16} />
-                      <span className="text-sm">Loading more tasks...</span>
+                      <span className="text-sm">{t("messageSearch.loadingMoreTasks")}</span>
                     </div>
                   )}
                 </div>
@@ -489,25 +490,24 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
               <div className="flex items-center justify-center py-12 text-muted-foreground">
                 <div className="text-center">
                   <Search size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-sm">Keep typing</p>
+                  <p className="text-sm">{t("messageSearch.keepTyping")}</p>
                   <p className="text-xs mt-2">
-                    Search starts at {MIN_MESSAGE_SEARCH_QUERY_LENGTH}{" "}
-                    characters
+                    {t("messageSearch.minimumLength", { count: MIN_MESSAGE_SEARCH_QUERY_LENGTH })}
                   </p>
                 </div>
               </div>
             ) : isSearching ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="animate-spin mr-2" size={20} />
-                <span className="text-sm">Searching...</span>
+                <span className="text-sm">{t("messageSearch.searching")}</span>
               </div>
             ) : searchError === "initial" ? (
               <div className="flex items-center justify-center py-12 text-muted-foreground">
                 <div className="text-center">
                   <Search size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-sm">Search failed</p>
+                  <p className="text-sm">{t("messageSearch.searchFailed")}</p>
                   <p className="text-xs mt-2">
-                    Try again or use different keywords
+                    {t("messageSearch.searchFailedHint")}
                   </p>
                 </div>
               </div>
@@ -515,9 +515,9 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
               <div className="flex items-center justify-center py-12 text-muted-foreground">
                 <div className="text-center">
                   <Search size={48} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-sm">No messages found</p>
+                  <p className="text-sm">{t("messageSearch.noMessages")}</p>
                   <p className="text-xs mt-2">
-                    Try different keywords or phrases
+                    {t("messageSearch.noMessagesHint")}
                   </p>
                 </div>
               </div>
@@ -536,7 +536,7 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                           {highlightSearchTerm(
                             message.chat_title
                               ? formatTaskTitle(message.chat_title)
-                              : "Untitled Task",
+                              : t("messageSearch.untitledTask"),
                             message.match_type === "title" ||
                               message.match_type === "both"
                               ? trimmedDebouncedQuery
@@ -574,7 +574,7 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                       ref={loaderRef}
                       className="flex justify-center py-4 text-muted-foreground"
                     >
-                      <div className="text-sm">Scroll for more results...</div>
+                      <div className="text-sm">{t("messageSearch.scrollMoreResults")}</div>
                     </div>
                   )}
 
@@ -582,14 +582,14 @@ export const MessageSearchDialog: React.FC<MessageSearchDialogProps> = ({
                 {isLoadingMore && allResults.length > 0 && (
                   <div className="flex justify-center py-4">
                     <Loader2 className="animate-spin mr-2" size={16} />
-                    <span className="text-sm">Loading more...</span>
+                    <span className="text-sm">{t("messageSearch.loadingMore")}</span>
                   </div>
                 )}
 
                 {searchError === "pagination" && (
                   <div className="flex justify-center py-4 text-muted-foreground">
                     <span className="text-sm">
-                      Couldn&apos;t load more results. Try searching again.
+                      {t("messageSearch.paginationFailed")}
                     </span>
                   </div>
                 )}

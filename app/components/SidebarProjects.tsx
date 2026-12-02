@@ -17,6 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { useMoveChatToProject } from "@/app/hooks/useProjects";
 import { useStartNewChat } from "@/app/hooks/useStartNewChat";
 import { formatTaskUiCopy } from "@/app/utils/task-ui-copy";
@@ -43,6 +44,7 @@ export function SidebarProjects({
   paginationStatus,
   loadMore,
 }: SidebarProjectsProps) {
+  const { t } = useI18n();
   const { desktopBridgeActive } = useGlobalState();
   const moveChatToProject = useMoveChatToProject();
   const startNewChat = useStartNewChat();
@@ -71,8 +73,10 @@ export function SidebarProjects({
 
   const handleNewThread = (project: Doc<"projects">) => {
     if (project.folder_path && !desktopBridgeActive) {
-      toast.error("Connect HackerAI Desktop", {
-        description: `“${project.name}” is linked to a local folder. Open HackerAI Desktop and wait for it to connect before starting a task.`,
+      toast.error(t("sidebarProjects.connectDesktop"), {
+        description: t("sidebarProjects.localFolderDescription", {
+          name: `“${project.name}”`,
+        }),
       });
       return;
     }
@@ -95,9 +99,9 @@ export function SidebarProjects({
         projectId: project._id,
       });
       if (moved) {
-        toast.success(`Task moved into ${project.name}.`, {
+        toast.success(t("sidebarProjects.taskMoved", { name: project.name }), {
           action: {
-            label: "Undo",
+            label: t("sidebarProjects.undo"),
             onClick: () => {
               void moveChatToProject({
                 chatId,
@@ -106,26 +110,26 @@ export function SidebarProjects({
                   : null,
               }).catch((error) => {
                 console.error("Failed to undo task move:", error);
-                toast.error("Failed to undo move", {
+                toast.error(t("sidebarProjects.undoFailed"), {
                   description:
                     error instanceof Error
                       ? formatTaskUiCopy(error.message)
-                      : "Please try again.",
+                      : t("sidebarProjects.tryAgain"),
                 });
               });
             },
           },
         });
       } else {
-        toast.info(`Already in ${project.name}`);
+        toast.info(t("sidebarProjects.alreadyInProject", { name: project.name }));
       }
     } catch (error) {
       console.error("Failed to move chat to project:", error);
-      toast.error("Failed to move task", {
+      toast.error(t("sidebarProjects.moveFailed"), {
         description:
           error instanceof Error
             ? formatTaskUiCopy(error.message)
-            : "Please try again.",
+            : t("sidebarProjects.tryAgain"),
       });
     }
   };
@@ -138,7 +142,7 @@ export function SidebarProjects({
     >
       {projects === undefined ? (
         isPinnedList ? null : (
-          <div className="px-2 py-0.5" aria-label="Loading projects">
+          <div className="px-2 py-0.5" aria-label={t("sidebarProjects.loadingProjects")}>
             <div className="h-9 animate-pulse rounded-[10px] bg-sidebar-accent/50" />
           </div>
         )
@@ -150,7 +154,7 @@ export function SidebarProjects({
             onClick={() => setIsCreateOpen(true)}
           >
             <FolderPlus className="size-[18px] shrink-0" aria-hidden="true" />
-            <span>New project</span>
+            <span>{t("sidebarProjects.newProject")}</span>
           </button>
         )
       ) : (
@@ -172,7 +176,7 @@ export function SidebarProjects({
             <div
               className="flex h-9 items-center justify-center"
               role="status"
-              aria-label="Loading more projects"
+              aria-label={t("sidebarProjects.loadingMoreProjects")}
             >
               <Loading size={5} />
             </div>
@@ -186,7 +190,7 @@ export function SidebarProjects({
               className="ms-7 h-9 self-start px-2 text-sidebar-foreground/50 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
               onClick={() => loadMore(10)}
             >
-              Show more projects
+              {t("sidebarProjects.showMoreProjects")}
             </Button>
           ) : null}
         </>
@@ -213,7 +217,7 @@ export function SidebarProjects({
             id="sidebar-projects-heading"
             className="min-w-0 truncate text-[13px] font-medium leading-[18px] tracking-[-0.091px] text-sidebar-foreground/50"
           >
-            Projects
+            {t("sidebarProjects.projects")}
           </span>
           <ChevronRight
             className={`size-3.5 shrink-0 text-sidebar-foreground/45 transition-[transform,opacity] ${
@@ -236,7 +240,7 @@ export function SidebarProjects({
                   size="icon"
                   className="size-8 rounded-lg text-sidebar-foreground/45 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                   onClick={collapseAllProjects}
-                  aria-label="Collapse all projects"
+                  aria-label={t("sidebarProjects.collapseAllProjects")}
                 >
                   <ListChevronsDownUp className="size-[18px]" />
                 </Button>
@@ -246,7 +250,7 @@ export function SidebarProjects({
                 sideOffset={8}
                 className="border-0 bg-black px-3 py-1.5 text-sm text-white shadow-md [&_svg]:bg-black [&_svg]:fill-black"
               >
-                Collapse all
+                {t("sidebarProjects.collapseAll")}
               </TooltipContent>
             </Tooltip>
           ) : null}
@@ -259,7 +263,7 @@ export function SidebarProjects({
                 size="icon"
                 className="size-8 rounded-lg text-sidebar-foreground/45 hover:bg-sidebar-accent hover:text-sidebar-foreground"
                 onClick={() => setIsCreateOpen(true)}
-                aria-label="Create project"
+                aria-label={t("sidebarProjects.createProject")}
               >
                 <Plus className="size-[18px]" />
               </Button>
@@ -269,7 +273,7 @@ export function SidebarProjects({
               sideOffset={8}
               className="border-0 bg-black px-3 py-1.5 text-sm text-white shadow-md [&_svg]:bg-black [&_svg]:fill-black"
             >
-              Create project
+              {t("sidebarProjects.createProject")}
             </TooltipContent>
           </Tooltip>
         </div>

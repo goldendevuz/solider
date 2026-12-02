@@ -82,7 +82,7 @@ describe("MessageSearchDialog", () => {
       <MessageSearchDialog isOpen={true} onClose={jest.fn()} />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText("Search messages..."), {
+    fireEvent.change(screen.getByPlaceholderText("Xabarlarni qidirish..."), {
       target: { value: "billing" },
     });
     await runDebounce();
@@ -98,7 +98,7 @@ describe("MessageSearchDialog", () => {
     rerender(<MessageSearchDialog isOpen={false} onClose={jest.fn()} />);
     rerender(<MessageSearchDialog isOpen={true} onClose={jest.fn()} />);
 
-    expect(screen.getByPlaceholderText("Search messages...")).toHaveValue("");
+    expect(screen.getByPlaceholderText("Xabarlarni qidirish...")).toHaveValue("");
     await runDebounce();
     expect(query).toHaveBeenCalledTimes(1);
   });
@@ -127,7 +127,7 @@ describe("MessageSearchDialog", () => {
       });
 
     render(<MessageSearchDialog isOpen={true} onClose={jest.fn()} />);
-    const input = screen.getByPlaceholderText("Search messages...");
+    const input = screen.getByPlaceholderText("Xabarlarni qidirish...");
 
     fireEvent.change(input, { target: { value: "first" } });
     await runDebounce();
@@ -157,15 +157,15 @@ describe("MessageSearchDialog", () => {
     query.mockRejectedValueOnce(new Error("search unavailable"));
 
     render(<MessageSearchDialog isOpen={true} onClose={jest.fn()} />);
-    fireEvent.change(screen.getByPlaceholderText("Search messages..."), {
+    fireEvent.change(screen.getByPlaceholderText("Xabarlarni qidirish..."), {
       target: { value: "billing" },
     });
     await runDebounce();
 
     await waitFor(() =>
-      expect(screen.getByText("Search failed")).toBeVisible(),
+      expect(screen.getByText("Qidiruv amalga oshmadi")).toBeVisible(),
     );
-    expect(screen.queryByText("No messages found")).not.toBeInTheDocument();
+    expect(screen.queryByText("Xabarlar topilmadi")).not.toBeInTheDocument();
     consoleError.mockRestore();
   });
 
@@ -195,7 +195,7 @@ describe("MessageSearchDialog", () => {
       .mockRejectedValueOnce(new Error("pagination unavailable"));
 
     render(<MessageSearchDialog isOpen={true} onClose={jest.fn()} />);
-    fireEvent.change(screen.getByPlaceholderText("Search messages..."), {
+    fireEvent.change(screen.getByPlaceholderText("Xabarlarni qidirish..."), {
       target: { value: "billing" },
     });
     await runDebounce();
@@ -215,7 +215,7 @@ describe("MessageSearchDialog", () => {
         paginationOpts: { numItems: 10, cursor: "next-page" },
       });
       expect(
-        screen.getByText("Couldn't load more results. Try searching again."),
+        screen.getByText("Ko‘proq natijalarni yuklab bo‘lmadi. Qayta qidirib ko‘ring."),
       ).toBeVisible();
     });
     expect(screen.getByText("first result")).toBeVisible();

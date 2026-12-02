@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatMessageActionTimestamp } from "@/lib/utils/message-time";
 import { SourcesDialog } from "./SourcesDialog";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface MessageActionsProps {
   messageText: string;
@@ -128,6 +129,7 @@ export const MessageActions = ({
   isAwaitingFeedbackDetails = false,
   sources = [],
 }: MessageActionsProps) => {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [isSourcesOpen, setIsSourcesOpen] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -236,12 +238,12 @@ export const MessageActions = ({
 
           <div className="flex items-center space-x-2">
             <WithTooltip
-              display={copied ? "Copied!" : "Copy message"}
+              display={copied ? t("messageActions.copied") : t("messageActions.copy")}
               trigger={
                 <button
                   onClick={handleCopy}
                   className="p-1.5 opacity-70 hover:opacity-100 transition-opacity rounded hover:bg-secondary text-muted-foreground"
-                  aria-label={copied ? "Copied!" : "Copy message"}
+                  aria-label={copied ? t("messageActions.copied") : t("messageActions.copy")}
                 >
                   {copied ? <Check size={16} /> : <Copy size={16} />}
                 </button>
@@ -253,12 +255,12 @@ export const MessageActions = ({
             {/* Only the latest user-authored message can be edited. */}
             {isUser && canEdit && (
               <WithTooltip
-                display={"Edit message"}
+                display={t("messageActions.edit")}
                 trigger={
                   <button
                     onClick={onEdit}
                     className="p-1.5 opacity-70 hover:opacity-100 transition-opacity rounded hover:bg-secondary text-muted-foreground"
-                    aria-label="Edit message"
+                    aria-label={t("messageActions.edit")}
                   >
                     <Pencil size={16} />
                   </button>
@@ -274,7 +276,7 @@ export const MessageActions = ({
                 {/* Hide positive feedback button when awaiting negative feedback details */}
                 {!isAwaitingFeedbackDetails && (
                   <WithTooltip
-                    display={"Good response"}
+                    display={t("messageActions.goodResponse")}
                     trigger={
                       <button
                         type="button"
@@ -284,7 +286,7 @@ export const MessageActions = ({
                             ? "opacity-100 text-primary-foreground"
                             : "opacity-70 hover:opacity-100 text-muted-foreground"
                         }`}
-                        aria-label="Good response"
+                        aria-label={t("messageActions.goodResponse")}
                       >
                         <ThumbsUp
                           size={16}
@@ -301,7 +303,7 @@ export const MessageActions = ({
                   />
                 )}
                 <WithTooltip
-                  display={"Poor response"}
+                  display={t("messageActions.poorResponse")}
                   trigger={
                     <button
                       type="button"
@@ -312,7 +314,7 @@ export const MessageActions = ({
                           ? "opacity-100 text-primary-foreground"
                           : "opacity-70 hover:opacity-100 text-muted-foreground"
                       }`}
-                      aria-label="Poor response"
+                      aria-label={t("messageActions.poorResponse")}
                     >
                       <ThumbsDown
                         size={16}
@@ -334,14 +336,14 @@ export const MessageActions = ({
             {/* Show regenerate only for eligible last assistant messages. */}
             {!isUser && isLastAssistantMessage && canRegenerate && (
               <WithTooltip
-                display={"Regenerate response"}
+                display={t("messageActions.regenerate")}
                 trigger={
                   <button
                     type="button"
                     onClick={handleRegenerate}
                     disabled={!canRegenerate || isRegenerating}
                     className="p-1.5 opacity-70 hover:opacity-100 disabled:opacity-50 transition-opacity rounded hover:bg-secondary text-muted-foreground"
-                    aria-label="Regenerate response"
+                    aria-label={t("messageActions.regenerate")}
                   >
                     <RotateCcw size={16} />
                   </button>
@@ -354,13 +356,13 @@ export const MessageActions = ({
             {/* Show branch only for assistant messages. */}
             {!isUser && onBranch && (
               <WithTooltip
-                display={"Branch in new task"}
+                display={t("messageActions.branch")}
                 trigger={
                   <button
                     type="button"
                     onClick={onBranch}
                     className="p-1.5 opacity-70 hover:opacity-100 transition-opacity rounded hover:bg-secondary text-muted-foreground"
-                    aria-label="Branch in new task"
+                    aria-label={t("messageActions.branch")}
                   >
                     <Split className="rotate-90" size={16} />
                   </button>
@@ -378,7 +380,7 @@ export const MessageActions = ({
               size="sm"
               onClick={() => setIsSourcesOpen(true)}
               className="group/footnote bg-background hover:bg-muted flex w-fit items-center gap-1.5 rounded-3xl px-3 py-1.5 h-auto"
-              aria-label="View sources"
+              aria-label={t("messageActions.viewSources")}
             >
               <div className="flex flex-row-reverse">
                 {sources.slice(0, 3).map((src, idx) => (
@@ -395,7 +397,7 @@ export const MessageActions = ({
                 ))}
               </div>
               <div className="text-muted-foreground mt-[-1px] text-[13px] font-medium">
-                Sources
+                {t("messageActions.sources")}
               </div>
             </Button>
           )}

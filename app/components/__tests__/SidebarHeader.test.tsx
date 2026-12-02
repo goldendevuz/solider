@@ -69,7 +69,7 @@ describe("SidebarHeaderContent", () => {
     );
 
     const expandButton = screen.getByRole("button", {
-      name: "Open sidebar",
+      name: "Yon panelni ochish",
     });
 
     expect(screen.queryByTestId("hackerai-svg")).not.toBeInTheDocument();
@@ -78,9 +78,9 @@ describe("SidebarHeaderContent", () => {
     expect(expandButton.querySelector("svg")).toHaveClass("size-[18px]");
 
     const newTaskButton = screen.getByRole("button", {
-      name: "Start new task",
+      name: "Yangi vazifa boshlash",
     });
-    const searchButton = screen.getByRole("button", { name: "Search" });
+    const searchButton = screen.getByRole("button", { name: "Qidirish" });
 
     expect(newTaskButton).toHaveClass("size-9");
     expect(newTaskButton.querySelector("svg")).toHaveClass("size-[18px]");
@@ -100,7 +100,7 @@ describe("SidebarHeaderContent", () => {
       />,
     );
 
-    const homeLink = screen.getByRole("link", { name: "Solider home" });
+    const homeLink = screen.getByRole("link", { name: "Solider bosh sahifasi" });
 
     expect(homeLink).toContainElement(screen.getByTestId("hackerai-svg"));
     expect(screen.queryByText("Solider")).not.toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("SidebarHeaderContent", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: `Solider ${label} home` }),
+      screen.getByRole("link", { name: `Solider ${label} bosh sahifasi` }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("hackerai-svg")).not.toBeInTheDocument();
     expect(screen.getByText("Solider")).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe("SidebarHeaderContent", () => {
     );
 
     const homeLink = screen.getByRole("link", {
-      name: "Solider Pro home",
+      name: "Solider Pro bosh sahifasi",
     });
     const logo = screen.getByTestId("hackerai-svg");
 
@@ -157,7 +157,7 @@ describe("SidebarHeaderContent", () => {
       "pe-2.5",
     );
     expect(
-      screen.getByRole("button", { name: "Start new task" }).parentElement
+      screen.getByRole("button", { name: "Yangi vazifa boshlash" }).parentElement
         ?.parentElement,
     ).toHaveClass("px-2");
 
@@ -177,12 +177,12 @@ describe("SidebarHeaderContent", () => {
 
     expect(screen.queryByText("Search tasks")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Qidirish" }));
     expect(screen.getByRole("dialog", { name: "" })).toHaveTextContent(
       "Task search",
     );
 
-    const closeButton = screen.getByRole("button", { name: "Close sidebar" });
+    const closeButton = screen.getByRole("button", { name: "Yon panelni yopish" });
 
     expect(closeButton).not.toHaveClass("cursor-pointer");
     expect(closeButton).not.toHaveClass("cursor-w-resize");
@@ -205,7 +205,7 @@ describe("findings navigation", () => {
         />,
       );
       expect(
-        screen.getByRole("button", { name: "Open findings" }),
+        screen.getByRole("button", { name: "Topilmalarni ochish" }),
       ).toHaveAttribute("aria-current", "page");
       mockPathname = "/";
     },
