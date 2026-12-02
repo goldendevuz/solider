@@ -1,8 +1,16 @@
 import { WritableStream as NodeWritableStream } from "node:stream/web";
-import { InvalidToolInputError, NoSuchToolError, streamText, tool } from "ai";
+import {
+  APICallError,
+  InvalidToolInputError,
+  NoSuchToolError,
+  RetryError,
+  streamText,
+  tool,
+} from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import { z } from "zod";
 import { formatToolStreamError } from "../tool-stream-error";
+import { STREAM_ERROR_COPY, streamErrorKey } from "../stream-error-copy";
 
 const originalWritableStream = globalThis.WritableStream;
 beforeAll(() => {
@@ -98,4 +106,42 @@ describe("formatToolStreamError", () => {
     "keeps unrecognized errors private",
     (error) => expect(formatToolStreamError(error)).toBe("An error occurred."),
   );
+
+  const apiError = (statusCode: number, message = "boom") =>
+    new APICallError({
+      message,
+      url: "https://example.test",
+      requestBodyValues: {},
+      statusCode,
+      responseBody: "private-content",
+    });
+
+  it.each([
+    [apiError(403, "Key limit exceeded (total limit)"), "quota"],
+    [apiError(402), "quota"],
+    [apiError(403), "denied"],
+    [apiError(401), "denied"],
+    [apiError(429), "rateLimited"],
+    [apiError(504), "timeout"],
+    [apiError(503), "server"],
+  ] as const)("maps provider failures to a clear message", (error, kind) => {
+    const result = formatToolStreamError(error);
+    expect(result).toBe(STREAM_ERROR_COPY[kind]);
+    expect(result).not.toContain("private-content");
+    expect(streamErrorKey(result)).toBe(`errors.stream.${kind}`);
+  });
+
+  it("unwraps the last attempt of a retry error", () => {
+    const retry = new RetryError({
+      message: "failed",
+      reason: "maxRetriesExceeded",
+      errors: [apiError(500), apiError(429)],
+    });
+    expect(formatToolStreamError(retry)).toBe(STREAM_ERROR_COPY.rateLimited);
+  });
+
+  it("leaves unknown API errors generic", () => {
+    expect(formatToolStreamError(apiError(418))).toBe("An error occurred.");
+    expect(streamErrorKey("An error occurred.")).toBeUndefined();
+  });
 });
