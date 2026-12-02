@@ -60,14 +60,14 @@ describe("MessageActions editing", () => {
     renderUserActions(false);
 
     expect(
-      screen.queryByRole("button", { name: "Edit message" }),
+      screen.queryByRole("button", { name: "Xabarni tahrirlash" }),
     ).not.toBeInTheDocument();
   });
 
   it("offers editing for the latest user message", () => {
     const onEdit = renderUserActions(true);
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xabarni tahrirlash" }));
 
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
@@ -98,7 +98,7 @@ describe("MessageActions editing", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy message" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xabarni nusxalash" }));
     await act(async () => Promise.resolve());
     expect(writeText).toHaveBeenCalledWith("Answer");
     const pendingTimersAfterCopy = jest.getTimerCount();
@@ -118,7 +118,7 @@ describe("MessageActions regeneration", () => {
     renderAssistantActions(false);
 
     expect(
-      screen.queryByRole("button", { name: "Regenerate response" }),
+      screen.queryByRole("button", { name: "Javobni qayta yaratish" }),
     ).not.toBeInTheDocument();
   });
 
@@ -126,7 +126,7 @@ describe("MessageActions regeneration", () => {
     const onRegenerate = renderAssistantActions(true);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Regenerate response" }),
+      screen.getByRole("button", { name: "Javobni qayta yaratish" }),
     );
 
     await waitFor(() => expect(onRegenerate).toHaveBeenCalledTimes(1));
@@ -154,7 +154,7 @@ describe("MessageActions feedback", () => {
 
     expect(
       screen
-        .getByRole("button", { name: "Good response" })
+        .getByRole("button", { name: "Yaxshi javob" })
         .querySelector("svg"),
     ).toHaveAttribute("fill", "currentColor");
   });
@@ -180,7 +180,7 @@ describe("MessageActions branching", () => {
 
     expect(
       screen
-        .getByRole("button", { name: "Branch in new task" })
+        .getByRole("button", { name: "Yangi vazifada davom ettirish" })
         .querySelector("svg"),
     ).toHaveClass("rotate-90");
   });
@@ -210,7 +210,7 @@ it("keeps public favicons while withholding private sources in actions and citat
       sources={sources}
     />,
   );
-  const button = screen.getByRole("button", { name: "View sources" });
+  const button = screen.getByRole("button", { name: "Manbalarni ko‘rish" });
   expect(button.querySelectorAll("img")).toHaveLength(1);
   expect(button.querySelector("img")).toHaveAttribute(
     "src",

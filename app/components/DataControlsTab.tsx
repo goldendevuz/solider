@@ -25,8 +25,10 @@ import {
 } from "@/app/components/AnalyticsConsentManager";
 
 import { useDeletionConfirmation } from "@/app/hooks/useDeletionConfirmation";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const DataControlsTab = () => {
+  const { t } = useI18n();
   const confirmDeletion = useDeletionConfirmation();
   const { subscription } = useGlobalState();
   const analyticsPreferencesAvailable =
@@ -58,12 +60,12 @@ const DataControlsTab = () => {
     try {
       await saveModelImprovement({ enabled });
       toast.success(
-        enabled ? "Model improvement enabled." : "Model improvement disabled.",
+        enabled ? t("dataControls.modelEnabled") : t("dataControls.modelDisabled"),
       );
     } catch {
       setFailedModelImprovement(enabled);
       toast.error(
-        "Couldn't save your model improvement preference. Please try again.",
+        t("dataControls.modelSaveFailed"),
       );
     } finally {
       setPendingModelImprovement(null);
@@ -79,12 +81,12 @@ const DataControlsTab = () => {
           const response = await fetch("/api/chats", { method: "DELETE" });
           if (!response.ok) {
             throw new Error(
-              (await response.text()) || "Failed to delete all tasks",
+              (await response.text()) || t("dataControls.deleteTasksFailed"),
             );
           }
         },
         {},
-        "Deleting all tasks…",
+        t("dataControls.deletingTasks"),
       );
 
       setShowDeleteChats(false);
@@ -92,7 +94,7 @@ const DataControlsTab = () => {
     } catch (error) {
       console.error("Failed to delete all chats:", error);
       const errorMessage =
-        error instanceof Error ? error.message : "Failed to delete all tasks";
+        error instanceof Error ? error.message : t("dataControls.deleteTasksFailed");
       toast.error(formatTaskUiCopy(errorMessage));
     } finally {
       setIsDeletingChats(false);
@@ -109,14 +111,14 @@ const DataControlsTab = () => {
 
       if (!response.ok) {
         const data = await response.json();
-        throw new Error(data.error || "Failed to delete sandbox");
+        throw new Error(data.error || t("dataControls.deleteSandboxFailed"));
       }
 
-      toast.success("Terminal sandbox deleted");
+      toast.success(t("dataControls.sandboxDeleted"));
       setShowDeleteSandboxes(false);
     } catch (error) {
       console.error("Failed to delete sandbox:", error);
-      toast.error("Failed to delete terminal sandbox");
+      toast.error(t("dataControls.deleteSandboxFailed"));
     } finally {
       setIsDeletingSandboxes(false);
     }
@@ -127,13 +129,13 @@ const DataControlsTab = () => {
       <div className="flex items-start justify-between gap-4 py-3">
         <div className="min-w-0">
           <label htmlFor="model-improvement" className="font-medium">
-            Improve the model for everyone
+            {t("dataControls.improveModel")}
           </label>
           <p
             id="model-improvement-description"
             className="mt-1 text-sm text-muted-foreground"
           >
-            Control whether your chats are used for model training.
+            {t("dataControls.modelDescription")}
           </p>
           <p
             id="model-improvement-status"
@@ -141,18 +143,17 @@ const DataControlsTab = () => {
             className="mt-2 text-sm text-muted-foreground empty:mt-0"
           >
             {modelImprovement === undefined
-              ? "Loading preference…"
+              ? t("dataControls.loadingPreference")
               : modelImprovement === null
-                ? "Sign in with an active account to manage this preference."
+                ? t("dataControls.signInPreference")
                 : isSavingModelImprovement
-                  ? "Saving…"
+                  ? t("dataControls.saving")
                   : null}
           </p>
           {modelImprovement && failedModelImprovement !== null && (
             <div className="mt-2 space-y-2">
               <p role="alert" className="text-sm text-destructive">
-                Your change wasn&apos;t saved. The switch shows your saved
-                preference.
+                {t("dataControls.changeNotSaved")}
               </p>
               <Button
                 variant="outline"
@@ -161,7 +162,7 @@ const DataControlsTab = () => {
                   handleModelImprovementChange(failedModelImprovement)
                 }
               >
-                Retry saving preference
+                {t("dataControls.retrySaving")}
               </Button>
             </div>
           )}
@@ -186,18 +187,18 @@ const DataControlsTab = () => {
       <div>
         <div className="flex items-center justify-between py-3">
           <div>
-            <div className="font-medium">Shared tasks</div>
+            <div className="font-medium">{t("dataControls.sharedTasks")}</div>
             <div className="text-sm text-muted-foreground mt-1">
-              Manage your publicly shared conversations
+              {t("dataControls.sharedDescription")}
             </div>
           </div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => setShowManageSharedChats(true)}
-            aria-label="Manage shared tasks"
+            aria-label={t("dataControls.manageSharedTasks")}
           >
-            Manage
+            {t("dataControls.manage")}
           </Button>
         </div>
       </div>
@@ -209,15 +210,15 @@ const DataControlsTab = () => {
       <div>
         <div className="flex items-center justify-between py-3">
           <div>
-            <div className="font-medium">Delete all tasks</div>
+            <div className="font-medium">{t("dataControls.deleteAllTasks")}</div>
           </div>
           <Button
             variant="destructive"
             size="sm"
             onClick={() => setShowDeleteChats(true)}
-            aria-label="Delete all tasks"
+            aria-label={t("dataControls.deleteAllTasks")}
           >
-            Delete all
+            {t("dataControls.deleteAll")}
           </Button>
         </div>
       </div>
@@ -227,18 +228,18 @@ const DataControlsTab = () => {
         <div>
           <div className="flex items-center justify-between py-3">
             <div>
-              <div className="font-medium">Delete terminal sandbox</div>
+              <div className="font-medium">{t("dataControls.deleteTerminalSandbox")}</div>
               <div className="text-sm text-muted-foreground mt-1">
-                Remove all files and data from terminal
+                {t("dataControls.removeTerminalData")}
               </div>
             </div>
             <Button
               variant="destructive"
               size="sm"
               onClick={() => setShowDeleteSandboxes(true)}
-              aria-label="Delete terminal sandbox"
+              aria-label={t("dataControls.deleteTerminalSandbox")}
             >
-              Delete
+              {t("dataControls.delete")}
             </Button>
           </div>
         </div>
@@ -253,14 +254,14 @@ const DataControlsTab = () => {
           <div>
             <div className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0">
-                <div className="font-medium">Analytics cookies</div>
+                <div className="font-medium">{t("dataControls.analyticsCookies")}</div>
                 <div className="text-muted-foreground mt-1 text-sm">
-                  Control optional product analytics
+                  {t("dataControls.analyticsDescription")}
                 </div>
               </div>
               <AnalyticsConsentPreferences>
                 <Button variant="outline" size="sm">
-                  Manage
+                  {t("dataControls.manage")}
                 </Button>
               </AnalyticsConsentPreferences>
             </div>
@@ -274,16 +275,16 @@ const DataControlsTab = () => {
       {/* Security & Trust Section */}
       <div className="py-3">
         <div className="text-sm text-muted-foreground">
-          Learn how Solider handles your data on our{" "}
+          {t("dataControls.trustPrefix")}{" "}
           <a
             href="/trust"
             target="_blank"
             rel="noreferrer"
             className="text-foreground underline underline-offset-2"
           >
-            Security &amp; Trust
+            {t("dataControls.securityTrust")}
           </a>{" "}
-          page.
+          {" "}{t("dataControls.trustSuffix")}
         </div>
       </div>
 
@@ -296,17 +297,15 @@ const DataControlsTab = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Clear your task history - are you sure?
+              {t("dataControls.clearTasksTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete all
-              your tasks, messages, and their attachments. Saved notes are
-              managed separately.
+              {t("dataControls.clearTasksDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeletingChats}>
-              Cancel
+              {t("dataControls.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={(event) => {
@@ -316,7 +315,7 @@ const DataControlsTab = () => {
               disabled={isDeletingChats}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeletingChats ? "Deleting..." : "Confirm deletion"}
+              {isDeletingChats ? t("dataControls.deleting") : t("dataControls.confirmDeletion")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -331,17 +330,15 @@ const DataControlsTab = () => {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete terminal sandbox - are you sure?
+              {t("dataControls.deleteSandboxTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently remove all
-              files and data from your terminal sandbox. Any running processes
-              and active Agent or validation runs will be stopped.
+              {t("dataControls.deleteSandboxDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeletingSandboxes}>
-              Cancel
+              {t("dataControls.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={(event) => {
@@ -351,7 +348,7 @@ const DataControlsTab = () => {
               disabled={isDeletingSandboxes}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeletingSandboxes ? "Deleting..." : "Delete"}
+              {isDeletingSandboxes ? t("dataControls.deleting") : t("dataControls.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -134,7 +134,7 @@ describe("SidebarProjects", () => {
     render(<SidebarProjectsHarness projects={projects} />);
 
     expect(
-      screen.queryByRole("button", { name: "Collapse all projects" }),
+      screen.queryByRole("button", { name: "Barcha loyihalarni yig‘ish" }),
     ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle Acme" }));
@@ -143,18 +143,18 @@ describe("SidebarProjects", () => {
       "true",
     );
     expect(
-      screen.getByRole("button", { name: "Collapse all projects" }),
+      screen.getByRole("button", { name: "Barcha loyihalarni yig‘ish" }),
     ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Collapse all projects" }),
+      screen.getByRole("button", { name: "Barcha loyihalarni yig‘ish" }),
     );
     expect(screen.getByTestId("project-project-1")).toHaveAttribute(
       "data-open",
       "false",
     );
     expect(
-      screen.queryByRole("button", { name: "Collapse all projects" }),
+      screen.queryByRole("button", { name: "Barcha loyihalarni yig‘ish" }),
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("project-project-2")).toHaveAttribute(
       "data-open",
@@ -167,11 +167,11 @@ describe("SidebarProjects", () => {
     render(<SidebarProjectsHarness projects={projects} />);
 
     const createButton = screen.getByRole("button", {
-      name: "Create project",
+      name: "Loyiha yaratish",
     });
     await user.hover(createButton);
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Create project",
+      "Loyiha yaratish",
     );
   });
 
@@ -181,10 +181,10 @@ describe("SidebarProjects", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle Acme" }));
     await user.hover(
-      screen.getByRole("button", { name: "Collapse all projects" }),
+      screen.getByRole("button", { name: "Barcha loyihalarni yig‘ish" }),
     );
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
-      "Collapse all",
+      "Barchasini yig‘ish",
     );
   });
 
@@ -192,14 +192,14 @@ describe("SidebarProjects", () => {
     render(<SidebarProjectsHarness projects={[]} />);
 
     expect(
-      screen.getByRole("button", { name: "New project" }),
+      screen.getByRole("button", { name: "Yangi loyiha" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("project-create-dialog")).toHaveAttribute(
       "data-open",
       "false",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "New project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yangi loyiha" }));
 
     expect(screen.getByTestId("project-create-dialog")).toHaveAttribute(
       "data-open",
@@ -211,7 +211,7 @@ describe("SidebarProjects", () => {
     render(<SidebarProjectsHarness projects={projects} />);
 
     expect(
-      screen.queryByRole("button", { name: "New project" }),
+      screen.queryByRole("button", { name: "Yangi loyiha" }),
     ).not.toBeInTheDocument();
   });
 
@@ -225,7 +225,7 @@ describe("SidebarProjects", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Show more projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ko‘proq loyihalarni ko‘rsatish" }));
     expect(loadMore).toHaveBeenCalledWith(10);
   });
 
@@ -244,10 +244,10 @@ describe("SidebarProjects", () => {
       "Acme",
     );
     expect(
-      screen.queryByRole("button", { name: "Projects" }),
+      screen.queryByRole("button", { name: "Loyihalar" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Show more projects" }),
+      screen.queryByRole("button", { name: "Ko‘proq loyihalarni ko‘rsatish" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("project-create-dialog"),
@@ -261,7 +261,7 @@ describe("SidebarProjects", () => {
       "rotate-90",
       "opacity-0",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Projects" }));
+    fireEvent.click(screen.getByRole("button", { name: "Loyihalar" }));
 
     expect(screen.getByTestId("projects-section-chevron")).not.toHaveClass(
       "rotate-90",
@@ -271,10 +271,10 @@ describe("SidebarProjects", () => {
     );
     expect(screen.queryByTestId("project-project-1")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Collapse all projects" }),
+      screen.queryByRole("button", { name: "Barcha loyihalarni yig‘ish" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Create project" }),
+      screen.getByRole("button", { name: "Loyiha yaratish" }),
     ).toBeInTheDocument();
   });
 
@@ -294,9 +294,9 @@ describe("SidebarProjects", () => {
       "true",
     );
     expect(mockToast.success).toHaveBeenCalledWith(
-      "Task moved into Acme.",
+      "Vazifa Acme loyihasiga ko‘chirildi.",
       expect.objectContaining({
-        action: expect.objectContaining({ label: "Undo" }),
+        action: expect.objectContaining({ label: "Bekor qilish" }),
       }),
     );
 

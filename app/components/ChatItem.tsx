@@ -77,6 +77,7 @@ import type { SidebarChatDragData } from "./sidebar-chat-drag";
 import { formatTaskTitle, formatTaskUiCopy } from "@/app/utils/task-ui-copy";
 import { useSidebarProjectList } from "@/app/contexts/SidebarProjectList";
 import { useSidebarTaskUnreadCompletion } from "@/app/hooks/useSidebarTaskUnreadCompletion";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ChatItemProps {
   id: string;
@@ -125,6 +126,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
   isAwaitingApproval = false,
   lastRunFinishedAt,
 }) => {
+  const { t } = useI18n();
   const taskTitle = formatTaskTitle(title);
   const router = useRouter();
   const pathname = usePathname();
@@ -216,7 +218,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
     disabled: isMobile,
     attributes: {
       role: "button",
-      roleDescription: "draggable task",
+      roleDescription: t("chatItem.draggableTask"),
       tabIndex: 0,
     },
   });
@@ -282,10 +284,10 @@ const ChatItem: React.FC<ChatItemProps> = ({
             method: "DELETE",
           });
           if (!response.ok)
-            throw new Error((await response.text()) || "Failed to delete task");
+            throw new Error((await response.text()) || t("chatItem.deleteFailed"));
         },
         { chatId: id },
-        "Deleting task…",
+        t("chatItem.deletingTask"),
       );
       setShowDeleteDialog(false);
 
@@ -303,7 +305,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
         error instanceof ConvexError
           ? (error.data as { message?: string })?.message ||
             error.message ||
-            "Failed to delete task"
+            t("chatItem.deleteFailed")
           : error instanceof Error
             ? error.message
             : String(error?.message || error);
@@ -363,7 +365,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
       await pinChat({ chatId: id });
     } catch (error) {
       console.error("Failed to pin chat:", error);
-      toast.error("Failed to pin task");
+      toast.error(t("chatItem.pinFailed"));
     }
   };
 
@@ -375,7 +377,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
       await unpinChat({ chatId: id });
     } catch (error) {
       console.error("Failed to unpin chat:", error);
-      toast.error("Failed to unpin task");
+      toast.error(t("chatItem.unpinFailed"));
     }
   };
 
@@ -399,10 +401,10 @@ const ChatItem: React.FC<ChatItemProps> = ({
         error instanceof ConvexError
           ? (error.data as { message?: string })?.message ||
             error.message ||
-            "Failed to rename task"
+            t("chatItem.renameFailed")
           : error instanceof Error
             ? error.message
-            : "Failed to rename task";
+            : t("chatItem.renameFailed");
       toast.error(formatTaskUiCopy(errorMessage));
       setEditTitle(taskTitle); // Reset to original title on error
     } finally {
@@ -483,9 +485,9 @@ const ChatItem: React.FC<ChatItemProps> = ({
       title={taskTitle}
       role="button"
       tabIndex={0}
-      aria-label={`Open task: ${taskTitle}${
-        isAwaitingApproval ? " awaiting approval" : ""
-      }${hasUnreadCompletion ? " with unread result" : ""}`}
+      aria-label={`${t("chatItem.openTask", { title: taskTitle })}${
+        isAwaitingApproval ? `, ${t("chatItem.awaitingApproval")}` : ""
+      }${hasUnreadCompletion ? `, ${t("chatItem.unreadResult")}` : ""}`}
       data-testid={`chat-item-${id}`}
     >
       <div
@@ -501,7 +503,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                 </TooltipTrigger>
                 <TooltipContent side="right">
                   <p className="text-xs">
-                    Branched from: {formatTaskTitle(branchedFromTitle)}
+                    {t("chatItem.branchedFrom", { title: formatTaskTitle(branchedFromTitle) })}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -513,7 +515,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
               className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400"
               data-testid="chat-item-awaiting-approval"
             >
-              Awaiting approval
+              {t("chatItem.awaitingApproval")}
             </span>
           )}
         </span>
@@ -543,8 +545,8 @@ const ChatItem: React.FC<ChatItemProps> = ({
             className="flex size-8 flex-shrink-0 items-center justify-center"
             data-testid="chat-item-unread-completion-indicator"
             role="status"
-            aria-label="Task finished"
-            title="Task finished"
+            aria-label={t("chatItem.taskFinished")}
+            title={t("chatItem.taskFinished")}
           >
             <span
               className="size-2 rounded-full bg-blue-400"
@@ -564,7 +566,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                   e.stopPropagation();
                   e.preventDefault();
                 }}
-                aria-label="Open task options"
+                aria-label={t("chatItem.openTaskOptions")}
               >
                 <Ellipsis className="size-[18px]" aria-hidden="true" />
               </Button>
@@ -581,14 +583,14 @@ const ChatItem: React.FC<ChatItemProps> = ({
                 onClick={handleShare}
               >
                 <Share className={CHAT_OPTION_ICON_CLASS} aria-hidden="true" />
-                Share
+                {t("chatItem.share")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={CHAT_OPTION_ITEM_CLASS}
                 onClick={handleRename}
               >
                 <Edit2 className={CHAT_OPTION_ICON_CLASS} aria-hidden="true" />
-                Rename
+                {t("chatItem.rename")}
               </DropdownMenuItem>
               <DropdownMenuSeparator className={CHAT_OPTIONS_SEPARATOR_CLASS} />
               {isPinned ? (
@@ -600,7 +602,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                     className={CHAT_OPTION_ICON_CLASS}
                     aria-hidden="true"
                   />
-                  Unpin
+                  {t("chatItem.unpin")}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem
@@ -608,7 +610,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                   onClick={handlePin}
                 >
                   <Pin className={CHAT_OPTION_ICON_CLASS} aria-hidden="true" />
-                  Pin
+                  {t("chatItem.pin")}
                 </DropdownMenuItem>
               )}
               {projects && projects.length > 0 ? (
@@ -618,7 +620,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                       className={CHAT_OPTION_ICON_CLASS}
                       aria-hidden="true"
                     />
-                    Move to project
+                    {t("chatItem.moveToProject")}
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent
                     className={CHAT_OPTIONS_CONTENT_CLASS}
@@ -633,7 +635,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                         className={CHAT_OPTION_ICON_CLASS}
                         aria-hidden="true"
                       />
-                      New project
+                      {t("chatItem.newProject")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator
                       className={CHAT_OPTIONS_SEPARATOR_CLASS}
@@ -649,7 +651,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                             className={CHAT_OPTION_ICON_CLASS}
                             aria-hidden="true"
                           />
-                          Remove from project
+                          {t("chatItem.removeFromProject")}
                         </DropdownMenuItem>
                         {destinationProjects.length > 0 ? (
                           <DropdownMenuSeparator
@@ -683,7 +685,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                           className={`${CHAT_OPTION_ICON_CLASS} animate-spin`}
                           aria-hidden="true"
                         />
-                        Loading more projects…
+                        {t("chatItem.loadingMoreProjects")}
                       </DropdownMenuItem>
                     ) : null}
                     {projectPaginationStatus === "CanLoadMore" &&
@@ -699,7 +701,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                           className={CHAT_OPTION_ICON_CLASS}
                           aria-hidden="true"
                         />
-                        Show more projects
+                        {t("chatItem.showMoreProjects")}
                       </DropdownMenuItem>
                     ) : null}
                   </DropdownMenuSubContent>
@@ -713,7 +715,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                     className={CHAT_OPTION_ICON_CLASS}
                     aria-hidden="true"
                   />
-                  Move to project…
+                  {t("chatItem.moveToProjectEllipsis")}
                 </DropdownMenuItem>
               )}
               <DropdownMenuSeparator className={CHAT_OPTIONS_SEPARATOR_CLASS} />
@@ -726,7 +728,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
                   className="size-4 shrink-0 text-destructive"
                   aria-hidden="true"
                 />
-                Delete
+                {t("chatItem.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -737,13 +739,13 @@ const ChatItem: React.FC<ChatItemProps> = ({
       <Dialog open={showRenameDialog} onOpenChange={setShowRenameDialog}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Rename Task</DialogTitle>
+            <DialogTitle>{t("chatItem.renameTask")}</DialogTitle>
             <DialogDescription>
-              Enter a new name for this task.
+              {t("chatItem.enterTaskName")}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <Label htmlFor={renameInputId}>Task name</Label>
+            <Label htmlFor={renameInputId}>{t("chatItem.taskName")}</Label>
             <Input
               ref={inputRef}
               id={renameInputId}
@@ -753,7 +755,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
               onChange={(e) => setEditTitle(e.target.value)}
               onKeyDown={handleInputKeyDown}
               disabled={isRenaming}
-              placeholder="Task name…"
+              placeholder={t("chatItem.taskNameEllipsis")}
               maxLength={100}
               className="w-full"
               autoFocus={isMobile === false}
@@ -766,14 +768,14 @@ const ChatItem: React.FC<ChatItemProps> = ({
               onClick={handleCancelRename}
               disabled={isRenaming}
             >
-              Cancel
+              {t("chatItem.cancel")}
             </Button>
             <Button
               type="button"
               onClick={handleSaveRename}
               disabled={isRenaming || !editTitle.trim()}
             >
-              {isRenaming ? "Saving…" : "Save"}
+              {isRenaming ? t("chatItem.saving") : t("chatItem.save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -818,11 +820,11 @@ const ChatItem: React.FC<ChatItemProps> = ({
       >
         <AlertDialogContent onClick={(e) => e.stopPropagation()}>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete task?</AlertDialogTitle>
+          <AlertDialogTitle>{t("chatItem.deleteTaskQuestion")}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div>
                 <p>
-                  This will delete <strong>{taskTitle}</strong>.
+                  {t("chatItem.deleteTaskDescription", { title: taskTitle })}
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Visit{" "}
@@ -835,15 +837,15 @@ const ChatItem: React.FC<ChatItemProps> = ({
                       openSettingsDialog();
                     }}
                   >
-                    settings
+                    {t("chatItem.settings")}
                   </button>{" "}
-                  to delete any notes saved during this task.
+                  {t("chatItem.deleteNotesHint")}
                 </p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t("chatItem.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(event) => {
                 event.preventDefault();
@@ -852,7 +854,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting…" : "Delete"}
+              {isDeleting ? t("chatItem.deleting") : t("chatItem.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

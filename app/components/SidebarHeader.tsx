@@ -24,6 +24,7 @@ import { useChats } from "../hooks/useChats";
 import { useStartNewChat } from "../hooks/useStartNewChat";
 import { MessageSearchDialog } from "./MessageSearchDialog";
 import type { SubscriptionTier } from "@/types";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const SIDEBAR_PLAN_LABELS: Record<SubscriptionTier, string | null> = {
   free: null,
@@ -81,6 +82,7 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
   isMobileOverlay,
   toggleSidebar,
 }) => {
+  const { t } = useI18n();
   const startNewChat = useStartNewChat();
   const isMobile = useIsMobile();
   const router = useRouter();
@@ -153,12 +155,12 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                 size="sm"
                 className="mb-2 size-9 p-0 hover:bg-sidebar-accent/50"
                 onClick={toggleSidebar}
-                aria-label="Open sidebar"
+                aria-label={t("sidebar.open")}
               >
                 <SidebarIcon className="size-[18px]" />
               </Button>
             </TooltipTrigger>
-            <SidebarActionTooltip label="Toggle sidebar" side="right" />
+            <SidebarActionTooltip label={t("sidebar.toggle")} side="right" />
           </Tooltip>
 
           {/* Sidebar Actions - Collapsed */}
@@ -172,12 +174,12 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                     size="sm"
                     className="size-9 p-0 hover:bg-sidebar-accent/50"
                     onClick={handleNewChat}
-                    aria-label="Start new task"
+                    aria-label={t("sidebar.startNewTask")}
                   >
                     <SquarePen className="size-[18px]" />
                   </Button>
                 </TooltipTrigger>
-                <SidebarActionTooltip label="New task" side="right" />
+                <SidebarActionTooltip label={t("sidebar.newTask")} side="right" />
               </Tooltip>
             </div>
 
@@ -190,13 +192,13 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                     size="sm"
                     className="size-9 p-0 hover:bg-sidebar-accent/50"
                     onClick={handleSearchOpen}
-                    aria-label="Search"
+                    aria-label={t("sidebar.search")}
                   >
                     <Search className="size-[18px]" />
                   </Button>
                 </TooltipTrigger>
                 <SidebarActionTooltip
-                  label="Search"
+                  label={t("sidebar.search")}
                   shortcut={searchShortcutLabel}
                   side="right"
                 />
@@ -211,7 +213,7 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                   pathname === "/findings" ? "bg-sidebar-accent" : ""
                 }`}
                 onClick={handleFindingsOpen}
-                aria-label="Open findings"
+                aria-label={t("sidebar.openFindings")}
                 aria-current={pathname === "/findings" ? "page" : undefined}
               >
                 <ShieldAlert className="w-4 h-4" />
@@ -241,7 +243,7 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
           href="/"
           data-testid="sidebar-home"
           onClick={isMobileOverlay ? handleCloseSidebar : undefined}
-          aria-label={planLabel ? `Solider ${planLabel} home` : "Solider home"}
+          aria-label={planLabel ? t("sidebar.planHome", { plan: planLabel }) : t("sidebar.home")}
           className={`flex h-9 items-center rounded-lg text-sidebar-foreground no-underline outline-none hover:bg-transparent hover:no-underline focus-visible:underline focus-visible:underline-offset-4 ${
             showPlanWordmark ? "px-2.5" : "w-9 justify-center"
           }`}
@@ -266,13 +268,13 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                 size="icon-sm"
                 className="size-9 text-sidebar-foreground/65 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
                 onClick={handleSearchOpen}
-                aria-label="Search"
+                aria-label={t("sidebar.search")}
               >
                 <Search className="size-[18px]" />
               </Button>
             </TooltipTrigger>
             <SidebarActionTooltip
-              label="Search"
+              label={t("sidebar.search")}
               shortcut={searchShortcutLabel}
             />
           </Tooltip>
@@ -285,12 +287,12 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                 size="icon-sm"
                 className="size-9 text-sidebar-foreground/65 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
                 onClick={handleCloseSidebar}
-                aria-label="Close sidebar"
+                aria-label={t("sidebar.close")}
               >
                 <PanelLeft className="size-[18px]" />
               </Button>
             </TooltipTrigger>
-            <SidebarActionTooltip label="Toggle sidebar" />
+            <SidebarActionTooltip label={t("sidebar.toggle")} />
           </Tooltip>
         </div>
       </div>
@@ -303,11 +305,11 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
             variant="ghost"
             className="group relative flex w-full justify-start items-center rounded-lg p-2 h-auto hover:bg-sidebar-accent/50 text-left"
             onClick={handleNewChat}
-            aria-label="Start new task"
+            aria-label={t("sidebar.startNewTask")}
           >
             <SquarePen className="size-4" />
             <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
-              New task
+              {t("sidebar.newTask")}
             </div>
           </Button>
         </div>
@@ -319,12 +321,12 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
               pathname === "/findings" ? "bg-sidebar-accent" : ""
             }`}
             onClick={handleFindingsOpen}
-            aria-label="Open findings"
+            aria-label={t("sidebar.openFindings")}
             aria-current={pathname === "/findings" ? "page" : undefined}
           >
             <ShieldAlert className="w-4 h-4" />
             <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
-              Findings
+              {t("sidebar.findings")}
             </div>
           </Button>
         </div>

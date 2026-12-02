@@ -37,17 +37,17 @@ it.each([false, true])(
     render(<SharedLinksTab />);
     await user.click(
       screen.getByRole("button", {
-        name: all ? "Unshare all tasks" : "Unshare task",
+        name: all ? "Barchasini ulashishni bekor qilish" : "Ulashishni bekor qilish",
         exact: true,
       }),
     );
     await user.click(
       screen.getByRole("button", {
-        name: all ? "Unshare All" : "Unshare",
+        name: all ? "Barchasini ulashishni bekor qilish" : "Ulashishni bekor qilish",
         exact: true,
       }),
     );
-    expect(screen.getByRole("button", { name: "Unsharing..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Ulashish bekor qilinmoqda..." })).toBeDisabled();
     await user.keyboard("{Escape}");
     expect(screen.getByRole("alertdialog")).toBeVisible();
     await act(async () => finish());
