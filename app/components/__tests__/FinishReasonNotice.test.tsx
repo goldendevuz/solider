@@ -1,3 +1,17 @@
+jest.mock("@/app/contexts/I18nContext", () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { translate } = require("@/lib/i18n/translate");
+  return {
+    I18nProvider: ({ children }: { children: unknown }) => children,
+    useI18n: () => ({
+      locale: "en",
+      setLocale: () => {},
+      t: (key: string, params?: Record<string, string | number>) =>
+        translate("en", key, params),
+    }),
+  };
+});
+
 import "@testing-library/jest-dom";
 import { describe, it, expect, jest } from "@jest/globals";
 import React from "react";
@@ -12,7 +26,6 @@ import {
 import { DataStreamProvider, useDataStream } from "../DataStreamProvider";
 import { MAX_AUTO_CONTINUES } from "@/app/hooks/useAutoContinue";
 import { translate } from "@/lib/i18n/translate";
-import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { POST_SUMMARIZATION_INCOMPLETE_FINISH_REASON } from "@/lib/chat/stop-conditions";
 import type { ChatMode, SelectedModel } from "@/types/chat";
 
@@ -169,7 +182,7 @@ describe("FinishReasonNotice", () => {
       },
       {
         finishReason: "budget-exhausted",
-        expectedText: translate(DEFAULT_LOCALE, "limits.stopped"),
+        expectedText: translate("en", "limits.stopped"),
       },
       {
         finishReason: POST_SUMMARIZATION_INCOMPLETE_FINISH_REASON,
@@ -355,7 +368,7 @@ describe("FinishReasonNotice", () => {
       );
 
       expect(
-        screen.getByText(translate(DEFAULT_LOCALE, "limits.stopped")),
+        screen.getByText(translate("en", "limits.stopped")),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: /continue/i }),
@@ -364,7 +377,7 @@ describe("FinishReasonNotice", () => {
       expect(
         screen.queryByRole("button", { name: /credit|upgrade/i }),
       ).not.toBeInTheDocument();
-      const retry = translate(DEFAULT_LOCALE, "limits.retry");
+      const retry = translate("en", "limits.retry");
       fireEvent.click(screen.getByRole("button", { name: retry }));
       expect(onContinue).toHaveBeenCalledTimes(1);
       expect(onContinue).toHaveBeenCalledWith(undefined);

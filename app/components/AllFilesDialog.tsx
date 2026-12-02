@@ -24,6 +24,7 @@ import JSZip from "jszip";
 import { toast } from "sonner";
 import { isTauriEnvironment, openDownloadsFolder } from "@/app/hooks/useTauri";
 import { formatTaskTitle } from "@/app/utils/task-ui-copy";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface AllFilesDialogProps {
   open: boolean;
@@ -55,7 +56,8 @@ const FileItem = ({
   onToggle,
   fileUrl,
 }: FileItemProps) => {
-  const fileName = file.part.name || file.part.filename || "Unknown file";
+  const { t } = useI18n();
+  const fileName = file.part.name || file.part.filename || t("allFiles.unknownFile");
 
   const handleDownload = async () => {
     if (!fileUrl) return;
@@ -73,17 +75,17 @@ const FileItem = ({
       URL.revokeObjectURL(blobUrl);
 
       if (isTauriEnvironment()) {
-        toast.success(`Downloaded ${fileName}`, {
-          description: "Saved to Downloads folder",
+        toast.success(t("allFiles.downloadedFile", { fileName }), {
+          description: t("allFiles.savedToDownloads"),
           action: {
-            label: "Show in folder",
+            label: t("allFiles.showInFolder"),
             onClick: () => openDownloadsFolder(),
           },
         });
       }
     } catch (error) {
       console.error("Error downloading file:", error);
-      toast.error("Failed to download file");
+      toast.error(t("allFiles.downloadFailed"));
     }
   };
 
@@ -104,7 +106,7 @@ const FileItem = ({
           size="icon"
           className="h-5 w-5 p-0 hover:opacity-85"
           type="button"
-          aria-label={`${isSelected ? "Deselect" : "Select"} file`}
+          aria-label={`${isSelected ? t("allFiles.deselect") : t("allFiles.select")} ${t("allFiles.file")}`}
         >
           {isSelected ? (
             <CircleCheck className="w-5 h-5" />
@@ -140,7 +142,7 @@ const FileItem = ({
           size="icon"
           className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
           type="button"
-          aria-label="Download file"
+          aria-label={t("allFiles.downloadFile")}
         >
           <Download className="w-4 h-4 text-muted-foreground" />
         </Button>
@@ -155,6 +157,7 @@ const AllFilesDialog = ({
   files,
   chatTitle,
 }: AllFilesDialogProps) => {
+  const { t } = useI18n();
   const { isAuthenticated, isLoading, isRefreshing } = useConvexAuth();
   const authReady = isAuthenticated && !isLoading && !isRefreshing;
   const authScopeRef = useRef(new AbortController());
@@ -389,8 +392,8 @@ const AllFilesDialog = ({
       // Every file failed to fetch -- downloading a well-formed but
       // entry-less zip would look like success while delivering nothing.
       if (addedCount === 0) {
-        toast.error("Failed to create ZIP file", {
-          description: "None of the selected files could be downloaded.",
+        toast.error(t("allFiles.zipFailed"), {
+          description: t("allFiles.zipNoFiles"),
         });
         handleCancelSelection();
         return;
@@ -426,26 +429,28 @@ const AllFilesDialog = ({
 
       const skippedCount = filesToDownload.length - addedCount;
       const skippedDescription =
-        skippedCount > 0 ? `${skippedCount} file(s) could not be added.` : "";
+        skippedCount > 0
+          ? t("allFiles.filesCouldNotBeAdded", { count: skippedCount })
+          : "";
 
       if (isTauriEnvironment()) {
-        toast.success(`Downloaded ${addedCount} files`, {
+        toast.success(t("allFiles.downloadedFiles", { count: addedCount }), {
           description:
-            `Saved as ${fileName}.zip to Downloads folder. ` +
+            t("allFiles.savedZipToDownloads", { fileName }) +
             skippedDescription,
           action: {
-            label: "Show in folder",
+            label: t("allFiles.showInFolder"),
             onClick: () => openDownloadsFolder(),
           },
         });
       } else {
-        toast.success(`Downloaded ${addedCount} files as ${fileName}.zip`, {
+        toast.success(t("allFiles.downloadedFilesAsZip", { count: addedCount, fileName }), {
           description: skippedDescription || undefined,
         });
       }
     } catch (error) {
       console.error("Error creating ZIP file:", error);
-      toast.error("Failed to create ZIP file");
+      toast.error(t("allFiles.zipFailed"));
     }
 
     // Exit selection mode after download
@@ -459,9 +464,9 @@ const AllFilesDialog = ({
         style={{ width: "600px" }}
         showCloseButton={false}
       >
-        <DialogTitle className="sr-only">All files in this task</DialogTitle>
+        <DialogTitle className="sr-only">{t("allFiles.dialogTitle")}</DialogTitle>
         <DialogDescription className="sr-only">
-          Download files attached to this task.
+          {t("allFiles.dialogDescription")}
         </DialogDescription>
         {selectionMode ? (
           <header className="flex items-center justify-between pt-6 pr-6 pl-6 pb-2.5">
@@ -476,7 +481,7 @@ const AllFilesDialog = ({
               ) : (
                 <Circle className="w-5 h-5 text-muted-foreground" />
               )}
-              Select all
+              {t("allFiles.selectAll")}
             </Button>
             <Button
               onClick={handleCancelSelection}
@@ -484,13 +489,13 @@ const AllFilesDialog = ({
               className="text-muted-foreground hover:opacity-85 text-sm h-auto p-0"
               type="button"
             >
-              Cancel
+              {t("chatItem.cancel")}
             </Button>
           </header>
         ) : (
           <header className="flex items-center pt-6 pr-6 pl-6 pb-2.5">
             <h1 className="flex-1 text-foreground text-lg font-semibold">
-              All files in this task
+              {t("allFiles.dialogTitle")}
             </h1>
             <div className="flex items-center gap-2">
               <Button
@@ -498,7 +503,7 @@ const AllFilesDialog = ({
                 variant="ghost"
                 size="icon"
                 className="h-7 w-7"
-                aria-label="Download files"
+                aria-label={t("allFiles.downloadFiles")}
                 type="button"
               >
                 <Download className="size-5 text-muted-foreground" />
@@ -508,7 +513,7 @@ const AllFilesDialog = ({
                 variant="ghost"
                 size="icon"
                 className="h-7 w-7"
-                aria-label="Close dialog"
+                aria-label={t("allFiles.closeDialog")}
                 type="button"
               >
                 <X className="size-5 text-muted-foreground" />
@@ -521,11 +526,11 @@ const AllFilesDialog = ({
           <div className="flex flex-col gap-0">
             {files.length === 0 ? (
               <div className="text-center text-muted-foreground py-8">
-                No files
+                {t("allFiles.noFiles")}
               </div>
             ) : authReady && isLoadingUrls ? (
               <div className="text-center text-muted-foreground py-8">
-                Loading files...
+                {t("allFiles.loadingFiles")}
               </div>
             ) : (
               files.map((file, index) => {
@@ -561,7 +566,7 @@ const AllFilesDialog = ({
             >
               <Download className="w-[18px] h-[18px] text-muted-foreground" />
               <span className="text-sm text-muted-foreground">
-                Batch download ({selectedFiles.size})
+                {t("allFiles.batchDownload", { count: selectedFiles.size })}
               </span>
             </Button>
           </footer>

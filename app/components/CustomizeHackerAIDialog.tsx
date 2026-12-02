@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import TextareaAutosize from "react-textarea-autosize";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface CustomizeHackerAIDialogProps {
   open: boolean;
@@ -26,6 +27,7 @@ export const CustomizeHackerAIDialog = ({
   open,
   onOpenChange,
 }: CustomizeHackerAIDialogProps) => {
+  const { t } = useI18n();
   const [nickname, setNickname] = useState("");
   const [occupation, setOccupation] = useState("");
   const [additionalInfo, setAdditionalInfo] = useState("");
@@ -79,10 +81,10 @@ export const CustomizeHackerAIDialog = ({
         error instanceof ConvexError
           ? (error.data as { message?: string })?.message ||
             error.message ||
-            "Failed to save customization"
+            t("personalization.saveFailed")
           : error instanceof Error
             ? error.message
-            : "Failed to save customization";
+            : t("personalization.saveFailed");
       toast.error(errorMessage);
     } finally {
       setIsSaving(false);
@@ -108,9 +110,9 @@ export const CustomizeHackerAIDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange} modal={true}>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Personalization</DialogTitle>
+          <DialogTitle>{t("personalization.title")}</DialogTitle>
           <DialogDescription>
-            Introduce yourself to get better, more personalized responses
+            {t("personalization.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -118,10 +120,10 @@ export const CustomizeHackerAIDialog = ({
           <div className="space-y-5 pb-3">
             {/* Nickname */}
             <div className="flex flex-col gap-2 px-1">
-              <Label htmlFor="nickname">What should Solider call you?</Label>
+              <Label htmlFor="nickname">{t("personalization.nicknameLabel")}</Label>
               <TextareaAutosize
                 id="nickname"
-                placeholder="Nickname"
+                placeholder={t("personalization.nicknamePlaceholder")}
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 className={`flex w-full rounded-md border ${isNicknameOverLimit ? "border-red-500" : "border-input"} bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none`}
@@ -129,17 +131,17 @@ export const CustomizeHackerAIDialog = ({
               />
               {isNicknameOverLimit && (
                 <div className="text-xs text-red-500 mt-1">
-                  {nickname.length}/{MAX_CHAR_LIMIT} characters
+                  {t("personalization.characterCount", { count: nickname.length, max: MAX_CHAR_LIMIT })}
                 </div>
               )}
             </div>
 
             {/* Occupation */}
             <div className="flex flex-col gap-2 px-1">
-              <Label htmlFor="occupation">What do you do?</Label>
+              <Label htmlFor="occupation">{t("personalization.occupationLabel")}</Label>
               <TextareaAutosize
                 id="occupation"
-                placeholder="Pentester, bug bounty hunter, etc."
+                placeholder={t("personalization.occupationPlaceholder")}
                 value={occupation}
                 onChange={(e) => setOccupation(e.target.value)}
                 className={`flex w-full rounded-md border ${isOccupationOverLimit ? "border-red-500" : "border-input"} bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none`}
@@ -147,7 +149,7 @@ export const CustomizeHackerAIDialog = ({
               />
               {isOccupationOverLimit && (
                 <div className="text-xs text-red-500 mt-1">
-                  {occupation.length}/{MAX_CHAR_LIMIT} characters
+                  {t("personalization.characterCount", { count: occupation.length, max: MAX_CHAR_LIMIT })}
                 </div>
               )}
             </div>
@@ -155,11 +157,11 @@ export const CustomizeHackerAIDialog = ({
             {/* Additional Info */}
             <div className="flex flex-col gap-3 px-1">
               <Label htmlFor="additional-info">
-                Anything else Solider should know about you?
+                {t("personalization.additionalInfoLabel")}
               </Label>
               <TextareaAutosize
                 id="additional-info"
-                placeholder="Security interests, preferred methodologies, compliance requirements"
+                placeholder={t("personalization.additionalInfoPlaceholder")}
                 value={additionalInfo}
                 onChange={(e) => setAdditionalInfo(e.target.value)}
                 className={`flex w-full rounded-md border ${isAdditionalInfoOverLimit ? "border-red-500" : "border-input"} bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none`}
@@ -168,7 +170,7 @@ export const CustomizeHackerAIDialog = ({
               />
               {isAdditionalInfoOverLimit && (
                 <div className="text-xs text-red-500 mt-1">
-                  {additionalInfo.length}/{MAX_CHAR_LIMIT} characters
+                  {t("personalization.characterCount", { count: additionalInfo.length, max: MAX_CHAR_LIMIT })}
                 </div>
               )}
             </div>
@@ -177,7 +179,7 @@ export const CustomizeHackerAIDialog = ({
 
         <DialogFooter className="flex-row justify-end gap-2 border-t pt-4">
           <Button variant="outline" onClick={handleCancel} disabled={isSaving}>
-            Cancel
+            {t("personalization.cancel")}
           </Button>
           <Button
             onClick={handleSave}
@@ -188,7 +190,7 @@ export const CustomizeHackerAIDialog = ({
               isAdditionalInfoOverLimit
             }
           >
-            {isSaving ? "Saving..." : "Save"}
+            {isSaving ? t("personalization.saving") : t("personalization.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

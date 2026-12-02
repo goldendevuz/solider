@@ -14,6 +14,7 @@ import {
 } from "@/lib/chat/stop-conditions";
 import type { SelectedModel } from "@/types/chat";
 import { BudgetExhaustedNotice } from "./BudgetExhaustedNotice";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface FinishReasonNoticeProps {
   finishReason?: string;
@@ -30,6 +31,7 @@ export const FinishReasonNotice = ({
   mode,
   onContinue,
 }: FinishReasonNoticeProps) => {
+  const { t } = useI18n();
   const { isAutoResuming, isAutoContinuing } = useDataStreamState();
   const pendingRef = useRef(false);
   const [pending, setPending] = useState(false);
@@ -44,7 +46,7 @@ export const FinishReasonNotice = ({
       if (limitRescue) await onContinue(selectedModelOverride, limitRescue);
       else await onContinue(selectedModelOverride);
     } catch {
-      toast.error("Could not resume. Your saved progress is still available.");
+      toast.error(t("finishReason.resumeFailed"));
     } finally {
       pendingRef.current = false;
       setPending(false);
@@ -57,7 +59,7 @@ export const FinishReasonNotice = ({
     return (
       <div className="mt-2 w-full" role="status" aria-live="polite">
         <div className="bg-muted text-muted-foreground rounded-lg px-3 py-2 border border-border">
-          Continuing automatically…
+          {t("finishReason.continuingAutomatically")}
         </div>
       </div>
     );
@@ -83,25 +85,24 @@ export const FinishReasonNotice = ({
       finishReason === "tool-calls"
     ) {
       return (
-        <>Reached the step limit for this turn. Completed work was saved.</>
+        <>{t("finishReason.stepLimit")}</>
       );
     }
 
     if (finishReason === CLIENT_SAVED_FINISH_REASON) {
-      return <>Agent stopped unexpectedly. Saved progress is available.</>;
+      return <>{t("finishReason.agentStopped")}</>;
     }
 
     if (finishReason === "timeout" || finishReason === "preemptive-timeout") {
       return (
-        <>Reached the time limit for this turn. Completed work was saved.</>
+        <>{t("finishReason.timeLimit")}</>
       );
     }
 
     if (finishReason === OUTPUT_LIMIT_FINISH_REASON) {
       return (
         <>
-          The response reached its output limit before finishing. Continue to
-          resume where it stopped; completed work was saved.
+          {t("finishReason.outputLimit")}
         </>
       );
     }
@@ -109,20 +110,19 @@ export const FinishReasonNotice = ({
     if (finishReason === "context-limit") {
       return (
         <>
-          Reached the context limit for this conversation. Completed work was
-          saved.
+          {t("finishReason.contextLimit")}
         </>
       );
     }
 
     if (finishReason === POST_SUMMARIZATION_INCOMPLETE_FINISH_REASON) {
       return (
-        <>Paused after compacting the conversation. Completed work was saved.</>
+        <>{t("finishReason.compacted")}</>
       );
     }
 
     if (finishReason === AGENT_RUN_SPEND_CAP_FINISH_REASON) {
-      return <>Paused at a legacy Pro Agent per-run safety cap.</>;
+      return <>{t("finishReason.legacySpendCap")}</>;
     }
 
     return null;
@@ -134,7 +134,9 @@ export const FinishReasonNotice = ({
 
   const showContinue = !!onContinue;
   const continueButtonLabel =
-    finishReason === CLIENT_SAVED_FINISH_REASON ? "Resume task" : "Continue";
+    finishReason === CLIENT_SAVED_FINISH_REASON
+      ? t("finishReason.resumeTask")
+      : t("finishReason.continue");
 
   return (
     <div className="mt-2 w-full">
@@ -148,7 +150,7 @@ export const FinishReasonNotice = ({
             disabled={pending}
             onClick={() => void resume()}
           >
-            {pending ? "Resuming…" : continueButtonLabel}
+            {pending ? t("finishReason.resuming") : continueButtonLabel}
           </Button>
         )}
       </div>
