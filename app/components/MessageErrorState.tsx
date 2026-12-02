@@ -11,6 +11,7 @@ import { useI18n } from "@/app/contexts/I18nContext";
 import type { ChatMode } from "@/types";
 import type { RetryOptions } from "../hooks/useChatHandlers";
 import { formatTaskUiCopy } from "@/app/utils/task-ui-copy";
+import { streamErrorKey } from "@/lib/chat/stream-error-copy";
 
 interface MessageErrorStateProps {
   error: Error;
@@ -68,12 +69,19 @@ export const MessageErrorState = ({
     };
   }, [resetTimestamp]);
 
-  const errorMessage = formatTaskUiCopy(
+  const rawMessage =
     displayError instanceof ChatSDKError
       ? typeof displayError.cause === "string"
         ? displayError.cause
         : displayError.message
-      : displayError.message || t("errors.generic"),
+      : displayError.message || t("errors.generic");
+  const streamKey = streamErrorKey(rawMessage);
+  const errorMessage = formatTaskUiCopy(
+    streamKey
+      ? t(streamKey)
+      : rawMessage === "An error occurred."
+        ? t("errors.generic")
+        : rawMessage,
   );
   const isProviderContentBlocked =
     metadata?.providerErrorCategory === "content_blocked" ||

@@ -57,6 +57,17 @@ export const uz: Messages = {
       "Xuddi shu suhbat bilan qayta urinish odatda yana xato beradi.",
     newTask: "Yangi vazifa",
     reconnect: "Qayta ulanish",
+    stream: {
+      quota:
+        "Bepul model xizmatining limiti tugadi. Birozdan keyin qayta urinib ko‘ring yoki boshqa modelni tanlang.",
+      denied:
+        "Model provayderi so‘rovni rad etdi. Birozdan keyin qayta urinib ko‘ring yoki boshqa modelni tanlang.",
+      rateLimited: "Model vaqtincha band. Biroz kutib, qayta urinib ko‘ring.",
+      timeout:
+        "Model javob berishga haddan tashqari uzoq vaqt oldi. Qayta urinib ko‘ring.",
+      server:
+        "Model provayderida server xatosi yuz berdi. Qayta urinib ko‘ring yoki boshqa modelni tanlang.",
+    },
   },
   settings: {
     account: "Hisob",

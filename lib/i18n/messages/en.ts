@@ -56,6 +56,17 @@ export const en = {
     sameFailsAgain: "Retrying with the same conversation usually fails again.",
     newTask: "New task",
     reconnect: "Reconnect",
+    stream: {
+      quota:
+        "The free model service has reached its usage limit. Please try again later or choose another model.",
+      denied:
+        "The model provider denied this request. Please try again later or choose another model.",
+      rateLimited:
+        "The model is temporarily rate limited. Please wait a moment and try again.",
+      timeout: "The model took too long to respond. Please try again.",
+      server:
+        "The model provider had a server error. Please try again or choose another model.",
+    },
   },
   settings: {
     account: "Account",
