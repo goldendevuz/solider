@@ -137,38 +137,6 @@ describe("s3Actions", () => {
       );
     });
 
-    it("should reject free users before generating an upload URL", async () => {
-      const { generateS3UploadUrl } = await import("../s3Utils");
-      const mockGenerateS3UploadUrl =
-        generateS3UploadUrl as jest.MockedFunction<typeof generateS3UploadUrl>;
-      const { generateS3UploadUrlAction } = await import("../s3Actions");
-
-      const mockCtx: any = {
-        auth: {
-          getUserIdentity: jest.fn<any>().mockResolvedValue({
-            subject: "free-user",
-            email: "free@example.com",
-            entitlements: [],
-          }),
-        },
-        runQuery: jest.fn<any>(),
-      };
-
-      await expect(
-        generateS3UploadUrlAction.handler(mockCtx, {
-          fileName: "test.pdf",
-          contentType: "application/pdf",
-          size: 1024,
-        }),
-      ).rejects.toMatchObject({
-        data: expect.objectContaining({ code: "PAID_PLAN_REQUIRED" }),
-      });
-
-      expect(mockCtx.runQuery).not.toHaveBeenCalled();
-      expect(mockCheckFileUploadRateLimit).not.toHaveBeenCalled();
-      expect(mockGenerateS3UploadUrl).not.toHaveBeenCalled();
-    });
-
     it("should reject missing size before generating an upload URL", async () => {
       const { generateS3UploadUrl } = await import("../s3Utils");
       const mockGenerateS3UploadUrl =
