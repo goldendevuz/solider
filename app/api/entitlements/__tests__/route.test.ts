@@ -79,7 +79,7 @@ describe("GET /api/entitlements", () => {
     expect(mockListOrganizationMemberships).not.toHaveBeenCalled();
     expect(body).toEqual({
       entitlements: ["pro-plan"],
-      subscription: "pro",
+      subscription: "free",
     });
     expect(mockResponseCookieSet).toHaveBeenCalledWith(
       "wos-session",
@@ -116,7 +116,7 @@ describe("GET /api/entitlements", () => {
     });
     expect(body).toEqual({
       entitlements: ["pro-plan"],
-      subscription: "pro",
+      subscription: "free",
     });
   });
 

@@ -52,10 +52,7 @@ import {
   MAX_GENERATED_FILE_SIZE_BYTES,
   S3_USER_FILES_PREFIX,
 } from "../lib/constants/s3";
-import {
-  hasPaidEntitlement,
-  parseEntitlements,
-} from "../lib/auth/entitlements";
+import { parseEntitlements } from "../lib/auth/entitlements";
 
 const FILE_UPLOAD_WINDOW = "5 h";
 

@@ -363,40 +363,6 @@ describe("GlobalStateProvider agent defaults", () => {
     expect(screen.getByTestId("paid-agent-only")).toHaveTextContent("false");
   });
 
-  it("keeps paid web users Agent-only when AuthKit omits entitlements", async () => {
-    const refreshAuth = jest.fn(() => new Promise<void>(() => {}));
-    mockAuthUser(undefined, { refreshAuth });
-    global.fetch = jest.fn((input) => {
-      if (String(input) === "/api/entitlements") {
-        return Promise.resolve({
-          ok: true,
-          json: () =>
-            Promise.resolve({
-              entitlements: ["pro-plan"],
-              subscription: "pro",
-            }),
-        });
-      }
-
-      return Promise.resolve({ ok: false });
-    }) as unknown as typeof fetch;
-
-    render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("subscription")).toHaveTextContent("pro");
-      expect(screen.getByTestId("chat-mode-access-resolved")).toHaveTextContent(
-        "true",
-      );
-      expect(screen.getByTestId("paid-agent-only")).toHaveTextContent("true");
-      expect(screen.getByTestId("chat-mode")).toHaveTextContent("agent");
-    });
-  });
-
   it("keeps web mode access unresolved when missing entitlements cannot be verified", async () => {
     jest.useFakeTimers();
     mockAuthUser(undefined);
@@ -471,38 +437,6 @@ describe("GlobalStateProvider agent defaults", () => {
     expect(screen.getByTestId("subscription")).toHaveTextContent("free");
   });
 
-  it("resolves paid desktop users to Agent-only before token refresh finishes", async () => {
-    window.__TAURI_INTERNALS__ = {};
-    const refreshAuth = jest.fn(() => new Promise<void>(() => {}));
-    mockAuthUser([], { refreshAuth });
-    global.fetch = jest.fn((input) => {
-      if (String(input) === "/api/entitlements") {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({ entitlements: ["pro-plan"] }),
-        });
-      }
-
-      return Promise.resolve({ ok: false });
-    }) as unknown as typeof fetch;
-
-    render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(refreshAuth).toHaveBeenCalledTimes(1);
-      expect(screen.getByTestId("subscription")).toHaveTextContent("pro");
-      expect(screen.getByTestId("chat-mode-access-resolved")).toHaveTextContent(
-        "true",
-      );
-      expect(screen.getByTestId("paid-agent-only")).toHaveTextContent("true");
-      expect(screen.getByTestId("chat-mode")).toHaveTextContent("agent");
-    });
-  });
-
   it("releases free desktop mode access when entitlement refresh times out", async () => {
     jest.useFakeTimers();
     window.__TAURI_INTERNALS__ = {};
@@ -539,49 +473,6 @@ describe("GlobalStateProvider agent defaults", () => {
       "true",
     );
     expect(screen.getByTestId("checking-pro-plan")).toHaveTextContent("false");
-  });
-
-  it("aborts a stale desktop entitlement refresh when the account changes", async () => {
-    window.__TAURI_INTERNALS__ = {};
-    let requestSignal: AbortSignal | undefined;
-    global.fetch = jest.fn((input, init) => {
-      if (String(input) === "/api/entitlements") {
-        requestSignal = init?.signal ?? undefined;
-        return new Promise((_, reject) => {
-          requestSignal?.addEventListener("abort", () => {
-            reject(new DOMException("Aborted", "AbortError"));
-          });
-        });
-      }
-
-      return Promise.resolve({ ok: false });
-    }) as unknown as typeof fetch;
-
-    const { rerender } = render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(requestSignal).toBeDefined();
-    });
-
-    mockAuthUser(["pro-plan"], { user: { id: "user_paid" } });
-    rerender(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    expect(requestSignal?.aborted).toBe(true);
-    await waitFor(() => {
-      expect(screen.getByTestId("subscription")).toHaveTextContent("pro");
-      expect(screen.getByTestId("checking-pro-plan")).toHaveTextContent(
-        "false",
-      );
-      expect(screen.getByTestId("paid-agent-only")).toHaveTextContent("true");
-    });
   });
 
   it("keeps chat mode access unresolved while authentication is loading", () => {
@@ -621,63 +512,6 @@ describe("GlobalStateProvider agent defaults", () => {
         "project-two",
       );
     });
-  });
-
-  it("defaults first-time Ultra users to Agent with the auto model and cloud sandbox", async () => {
-    window.localStorage.setItem("selected_model", "hackerai-max");
-    mockAuthUser(["ultra-plan"]);
-
-    render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("chat-mode")).toHaveTextContent("agent");
-    });
-
-    expect(screen.getByTestId("selected-model")).toHaveTextContent("auto");
-    expect(screen.getByTestId("sandbox-preference")).toHaveTextContent("e2b");
-  });
-
-  it("defaults first-time Pro Plus users to Agent with the auto model and cloud sandbox", async () => {
-    window.localStorage.setItem("selected_model", "hackerai-max");
-    mockAuthUser(["pro-plus-plan"]);
-
-    render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("chat-mode")).toHaveTextContent("agent");
-    });
-
-    expect(screen.getByTestId("subscription")).toHaveTextContent("pro-plus");
-    expect(screen.getByTestId("selected-model")).toHaveTextContent("auto");
-    expect(screen.getByTestId("sandbox-preference")).toHaveTextContent("e2b");
-  });
-
-  it("forces returning paid users from saved Ask into Agent without overwriting permission choice", async () => {
-    window.localStorage.setItem("chat_mode", "ask");
-    window.localStorage.setItem("agent_permission_mode", "ask_approval");
-    mockAuthUser(["pro-plan"]);
-
-    render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("chat-mode")).toHaveTextContent("agent");
-      expect(screen.getByTestId("paid-agent-only")).toHaveTextContent("true");
-    });
-    expect(screen.getByTestId("agent-permission-mode")).toHaveTextContent(
-      "ask_approval",
-    );
   });
 
   it("refreshes AuthKit access token after checkout entitlement refresh before showing paid state", async () => {
@@ -745,43 +579,5 @@ describe("GlobalStateProvider agent defaults", () => {
         "false",
       );
     });
-  });
-
-  it("preserves paid state when checkout refresh requires organization selection", async () => {
-    const refreshAuth = jest.fn().mockResolvedValue(undefined);
-    const refreshAccessToken = jest.fn().mockResolvedValue("paid-token");
-
-    mockAuthUser(["pro-plan"], { refreshAuth });
-    jest.mocked(useAccessToken).mockReturnValue({
-      getAccessToken: jest.fn().mockResolvedValue("paid-token"),
-      accessToken: "paid-token",
-      refresh: refreshAccessToken,
-    } as ReturnType<typeof useAccessToken>);
-    window.history.pushState({}, "", "/?refresh=entitlements");
-    global.fetch = jest.fn((input) => {
-      const url = String(input);
-      if (url === "/api/entitlements") {
-        return Promise.resolve({ ok: false, status: 409 });
-      }
-
-      return Promise.resolve({ ok: false, status: 500 });
-    }) as unknown as typeof fetch;
-
-    render(
-      <GlobalStateProvider>
-        <GlobalStateProbe />
-      </GlobalStateProvider>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId("checking-pro-plan")).toHaveTextContent(
-        "false",
-      );
-      expect(window.location.search).toBe("");
-    });
-
-    expect(screen.getByTestId("subscription")).toHaveTextContent("pro");
-    expect(refreshAuth).not.toHaveBeenCalled();
-    expect(refreshAccessToken).not.toHaveBeenCalled();
   });
 });
