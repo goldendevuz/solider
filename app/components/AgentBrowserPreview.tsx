@@ -1280,7 +1280,7 @@ export function AgentBrowserPreview({
         >
           <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-2 sm:px-6">
             <DialogTitle className="text-xl">
-              Tell HackerAI what you did
+              Tell Solider what you did
             </DialogTitle>
             <DialogClose asChild>
               <button
@@ -1295,7 +1295,7 @@ export function AgentBrowserPreview({
           </div>
           <div className="min-h-0 overflow-y-auto px-4 pt-2 pb-4 sm:px-6 space-y-4">
             <DialogDescription>
-              Add an optional note, such as “I signed in,” to help HackerAI
+              Add an optional note, such as “I signed in,” to help Solider
               continue. You can also continue without a note.
             </DialogDescription>
             <textarea

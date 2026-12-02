@@ -461,7 +461,7 @@ export async function renderFindingPdf(
     doc.setFontSize(7.5);
     doc.setTextColor(...MUTED);
     doc.text(
-      `HackerAI finding report — ${finding.finding_id}`,
+      `Solider finding report — ${finding.finding_id}`,
       MARGIN,
       doc.internal.pageSize.getHeight() - 10,
     );

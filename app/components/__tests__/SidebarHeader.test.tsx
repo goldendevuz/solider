@@ -26,8 +26,8 @@ jest.mock("@/components/ui/tooltip", () => ({
     <div>{children}</div>
   ),
 }));
-jest.mock("@/components/icons/hackerai-svg", () => ({
-  HackerAISVG: ({ scale }: { scale?: number }) => (
+jest.mock("@/components/icons/solider-mark", () => ({
+  SoliderMark: ({ scale }: { scale?: number }) => (
     <div data-testid="hackerai-svg" data-scale={scale} />
   ),
 }));
@@ -60,7 +60,7 @@ describe("SidebarHeaderContent", () => {
     mockIsCheckingProPlan = false;
   });
 
-  it("shows the sidebar button instead of the HackerAI icon when collapsed", () => {
+  it("shows the sidebar button instead of the Solider icon when collapsed", () => {
     render(
       <SidebarHeaderContent
         handleCloseSidebar={jest.fn()}
@@ -92,7 +92,7 @@ describe("SidebarHeaderContent", () => {
     expect(mockToggleSidebar).toHaveBeenCalledTimes(1);
   });
 
-  it("shows only the HackerAI mark for free users", () => {
+  it("shows only the Solider mark for free users", () => {
     render(
       <SidebarHeaderContent
         handleCloseSidebar={jest.fn()}
@@ -100,10 +100,10 @@ describe("SidebarHeaderContent", () => {
       />,
     );
 
-    const homeLink = screen.getByRole("link", { name: "HackerAI home" });
+    const homeLink = screen.getByRole("link", { name: "Solider home" });
 
     expect(homeLink).toContainElement(screen.getByTestId("hackerai-svg"));
-    expect(screen.queryByText("HackerAI")).not.toBeInTheDocument();
+    expect(screen.queryByText("Solider")).not.toBeInTheDocument();
     expect(screen.queryByText("Free")).not.toBeInTheDocument();
   });
 
@@ -123,10 +123,10 @@ describe("SidebarHeaderContent", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: `HackerAI ${label} home` }),
+      screen.getByRole("link", { name: `Solider ${label} home` }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("hackerai-svg")).not.toBeInTheDocument();
-    expect(screen.getByText("HackerAI")).toBeInTheDocument();
+    expect(screen.getByText("Solider")).toBeInTheDocument();
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 
@@ -143,13 +143,13 @@ describe("SidebarHeaderContent", () => {
     );
 
     const homeLink = screen.getByRole("link", {
-      name: "HackerAI Pro home",
+      name: "Solider Pro home",
     });
     const logo = screen.getByTestId("hackerai-svg");
 
     expect(homeLink).toContainElement(logo);
     expect(logo).toHaveAttribute("data-scale", "0.11");
-    expect(screen.queryByText("HackerAI")).not.toBeInTheDocument();
+    expect(screen.queryByText("Solider")).not.toBeInTheDocument();
     expect(screen.queryByText("Pro")).not.toBeInTheDocument();
     expect(screen.getByTestId("sidebar-top-header")).toHaveClass(
       "h-14",

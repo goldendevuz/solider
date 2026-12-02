@@ -118,7 +118,7 @@ export const CustomizeHackerAIDialog = ({
           <div className="space-y-5 pb-3">
             {/* Nickname */}
             <div className="flex flex-col gap-2 px-1">
-              <Label htmlFor="nickname">What should HackerAI call you?</Label>
+              <Label htmlFor="nickname">What should Solider call you?</Label>
               <TextareaAutosize
                 id="nickname"
                 placeholder="Nickname"
@@ -155,7 +155,7 @@ export const CustomizeHackerAIDialog = ({
             {/* Additional Info */}
             <div className="flex flex-col gap-3 px-1">
               <Label htmlFor="additional-info">
-                Anything else HackerAI should know about you?
+                Anything else Solider should know about you?
               </Label>
               <TextareaAutosize
                 id="additional-info"

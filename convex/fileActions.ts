@@ -731,14 +731,6 @@ export const saveFile = action({
     const shouldSkipTokenValidation =
       args.skipTokenValidation || isAgentUploadMode;
 
-    // Check if paid tier (free tier cannot upload)
-    if (!hasPaidEntitlement(entitlements)) {
-      throw new ConvexError({
-        code: "PAID_PLAN_REQUIRED",
-        message: "Paid plan required for file uploads",
-      });
-    }
-
     // Check file upload rate limit (peek mode - verify limit not exceeded)
     // Token was already consumed at URL generation step
     await checkFileUploadRateLimit(actingUserId, false, { entitlements });

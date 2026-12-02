@@ -6,9 +6,13 @@ import {
   AnalyticsConsentPreferences,
   useAnalyticsConsentPreferencesAvailable,
 } from "@/app/components/AnalyticsConsentManager";
+import { useI18n } from "@/app/contexts/I18nContext";
+
+const linkClass = "text-foreground underline decoration-foreground";
 
 const Footer: React.FC = () => {
   const { user, loading } = useAuth();
+  const { t } = useI18n();
   const analyticsPreferencesAvailable =
     useAnalyticsConsentPreferencesAvailable();
 
@@ -19,33 +23,25 @@ const Footer: React.FC = () => {
   return (
     <div className="text-muted-foreground relative flex min-h-8 w-full items-center justify-center p-4 text-center text-xs md:px-[60px] flex-shrink-0">
       <span className="text-sm leading-none">
-        By messaging HackerAI, you agree to our{" "}
+        {t("consent.prefix")}
         <a
           href="/terms-of-service"
           target="_blank"
-          className="text-foreground underline decoration-foreground"
+          className={linkClass}
           rel="noreferrer"
         >
-          Terms
-        </a>{" "}
-        and have read our{" "}
+          {t("consent.terms")}
+        </a>
+        {t("consent.middle")}
         <a
           href="/privacy-policy"
           target="_blank"
-          className="text-foreground underline decoration-foreground"
+          className={linkClass}
           rel="noreferrer"
         >
-          Privacy Policy
+          {t("consent.privacy")}
         </a>
-        . <span className="text-muted-foreground">&middot;</span>{" "}
-        <a
-          href="/trust"
-          target="_blank"
-          className="text-foreground underline decoration-foreground"
-          rel="noreferrer"
-        >
-          Security &amp; Trust
-        </a>
+        .
         {analyticsPreferencesAvailable ? (
           <>
             {" "}
@@ -55,7 +51,7 @@ const Footer: React.FC = () => {
                 type="button"
                 className="text-foreground decoration-foreground focus-visible:ring-ring rounded-sm underline focus-visible:ring-2 focus-visible:outline-none"
               >
-                Cookie settings
+                {t("consent.cookies")}
               </button>
             </AnalyticsConsentPreferences>
           </>

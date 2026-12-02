@@ -457,7 +457,7 @@ export function FindingDetail({
       });
       toast.error(
         {
-          user_not_found: "No HackerAI account uses this email.",
+          user_not_found: "No Solider account uses this email.",
           self_share: "This finding is already yours.",
           recipient_unavailable: "This user can't receive findings right now.",
           not_found: "This finding no longer exists.",
@@ -1200,7 +1200,7 @@ export function FindingDetail({
               <DialogHeader className="pr-8 text-left">
                 <DialogTitle>Share a copy</DialogTitle>
                 <DialogDescription>
-                  Send this report to another HackerAI user. They get their own
+                  Send this report to another Solider user. They get their own
                   copy to keep or delete; your finding, chat and files stay
                   private and unchanged. Only existing accounts can receive it.
                 </DialogDescription>

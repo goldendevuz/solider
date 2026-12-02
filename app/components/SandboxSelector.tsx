@@ -359,13 +359,6 @@ export function SandboxSelector({
           <button
             key={cloudOption.id}
             onClick={() => {
-              if (isFreeUser) {
-                toast.info("Cloud sandbox requires a Pro plan", {
-                  description:
-                    "Use this computer or connect another computer for free, or upgrade to Pro for cloud access.",
-                });
-                return;
-              }
               onChange?.(cloudOption.id);
               setOpen(false);
             }}
@@ -455,7 +448,7 @@ export function SandboxSelector({
                 </div>
                 <h4 className="text-sm font-semibold mb-1">My Computer</h4>
                 <p className="text-xs text-muted-foreground mb-3">
-                  Download the desktop app to grant HackerAI access to your
+                  Download the desktop app to grant Solider access to your
                   computer.
                 </p>
                 <Button asChild size="sm" className="w-full">

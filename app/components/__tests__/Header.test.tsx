@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { translate } from "@/lib/i18n/translate";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
 const mockNavigateToAuth = jest.fn();
 
@@ -14,6 +16,9 @@ jest.mock("@/app/hooks/useTauri", () => ({
 
 const Header = require("../Header")
   .default as typeof import("../Header").default;
+
+const t = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
 
 describe("Header", () => {
   beforeEach(() => {
@@ -31,47 +36,53 @@ describe("Header", () => {
       preferSignInForReturningUser: true,
     });
 
-    await user.click(screen.getByRole("button", { name: "Open navigation" }));
+    await user.click(screen.getByRole("button", { name: t("header.openNav") }));
 
     const dialog = await screen.findByRole("dialog");
     const navigation = within(dialog).getByRole("navigation", {
-      name: "Mobile",
+      name: t("header.mobile"),
     });
 
-    for (const [name, href] of [
-      ["Product", "/product"],
-      ["Pricing", "/pricing"],
-      ["Download", "/download"],
-      ["Trust", "/trust"],
-    ]) {
-      expect(within(navigation).getByRole("link", { name })).toHaveAttribute(
-        "href",
-        href,
-      );
+    for (const [key, href] of [
+      ["header.about", "/product"],
+      ["header.trust", "/trust"],
+    ] as const) {
+      expect(
+        within(navigation).getByRole("link", { name: t(key) }),
+      ).toHaveAttribute("href", href);
     }
+
+    // No pricing or download entries: Solider is free and web-only.
+    expect(
+      within(navigation).queryByRole("link", { name: /pricing|download/i }),
+    ).not.toBeInTheDocument();
 
     // The header stays in place; the same button now closes the menu.
     expect(screen.getByTestId("sign-in-button-mobile")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Close navigation" }));
+    await user.click(
+      screen.getByRole("button", { name: t("header.closeNav") }),
+    );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("keeps every page in the menu and marks the current one", async () => {
+  it("marks the current page and offers the language switcher", async () => {
     const user = userEvent.setup();
-    render(<Header currentPath="/download" />);
+    render(<Header currentPath="/trust" />);
 
-    await user.click(screen.getByRole("button", { name: "Open navigation" }));
+    await user.click(screen.getByRole("button", { name: t("header.openNav") }));
 
     const navigation = within(await screen.findByRole("dialog")).getByRole(
       "navigation",
-      { name: "Mobile" },
+      { name: t("header.mobile") },
     );
-    const download = within(navigation).getByRole("link", {
-      name: "Download",
-    });
-    expect(download).toHaveAttribute("aria-current", "page");
     expect(
-      within(navigation).getByRole("link", { name: "Trust" }),
+      within(navigation).getByRole("link", { name: t("header.trust") }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(navigation).getByRole("link", { name: t("header.about") }),
     ).not.toHaveAttribute("aria-current");
+    expect(
+      screen.getAllByRole("button", { name: "Русский" }).length,
+    ).toBeGreaterThan(0);
   });
 });

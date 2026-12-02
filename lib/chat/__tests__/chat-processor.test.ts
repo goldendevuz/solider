@@ -1,3 +1,8 @@
+// Solider notijorat: kirish hamma uchun ochiq. Bu fayl eski "bepul hisob" cheklovlarini
+// (endi uxlab yotgan yo'llar) tekshiradi, shuning uchun qulf vaqtincha yoqiladi.
+jest.mock("@/lib/experiments/solider-model-tiers", () => ({
+  isModelTierUnlockedForFree: () => false,
+}));
 import { describe, it, expect } from "@jest/globals";
 import { UIMessage } from "ai";
 import { DEEPSEEK_1017_MODEL_KEY } from "@/lib/experiments/paid-deepseek-1017";

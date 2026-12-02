@@ -207,7 +207,7 @@ function renderSuccessPage(deepLinkUrl: string): string {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Redirecting to HackerAI...</title>
+  <title>Redirecting to Solider...</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -239,7 +239,7 @@ function renderSuccessPage(deepLinkUrl: string): string {
   <div class="container">
     <h1>Opening HackerAI Desktop...</h1>
     <p>If the app doesn't open automatically, click the button below.</p>
-    <a href="${safeUrlForHtml}">Open HackerAI</a>
+    <a href="${safeUrlForHtml}">Open Solider</a>
   </div>
   <script>
     window.location.href = ${safeUrlForJs};

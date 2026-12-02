@@ -643,9 +643,8 @@ export const useChatHandlers = ({
     );
     if (tokenLimitStatus.exceedsLimit) {
       const hasFiles = uploadedFiles.length > 0;
-      const planText = subscription !== "free" ? "" : " (Free plan limit)";
       toast.error("Message is too long", {
-        description: `Your message is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Please make it shorter${hasFiles ? " or remove some files" : ""}${planText}.`,
+        description: `Your message is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Please make it shorter${hasFiles ? " or remove some files" : ""}.`,
       });
       return false;
     }

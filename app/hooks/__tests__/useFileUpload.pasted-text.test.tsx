@@ -143,20 +143,19 @@ describe("useFileUpload generated pasted text attachments", () => {
     });
   });
 
-  it("keeps large pastes inline for free Agent users", async () => {
+  it("turns large pastes into attachments for free Agent users too", async () => {
+    // Solider notijorat: fayl biriktirish hamma uchun ochiq.
     globalState.subscription = "free";
     const event = createTextPasteEvent("A".repeat(5000));
     const { result } = renderHook(() => useFileUpload("agent"));
 
-    let handled = true;
+    let handled = false;
     await act(async () => {
       handled = await result.current.handlePasteEvent(event);
     });
 
-    expect(handled).toBe(false);
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(addUploadedFile).not.toHaveBeenCalled();
-    expect(generateS3UploadUrlAction).not.toHaveBeenCalled();
+    expect(handled).toBe(true);
+    expect(event.preventDefault).toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
   });
 

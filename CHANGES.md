@@ -147,3 +147,33 @@ Deferred to its own pass; none of it is guessed at here:
 
 Until then, only the PortSwigger Web Security Academy default is reachable
 without a user-edited network policy.
+
+## Notijorat qayta qurish (redesign-nonprofit)
+
+- **Haqiqiy model ro'yxati.** `lib/ai/model-catalog.ts` + `GET /api/models`: model
+  nomi, provayder, Bepul/Pullik belgisi. "HackerAI Standard/Pro/Max" nomlari olib
+  tashlandi (ular aslida bir xil havzaga ulanardi). Bir xil modelga olib boradigan
+  tanlovlar bittaga birlashadi.
+- **Ko'p bepul model.** `lib/ai/openrouter-pool-failover.ts`: OpenRouter 3 tadan
+  ortiq `models` qabul qilmaydi, shuning uchun havza 3 tadan bo'laklanib navbat
+  bilan sinaladi. Zaxira provayderlar (`provider-fallback.ts`) endi har biri
+  bir nechta model sinaydi, cheklov (429) model bo'yicha hisoblanadi; GitHub
+  Models qo'shildi.
+- **3 tilli interfeys (uz/ru/en).** `lib/i18n`, `app/contexts/I18nContext.tsx`.
+  Kalitlar tengligi testda tekshiriladi.
+- Model qulfi (`solider-model-tiers.ts`) doim ochiq.
+- **Pullik qatlam olib tashlandi (UI + API).** Pricing sahifasi va dialoglari,
+  `/api/billing|subscribe|subscription*|extra-usage|pricing|team`, referallar
+  menyusi, "Upgrade" tugmalari, Usage/Extra Usage/Members tablari, hisob tarifi.
+  Fayl yuklash, model tanlovi va bulutli Agent hamma uchun ochiq.
+  Limit/xato xabarlari to'lov taklif qilmaydi, faqat nima bo'lgani va qachon tiklanishini aytadi.
+- **Brend.** HackerAI nomi/logotipi Solider bilan almashtirildi (belgi, ikonlar,
+  manifest, SEO, README, ommaviy sahifalar). HackerAI faqat minnatdorchilik va
+  litsenziya matnida qoldi. `/download` sahifasi olib tashlandi.
+- **Ommaviy sahifalar uch tilda** (`lib/i18n/pages.ts`): loyiha haqida, ishonch,
+  maxfiylik, shartlar. Bosh sahifa qayta dizayn qilindi.
+- **Hali qolgan (kod bor, UI ulanmagan):** `lib/billing`, `lib/pricing`,
+  `convex/extraUsage*`, `convex/subscriptionPauses`, Stripe/influencer webhook'lari.
+  Convex sxemasidagi jadvallarga tegilmadi (ma'lumot yo'qolmasligi uchun).
+- **Hali ingliz tilida:** chat oynasi ichki matnlari, sozlamalarning ko'p tablari.
+  Yangi matn har doim `lib/i18n/messages/{uz,ru,en}.ts` ga qo'shiladi.

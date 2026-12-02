@@ -209,7 +209,7 @@ export function AgentPermissionSelector({
           className="max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-black/8 bg-input-chat px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:border-border"
         >
           <SheetTitle className="px-5 text-center text-base leading-snug">
-            How should HackerAI actions be approved?
+            How should Solider actions be approved?
           </SheetTitle>
           <SheetDescription className="sr-only">
             Choose the permissions for Agent actions.
@@ -228,7 +228,7 @@ export function AgentPermissionSelector({
         align="start"
       >
         <div className="mb-2 text-sm text-muted-foreground">
-          How should HackerAI actions be approved?
+          How should Solider actions be approved?
         </div>
         {optionList}
       </PopoverContent>

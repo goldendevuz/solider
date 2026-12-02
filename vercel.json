@@ -10,10 +10,6 @@
       "schedule": "59 * * * *"
     },
     {
-      "path": "/api/cron/subscription-pauses",
-      "schedule": "23 * * * *"
-    },
-    {
       "path": "/api/cron/trigger-health",
       "schedule": "* * * * *"
     },

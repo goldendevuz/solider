@@ -7,6 +7,12 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalStateProvider } from "./contexts/GlobalState";
+import { I18nProvider } from "./contexts/I18nContext";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  pickLocaleFromAcceptLanguage,
+} from "@/lib/i18n/locales";
 import { AgentAutoReviewAvailabilityProvider } from "./contexts/AgentAutoReviewAvailabilityContext";
 import { ConvexClientProvider } from "@/components/ConvexClientProvider";
 import { TodoBlockProvider } from "./contexts/TodoBlockContext";
@@ -14,7 +20,6 @@ import { AgentApprovalProvider } from "./contexts/AgentApprovalContext";
 import { AnalyticsConsentManager } from "./components/AnalyticsConsentManager";
 import { DataStreamProvider } from "./components/DataStreamProvider";
 import { ChunkLoadRecovery } from "./components/ChunkLoadRecovery";
-import { BillingRecoveryReturnNotice } from "./components/BillingRecoveryReturnNotice";
 import { resolveClientInitialAuth } from "@/lib/auth/initial-auth";
 import { FIRST_TOUCH_ATTRIBUTION_COOKIE_NAME } from "@/lib/analytics/acquisition";
 import { parseFirstTouchAttributionCookie } from "@/lib/analytics/acquisition-cookie";
@@ -22,6 +27,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   ORGANIZATION_JSON_LD,
   SITE_DESCRIPTION,
+  SITE_LOGO_URL,
   SITE_NAME,
   SITE_URL,
   WEBSITE_JSON_LD,
@@ -45,8 +51,8 @@ const geistMono = Geist_Mono({
 });
 
 const APP_NAME = SITE_NAME;
-const APP_DEFAULT_TITLE = "HackerAI - AI-Powered Penetration Testing Assistant";
-const APP_TITLE_TEMPLATE = "%s | HackerAI";
+const APP_DEFAULT_TITLE = "Solider - AI-Powered Penetration Testing Assistant";
+const APP_TITLE_TEMPLATE = "%s | Solider";
 const APP_DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
@@ -59,23 +65,16 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   manifest: "/manifest.json",
   keywords: [
-    "hackerai",
-    "pentestgpt",
-    "hacker ai",
-    "pentest ai",
-    "penetration testing tool",
-    "penetration testing ai",
-    "hacking ai",
-    "pentesting ai",
-    "pentest automation",
-    "security assessment ai",
-    "vulnerability scanner ai",
-    "offensive security ai",
-    "red team ai",
-    "cybersecurity ai assistant",
-    "bug bounty ai",
-    "pentest gpt",
-    "security ai",
+    "solider",
+    "solider.uz",
+    "pentest",
+    "xavfsizlik",
+    "zaifliklarni topish",
+    "AI yordamchi",
+    "security testing",
+    "bug bounty",
+    "безопасность",
+    "пентест",
   ],
   openGraph: {
     type: "website",
@@ -87,10 +86,10 @@ export const metadata: Metadata = {
     description: APP_DESCRIPTION,
     images: [
       {
-        url: "https://hackerai.co/icon-512x512.png",
+        url: SITE_LOGO_URL,
         width: 512,
         height: 512,
-        alt: "HackerAI",
+        alt: "Solider",
       },
     ],
   },
@@ -103,10 +102,10 @@ export const metadata: Metadata = {
     description: APP_DESCRIPTION,
     images: [
       {
-        url: "https://hackerai.co/icon-512x512.png",
+        url: SITE_LOGO_URL,
         width: 512,
         height: 512,
-        alt: "HackerAI",
+        alt: "Solider",
       },
     ],
   },
@@ -146,6 +145,10 @@ export default async function RootLayout({
     cookieStore.get(FIRST_TOUCH_ATTRIBUTION_COOKIE_NAME)?.value,
   );
   const countryCode = countryCodeFromHeaders(requestHeaders);
+  const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(cookieLocale)
+    ? cookieLocale
+    : pickLocaleFromAcceptLanguage(requestHeaders.get("accept-language"));
   const analyticsConsent = getAnalyticsConsentDecision({
     cookieValue: cookieStore.get(ANALYTICS_CONSENT_COOKIE_NAME)?.value,
     countryCode,
@@ -155,34 +158,35 @@ export default async function RootLayout({
   });
 
   const content = (
-    <GlobalStateProvider>
-      <AnalyticsConsentManager
-        consentRequired={analyticsConsent.consentRequired}
-        firstTouchAttribution={firstTouchAttribution}
-        initialConsent={analyticsConsent.consent}
-        initialDecisionResolved={countryCode !== null}
-      >
-        <AgentAutoReviewAvailabilityProvider>
-          <ChunkLoadRecovery />
-          <DataStreamProvider>
-            <TodoBlockProvider>
-              <AgentApprovalProvider>
-                <TooltipProvider>
-                  {children}
-                  <Toaster />
-                  <BillingRecoveryReturnNotice />
-                </TooltipProvider>
-              </AgentApprovalProvider>
-            </TodoBlockProvider>
-          </DataStreamProvider>
-        </AgentAutoReviewAvailabilityProvider>
-      </AnalyticsConsentManager>
-    </GlobalStateProvider>
+    <I18nProvider initialLocale={locale}>
+      <GlobalStateProvider>
+        <AnalyticsConsentManager
+          consentRequired={analyticsConsent.consentRequired}
+          firstTouchAttribution={firstTouchAttribution}
+          initialConsent={analyticsConsent.consent}
+          initialDecisionResolved={countryCode !== null}
+        >
+          <AgentAutoReviewAvailabilityProvider>
+            <ChunkLoadRecovery />
+            <DataStreamProvider>
+              <TodoBlockProvider>
+                <AgentApprovalProvider>
+                  <TooltipProvider>
+                    {children}
+                    <Toaster />
+                  </TooltipProvider>
+                </AgentApprovalProvider>
+              </TodoBlockProvider>
+            </DataStreamProvider>
+          </AgentAutoReviewAvailabilityProvider>
+        </AnalyticsConsentManager>
+      </GlobalStateProvider>
+    </I18nProvider>
   );
 
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} dark h-full`}
       suppressHydrationWarning
     >

@@ -728,7 +728,7 @@ Browser automation is host-dependent on this connection. Chromium and agent-brow
     }> => {
       if (opts?.stdin !== undefined && !this.supportsCommandStdin()) {
         throw new LocalCommandDispatchError(
-          new Error("Command stdin requires an updated HackerAI local client"),
+          new Error("Command stdin requires an updated Solider local client"),
           false,
         );
       }

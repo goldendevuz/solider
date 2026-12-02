@@ -125,14 +125,13 @@ export function ChatInputTextarea({
         maxTokens,
       );
       if (tokenLimitStatus.exceedsLimit) {
-        if (subscription !== "free" && isAgentMode(chatMode)) {
+        if (isAgentMode(chatMode)) {
           await handlePastedTextAttachment(pastedText);
           return;
         }
 
-        const planText = subscription !== "free" ? "" : " (Free plan limit)";
         toast.error("Content is too long to paste", {
-          description: `The content you're trying to paste is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Please copy a smaller amount${planText}.`,
+          description: `The content you're trying to paste is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Please copy a smaller amount.`,
         });
         return;
       }

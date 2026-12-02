@@ -20,12 +20,8 @@ import { CustomizeHackerAIDialog } from "@/app/components/CustomizeHackerAIDialo
 import { PersonalizationTab } from "@/app/components/PersonalizationTab";
 import { AccountTab } from "@/app/components/AccountTab";
 import { DataControlsTab } from "@/app/components/DataControlsTab";
-import { TeamTab } from "@/app/components/TeamTab";
 import { AgentsTab } from "@/app/components/AgentsTab";
 import { RemoteControlTab } from "@/app/components/RemoteControlTab";
-import { UsageTab } from "@/app/components/UsageTab";
-import { ExtraUsageSection } from "@/app/components/ExtraUsageSection";
-import { TeamExtraUsageSection } from "@/app/components/TeamExtraUsageSection";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 
@@ -59,29 +55,6 @@ const SettingsDialog = ({
   const [showNotesDialog, setShowNotesDialog] = useState(false);
   const isMobile = useIsMobile();
   const { subscription } = useGlobalState();
-  const [isTeamAdmin, setIsTeamAdmin] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    // Only consulted when subscription === "team"; tabs() condition gates
-    // any other read, so a stale value after switching tier is harmless and
-    // will be overwritten the next time the user becomes a team member.
-    if (!open || subscription !== "team") return;
-    const controller = new AbortController();
-
-    fetch("/api/team/members", { signal: controller.signal })
-      .then((res) => res.json())
-      .then((data) => {
-        if (!controller.signal.aborted) {
-          setIsTeamAdmin(data.isAdmin ?? false);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setIsTeamAdmin(false);
-      });
-
-    return () => controller.abort();
-  }, [open, subscription]);
-
   // Base tabs visible to all users
   const baseTabs = [
     { id: "Personalization", label: "Personalization", icon: Settings },
@@ -96,37 +69,9 @@ const SettingsDialog = ({
     label: "Remote Control",
     icon: Server,
   };
-  // Tabs only for paid users
-  const usageTab = { id: "Usage", label: "Usage", icon: ChartNoAxesCombined };
-  const extraUsageTab = {
-    id: "Extra Usage",
-    label: "Extra Usage",
-    icon: Gauge,
-  };
-  const membersTab = { id: "Members", label: "Members", icon: Users };
   const accountTab = { id: "Account", label: "Account", icon: CircleUserRound };
 
-  const tabs =
-    subscription === "team"
-      ? [
-          ...baseTabs,
-          agentsTab,
-          localSandboxTab,
-          usageTab,
-          ...(isTeamAdmin ? [extraUsageTab] : []),
-          membersTab,
-          accountTab,
-        ]
-      : subscription !== "free"
-        ? [
-            ...baseTabs,
-            agentsTab,
-            localSandboxTab,
-            usageTab,
-            extraUsageTab,
-            accountTab,
-          ]
-        : [...baseTabs, agentsTab, localSandboxTab, accountTab];
+  const tabs = [...baseTabs, agentsTab, localSandboxTab, accountTab];
 
   const canShowInitialTab = initialTab
     ? tabs.some((t) => t.id === initialTab)
@@ -265,20 +210,6 @@ const SettingsDialog = ({
 
                 {activeTab === "Remote Control" && <RemoteControlTab />}
 
-                {activeTab === "Usage" && <UsageTab />}
-
-                {activeTab === "Extra Usage" && (
-                  <div className="space-y-2">
-                    {subscription === "team" ? (
-                      <TeamExtraUsageSection />
-                    ) : (
-                      <ExtraUsageSection />
-                    )}
-                  </div>
-                )}
-
-                {activeTab === "Members" && <TeamTab />}
-
                 {activeTab === "Account" && <AccountTab />}
               </div>
             </div>
@@ -291,7 +222,7 @@ const SettingsDialog = ({
         onOpenChange={setShowNotesDialog}
       />
 
-      {/* Customize HackerAI Dialog */}
+      {/* Customize Solider Dialog */}
       <CustomizeHackerAIDialog
         open={showCustomizeDialog}
         onOpenChange={setShowCustomizeDialog}

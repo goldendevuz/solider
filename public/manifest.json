@@ -1,7 +1,7 @@
 {
-  "short_name": "HackerAI",
-  "name": "HackerAI",
-  "description": "HackerAI - AI-Powered Penetration Testing Assistant",
+  "short_name": "Solider",
+  "name": "Solider",
+  "description": "Solider — bepul va notijorat AI yordamchi xavfsizlik testlari uchun",
   "icons": [
     {
       "src": "/icon-192x192.png",
@@ -23,6 +23,6 @@
   "scope": "/",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#000000"
+  "theme_color": "#0B1F26",
+  "background_color": "#0B1F26"
 }

@@ -1,5 +1,10 @@
 import { createProviderFallbackFetch } from "./provider-fallback";
 import {
+  OPENROUTER_MODELS_PER_REQUEST,
+  createPoolFailoverFetch,
+  parsePool,
+} from "./openrouter-pool-failover";
+import {
   DEEPSEEK_1017_MODEL_KEY,
   DEEPSEEK_1017_SLUG,
   DEEPSEEK_1017_CANONICAL_SLUG,
@@ -1092,7 +1097,7 @@ export const attachOpenRouterStreamErrorMetadata = (
 // - Kimi requires a `reasoning` field on assistant tool-call messages when
 //   reasoning mode is enabled, but the AI SDK does not always include one.
 // - OpenRouter pins encrypted reasoning blobs to the endpoint that created
-//   them. HackerAI routes across providers between steps, so the visible
+//   them. Solider routes across providers between steps, so the visible
 //   assistant text remains in the prompt while provider-private blobs are
 //   omitted from every request.
 // - xAI rejects forced tool choice while reasoning is enabled, and Grok 4.6
@@ -1276,8 +1281,18 @@ export const createOpenRouterPatchFetch =
 
 const openrouterPatchFetch = createOpenRouterPatchFetch();
 
+// Havzalar ro'yxati uzun bo'lishi mumkin (OPENROUTER rad etadi >3), shuning uchun
+// bo'laklarga bo'lib navbat bilan sinaydi; atrof-muhit har chaqiruvda o'qiladi.
+const openrouterPoolFetch = createPoolFailoverFetch(
+  openrouterPatchFetch,
+  () => [
+    parsePool(process.env.OPENROUTER_MODEL_OVERRIDE),
+    parsePool(process.env.OPENROUTER_FREE_MODEL_OVERRIDE),
+  ],
+);
+
 const openrouter = createOpenRouter({
-  fetch: createProviderFallbackFetch(openrouterPatchFetch),
+  fetch: createProviderFallbackFetch(openrouterPoolFetch),
   headers: openrouterAttributionHeaders,
 });
 
@@ -1302,7 +1317,7 @@ type OpenRouterInstance = typeof openrouter;
 // rather than left to fail server-side on every call that hits the limit.
 //
 // Solider.uz change: two independent pools, not one. OPENROUTER_MODEL_OVERRIDE
-// stays the paid/"HackerAI Standard+" pool (a few cheap, reliable models, not
+// stays the paid/"Solider Standard+" pool (a few cheap, reliable models, not
 // actually free -- picked for low per-lab cost). OPENROUTER_FREE_MODEL_OVERRIDE
 // is a separate pool of genuine ":free" OpenRouter models, used only for the
 // keys buildProviderMap below marks as the free-tier default. Without this
@@ -1310,17 +1325,17 @@ type OpenRouterInstance = typeof openrouter;
 // so a user picking a paid-looking tier in the UI got no different behavior
 // than Auto, which defeated the point of unlocking that picker (see
 // lib/experiments/solider-model-tiers.ts).
-const buildOpenrouterPool = (envVar: string, maxEntries = 3): string[] =>
-  (process.env[envVar] ?? "")
-    .split(",")
-    .map((slug) => slug.trim())
-    .filter((slug) => slug.length > 0)
-    .slice(0, maxEntries);
+const buildOpenrouterPool = (
+  envVar: string,
+  maxEntries = Number.POSITIVE_INFINITY,
+): string[] => parsePool(process.env[envVar]).slice(0, maxEntries);
+// Birinchi so'rov faqat dastlabki 3 modelni yuboradi; qolganlari
+// `createPoolFailoverFetch` orqali keyingi urinishlarda ishlatiladi.
 const poolToInstance = (pool: string[]): OpenRouterInstance | null =>
   pool.length > 0
     ? ((() =>
         openrouter(pool[0], {
-          extraBody: { models: pool },
+          extraBody: { models: pool.slice(0, OPENROUTER_MODELS_PER_REQUEST) },
         })) as unknown as OpenRouterInstance)
     : null;
 const openrouterPaidOverride = poolToInstance(
@@ -1461,13 +1476,13 @@ export const modelDisplayNames: Record<ModelName, string> &
   [ABLITERATION_MODEL_KEY]: "Abliteration abliterated-model-large-flash",
   [ABLITERATION_LARGE_V2_MODEL_KEY]:
     "Abliteration abliterated-model-large-flash",
-  "ask-model": "Auto, an intelligent model router built by HackerAI",
-  "ask-model-free": "Auto, an intelligent model router built by HackerAI",
-  "ask-model-free-glm": "Auto, an intelligent model router built by HackerAI",
+  "ask-model": "Auto, an intelligent model router built by Solider",
+  "ask-model-free": "Auto, an intelligent model router built by Solider",
+  "ask-model-free-glm": "Auto, an intelligent model router built by Solider",
   "ask-model-free-deepseek-v41":
-    "Auto, an intelligent model router built by HackerAI",
-  "agent-model": "Auto, an intelligent model router built by HackerAI",
-  "agent-model-free": "Auto, an intelligent model router built by HackerAI",
+    "Auto, an intelligent model router built by Solider",
+  "agent-model": "Auto, an intelligent model router built by Solider",
+  "agent-model-free": "Auto, an intelligent model router built by Solider",
   "model-grok-4.6": "xAI Grok 4.6",
   "model-grok-4.5": "xAI Grok 4.5",
   "model-grok-4.5-pro": "xAI Grok 4.5",
@@ -1485,8 +1500,8 @@ export const modelDisplayNames: Record<ModelName, string> &
   "model-deepseek-v4-flash-vision-pro": "DeepSeek V4.1 Flash",
   [DEEPSEEK_1017_MODEL_KEY]: "DeepSeek V4.1 Flash 1017",
   "model-kimi-k3": "Moonshot Kimi K3",
-  "fallback-agent-model": "Auto, an intelligent model router built by HackerAI",
-  "fallback-ask-model": "Auto, an intelligent model router built by HackerAI",
+  "fallback-agent-model": "Auto, an intelligent model router built by Solider",
+  "fallback-ask-model": "Auto, an intelligent model router built by Solider",
   "title-generator-model": "GLM 5.3 Flash",
   "auxiliary-vision-model": "Auxiliary vision model",
 };
@@ -1655,7 +1670,11 @@ const withFreePoolRequest = (
     return {
       ...init,
       headers,
-      body: JSON.stringify({ ...body, model: freePool[0], models: freePool }),
+      body: JSON.stringify({
+        ...body,
+        model: freePool[0],
+        models: freePool.slice(0, OPENROUTER_MODELS_PER_REQUEST),
+      }),
     };
   } catch {
     return null;
@@ -1665,7 +1684,7 @@ const withFreePoolRequest = (
 export const createProjectKeyFallbackFetch =
   (
     projectApiKey: string,
-    baseFetch: typeof fetch = openrouterPatchFetch,
+    baseFetch: typeof fetch = openrouterPoolFetch,
     freePool: string[] = buildOpenrouterPool("OPENROUTER_FREE_MODEL_OVERRIDE"),
     // Free models cost $0, so the shared key is not billed; fall back to the
     // project key only if no shared key is configured.

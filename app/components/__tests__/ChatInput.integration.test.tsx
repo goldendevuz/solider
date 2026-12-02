@@ -30,6 +30,11 @@ import { toast } from "sonner";
 let mockSandboxState: Partial<
   ReturnType<typeof import("@/app/contexts/GlobalState").useGlobalState>
 > = {};
+// Solider notijorat: bulutli Agent hamma uchun ochiq, shuning uchun bu fayldagi
+// "bepul hisob cheklovi" stsenariylari faqat uxlab yotgan tarmoqni tekshiradi.
+jest.mock("@/lib/experiments/solider-cloud-agent", () => ({
+  isCloudAgentUnlockedForFree: () => false,
+}));
 jest.mock("@/app/contexts/GlobalState", () => {
   const original = jest.requireActual<
     typeof import("@/app/contexts/GlobalState")

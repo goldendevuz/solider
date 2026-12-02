@@ -222,8 +222,8 @@ const DataControlsTab = () => {
         </div>
       </div>
 
-      {/* Delete Terminal Sandbox Section - Only for subscribed users */}
-      {subscription !== "free" && (
+      {/* Delete Terminal Sandbox Section */}
+      {true && (
         <div>
           <div className="flex items-center justify-between py-3">
             <div>
@@ -274,7 +274,7 @@ const DataControlsTab = () => {
       {/* Security & Trust Section */}
       <div className="py-3">
         <div className="text-sm text-muted-foreground">
-          Learn how HackerAI handles your data on our{" "}
+          Learn how Solider handles your data on our{" "}
           <a
             href="/trust"
             target="_blank"

@@ -954,7 +954,7 @@ Commands run directly on the host OS "workstation" without Docker isolation. Be 
 
       expect(prompt).toContain("<local_machine_access>");
       expect(prompt).toContain(
-        "Switching to Agent Mode or upgrading does not automatically connect HackerAI to the user's computer.",
+        "Switching to Agent Mode or upgrading does not automatically connect Solider to the user's computer.",
       );
       expect(prompt).toContain(
         "connect it through the HackerAI Desktop App or Remote Control",

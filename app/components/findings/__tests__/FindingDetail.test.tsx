@@ -348,7 +348,7 @@ describe("FindingDetail", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send copy" }));
     await waitFor(() =>
       expect(errorToast).toHaveBeenCalledWith(
-        "No HackerAI account uses this email.",
+        "No Solider account uses this email.",
       ),
     );
     // The dialog stays open so the email can be corrected.
