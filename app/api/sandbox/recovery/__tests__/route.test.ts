@@ -1,3 +1,8 @@
+// Solider notijorat: kirish hamma uchun ochiq. Bu fayl eski "bepul hisob" cheklovlarini
+// (endi uxlab yotgan yo'llar) tekshiradi, shuning uchun qulf vaqtincha yoqiladi.
+jest.mock("@/lib/experiments/solider-cloud-agent", () => ({
+  isCloudAgentUnlockedForFree: () => false,
+}));
 import type { NextRequest } from "next/server";
 import { tasks } from "@trigger.dev/sdk";
 import { GET, POST } from "../route";

@@ -1,10 +1,3 @@
-jest.mock("../BlockedChatBillingRecovery", () => ({
-  BlockedChatBillingRecovery: ({
-    children,
-  }: {
-    children: import("react").ReactNode;
-  }) => children,
-}));
 import "@testing-library/jest-dom";
 import { describe, it, expect, jest } from "@jest/globals";
 import React from "react";
@@ -18,6 +11,8 @@ import {
 
 import { DataStreamProvider, useDataStream } from "../DataStreamProvider";
 import { MAX_AUTO_CONTINUES } from "@/app/hooks/useAutoContinue";
+import { translate } from "@/lib/i18n/translate";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { POST_SUMMARIZATION_INCOMPLETE_FINISH_REASON } from "@/lib/chat/stop-conditions";
 import type { ChatMode, SelectedModel } from "@/types/chat";
 
@@ -42,9 +37,6 @@ jest.mock("swr", () => ({
     data: { monthly: { remaining: 0 } },
     isLoading: false,
   }),
-}));
-jest.mock("@/app/hooks/usePricingDialog", () => ({
-  redirectToPricing: jest.fn(),
 }));
 jest.mock("@/lib/utils/settings-dialog", () => ({
   openSettingsDialog: jest.fn(),
@@ -177,7 +169,7 @@ describe("FinishReasonNotice", () => {
       },
       {
         finishReason: "budget-exhausted",
-        expectedText: "This run stopped when your usage limit was reached",
+        expectedText: translate(DEFAULT_LOCALE, "limits.stopped"),
       },
       {
         finishReason: POST_SUMMARIZATION_INCOMPLETE_FINISH_REASON,
@@ -351,7 +343,7 @@ describe("FinishReasonNotice", () => {
       expect(onContinue).toHaveBeenCalledWith(undefined);
     });
 
-    it("offers recovery and resumes through the normal continuation handler after budget exhaustion", () => {
+    it("offers recovery and resumes through the normal continuation handler after budget exhaustion", async () => {
       const onContinue = jest.fn();
       renderNotice(
         {
@@ -363,17 +355,23 @@ describe("FinishReasonNotice", () => {
       );
 
       expect(
-        screen.getByText(/This run stopped when your usage limit was reached/i),
+        screen.getByText(translate(DEFAULT_LOCALE, "limits.stopped")),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: /continue/i }),
       ).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Add credits" })).toBeEnabled();
-      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      // Notijorat: to'lov taklifi yo'q, faqat qayta urinish.
+      expect(
+        screen.queryByRole("button", { name: /credit|upgrade/i }),
+      ).not.toBeInTheDocument();
+      const retry = translate(DEFAULT_LOCALE, "limits.retry");
+      fireEvent.click(screen.getByRole("button", { name: retry }));
       expect(onContinue).toHaveBeenCalledTimes(1);
       expect(onContinue).toHaveBeenCalledWith(undefined);
-      // A rejected attempt must not permanently hide the recovery actions.
-      expect(screen.getByRole("button", { name: "Add credits" })).toBeEnabled();
+      // A rejected attempt must not permanently hide the recovery action.
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: retry })).toBeEnabled(),
+      );
     });
   });
 

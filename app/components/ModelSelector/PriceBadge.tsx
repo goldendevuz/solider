@@ -26,7 +26,10 @@ export function PriceBadge({ price }: { price: ModelPrice }) {
           {isFree ? t("models.freeBadge") : t("models.paidBadge")}
         </span>
       </TooltipTrigger>
-      <TooltipContent side="right" className="max-w-[240px] text-xs px-2.5 py-1.5">
+      <TooltipContent
+        side="right"
+        className="max-w-[240px] text-xs px-2.5 py-1.5"
+      >
         {isFree ? t("models.freeHint") : t("models.paidHint")}
       </TooltipContent>
     </Tooltip>

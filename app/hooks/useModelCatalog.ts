@@ -18,6 +18,14 @@ const load = (): Promise<ModelCatalog> => {
       return response.json() as Promise<ModelCatalog>;
     })
     .then((catalog) => {
+      // Kutilmagan javob shakli (masalan, xato sahifa) tanlagichni sindirmasin.
+      if (
+        !catalog ||
+        !Array.isArray(catalog.entries) ||
+        !Array.isArray(catalog.fallbackProviders)
+      ) {
+        throw new Error("models: unexpected response");
+      }
       cached = catalog;
       return catalog;
     })

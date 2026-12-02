@@ -359,13 +359,6 @@ export function SandboxSelector({
           <button
             key={cloudOption.id}
             onClick={() => {
-              if (isFreeUser) {
-                toast.info("Cloud sandbox requires a Pro plan", {
-                  description:
-                    "Use this computer or connect another computer for free, or upgrade to Pro for cloud access.",
-                });
-                return;
-              }
               onChange?.(cloudOption.id);
               setOpen(false);
             }}

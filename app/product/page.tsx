@@ -130,7 +130,7 @@ export default function ProductPage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="ghost">
-                  <Link href="/pricing">
+                  <Link href="/">
                     View pricing
                     <ArrowRight className="size-4" />
                   </Link>
@@ -302,7 +302,7 @@ export default function ProductPage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="ghost">
-                  <Link href="/pricing">
+                  <Link href="/">
                     View pricing
                     <ArrowRight className="size-4" />
                   </Link>

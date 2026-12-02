@@ -20,7 +20,6 @@ import { AgentApprovalProvider } from "./contexts/AgentApprovalContext";
 import { AnalyticsConsentManager } from "./components/AnalyticsConsentManager";
 import { DataStreamProvider } from "./components/DataStreamProvider";
 import { ChunkLoadRecovery } from "./components/ChunkLoadRecovery";
-import { BillingRecoveryReturnNotice } from "./components/BillingRecoveryReturnNotice";
 import { resolveClientInitialAuth } from "@/lib/auth/initial-auth";
 import { FIRST_TOUCH_ATTRIBUTION_COOKIE_NAME } from "@/lib/analytics/acquisition";
 import { parseFirstTouchAttributionCookie } from "@/lib/analytics/acquisition-cookie";
@@ -166,29 +165,28 @@ export default async function RootLayout({
 
   const content = (
     <I18nProvider initialLocale={locale}>
-    <GlobalStateProvider>
-      <AnalyticsConsentManager
-        consentRequired={analyticsConsent.consentRequired}
-        firstTouchAttribution={firstTouchAttribution}
-        initialConsent={analyticsConsent.consent}
-        initialDecisionResolved={countryCode !== null}
-      >
-        <AgentAutoReviewAvailabilityProvider>
-          <ChunkLoadRecovery />
-          <DataStreamProvider>
-            <TodoBlockProvider>
-              <AgentApprovalProvider>
-                <TooltipProvider>
-                  {children}
-                  <Toaster />
-                  <BillingRecoveryReturnNotice />
-                </TooltipProvider>
-              </AgentApprovalProvider>
-            </TodoBlockProvider>
-          </DataStreamProvider>
-        </AgentAutoReviewAvailabilityProvider>
-      </AnalyticsConsentManager>
-    </GlobalStateProvider>
+      <GlobalStateProvider>
+        <AnalyticsConsentManager
+          consentRequired={analyticsConsent.consentRequired}
+          firstTouchAttribution={firstTouchAttribution}
+          initialConsent={analyticsConsent.consent}
+          initialDecisionResolved={countryCode !== null}
+        >
+          <AgentAutoReviewAvailabilityProvider>
+            <ChunkLoadRecovery />
+            <DataStreamProvider>
+              <TodoBlockProvider>
+                <AgentApprovalProvider>
+                  <TooltipProvider>
+                    {children}
+                    <Toaster />
+                  </TooltipProvider>
+                </AgentApprovalProvider>
+              </TodoBlockProvider>
+            </DataStreamProvider>
+          </AgentAutoReviewAvailabilityProvider>
+        </AnalyticsConsentManager>
+      </GlobalStateProvider>
     </I18nProvider>
   );
 

@@ -62,9 +62,8 @@ export const MessageEditor = ({
     );
 
     if (tokenLimitStatus.exceedsLimit) {
-      const planText = subscription !== "free" ? "" : " (Free plan limit)";
       toast.error("Message is too long", {
-        description: `Your edited message is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Maximum is ${maxTokens.toLocaleString()} tokens${planText}.`,
+        description: `Your edited message is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Maximum is ${maxTokens.toLocaleString()} tokens.`,
       });
       return;
     }

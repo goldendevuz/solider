@@ -222,8 +222,8 @@ const DataControlsTab = () => {
         </div>
       </div>
 
-      {/* Delete Terminal Sandbox Section - Only for subscribed users */}
-      {subscription !== "free" && (
+      {/* Delete Terminal Sandbox Section */}
+      {true && (
         <div>
           <div className="flex items-center justify-between py-3">
             <div>

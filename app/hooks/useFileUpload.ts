@@ -778,11 +778,6 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
   const processLocalDesktopPaths = useCallback(
     async (paths: string[]) => {
-      if (subscription === "free") {
-        toast.error("Upgrade plan to upload files.");
-        return;
-      }
-
       const existingUploadedCount = uploadedFiles.length;
       const remainingSlots = maxFilesLimit - existingUploadedCount;
       if (remainingSlots <= 0) {
@@ -909,12 +904,6 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         generatedSource?: "pasted-text";
       } = {},
     ): Promise<boolean> => {
-      // Check if user has pro plan for file uploads
-      if (subscription === "free") {
-        toast.error("Upgrade plan to upload files.");
-        return false;
-      }
-
       const result = await validateAndFilterFiles(files);
 
       // Check if we have slots available
@@ -1234,7 +1223,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
   const handlePastedTextAttachment = useCallback(
     async (text: string): Promise<boolean> => {
-      if (subscription === "free" || !isAgentMode(mode) || !text.trim()) {
+      if (!isAgentMode(mode) || !text.trim()) {
         return false;
       }
 
@@ -1261,7 +1250,6 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
     }
 
     if (
-      subscription !== "free" &&
       isAgentMode(mode) &&
       pastedText.length >= PASTED_TEXT_ATTACHMENT_MIN_CHARS &&
       (!items || Array.from(items).every((item) => item.kind !== "file"))

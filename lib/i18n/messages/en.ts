@@ -30,6 +30,57 @@ export const en = {
     none: "No models are configured yet.",
     nonProfit: "Solider is non-profit. You never pay for anything here.",
   },
+  limits: {
+    stopped:
+      "This run stopped because the free allowance ran out. Completed work was saved.",
+    remaining: "{count} requests left today.",
+    reached:
+      "Today's limit is reached. It resets {time}. Meanwhile you can switch to another free model.",
+    resetsNow: "now",
+    resetsIn: "in {time}",
+    percentLeft: "{percent}% of the free allowance is left. It resets {time}.",
+    cutOff:
+      "The free allowance ran out and this reply was cut off. It resets {time}.",
+    allowanceUsed: "The free allowance is used up. It resets {time}.",
+    dismiss: "Dismiss",
+    freeForever:
+      "Solider is free and non-profit, so limits only protect shared capacity for everyone.",
+    switchModel: "Try another model",
+    retry: "Try again",
+  },
+  errors: {
+    generic: "Something went wrong.",
+    tryAgain: "Try again",
+    tryAgainIn: "Try again in {time}",
+    resetsIn: "Resets in {time}",
+    sameFailsAgain: "Retrying with the same conversation usually fails again.",
+    newTask: "New task",
+    reconnect: "Reconnect",
+  },
+  settings: {
+    account: "Account",
+    accountHint: "Solider is free for everyone. There is no plan to manage.",
+    deleteAccount: "Delete account",
+    delete: "Delete",
+    language: "Language",
+  },
+  nav: {
+    settings: "Settings",
+    downloadApp: "Download App",
+    installApp: "Install App",
+    help: "About",
+    trust: "Security & Trust",
+    sourceCode: "Source code",
+    logout: "Log out",
+    openMenu: "Open user menu for {name}",
+    guest: "User",
+    freeForever: "Free · non-profit",
+    language: "Language",
+  },
+  chat: {
+    attachFiles: "Attach files",
+    addFiles: "Add files",
+  },
 } as const;
 
 type Widen<T> = T extends string

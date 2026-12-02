@@ -1,3 +1,8 @@
+// Solider notijorat: kirish hamma uchun ochiq. Bu fayl eski "bepul hisob" cheklovlarini
+// (endi uxlab yotgan yo'llar) tekshiradi, shuning uchun qulf vaqtincha yoqiladi.
+jest.mock("@/lib/experiments/solider-model-tiers", () => ({
+  isModelTierUnlockedForFree: () => false,
+}));
 import {
   canUseExtraUsage,
   canUseMaxModel,

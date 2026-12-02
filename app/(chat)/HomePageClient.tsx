@@ -6,11 +6,7 @@ import { ChatInput } from "../components/ChatInput";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { Chat } from "../components/chat";
-import PricingDialog from "../components/PricingDialog";
-import { TeamWelcomeDialog } from "../components/TeamDialogs";
 import MigratePentestgptDialog from "../components/MigratePentestgptDialog";
-import { ExtraUsagePurchaseToast } from "../components/extra-usage";
-import { usePricingDialog } from "../hooks/usePricingDialog";
 import { useGlobalState } from "../contexts/GlobalState";
 import { useComposerInput } from "../contexts/ComposerState";
 import { usePentestgptMigration } from "../hooks/usePentestgptMigration";
@@ -123,13 +119,9 @@ const AuthenticatedContent = () => {
 export default function HomePageClient() {
   const {
     subscription,
-    teamWelcomeDialogOpen,
-    setTeamWelcomeDialogOpen,
     migrateFromPentestgptDialogOpen,
     setMigrateFromPentestgptDialogOpen,
   } = useGlobalState();
-  const { showPricing, handleClosePricing, pricingContext } =
-    usePricingDialog(subscription);
   const { isLoading, isAuthenticated } = useConvexAuth();
   const hasAuthHint = useHasAuthenticatedBefore();
 
@@ -138,16 +130,6 @@ export default function HomePageClient() {
     return (
       <>
         <AuthenticatedContent />
-        <ExtraUsagePurchaseToast />
-        <PricingDialog
-          isOpen={showPricing}
-          onClose={handleClosePricing}
-          context={pricingContext}
-        />
-        <TeamWelcomeDialog
-          open={teamWelcomeDialogOpen}
-          onOpenChange={setTeamWelcomeDialogOpen}
-        />
         <MigratePentestgptDialog
           open={migrateFromPentestgptDialogOpen}
           onOpenChange={setMigrateFromPentestgptDialogOpen}
