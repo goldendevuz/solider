@@ -22,7 +22,7 @@ services:
     # pushes it to GHCR. `docker compose pull && up -d` on the server just
     # swaps the container; `docker compose build` still works locally if
     # you want to build it yourself instead.
-    image: ghcr.io/goldendevuz/hackerai:latest
+    image: ghcr.io/goldendevuz/solider:latest
     build:
       context: .
       args:
