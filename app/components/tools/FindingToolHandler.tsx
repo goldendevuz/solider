@@ -191,9 +191,9 @@ export const FindingToolHandler = memo(function FindingToolHandler({
       }
 
       return (
-        <div className="max-w-xl space-y-2 rounded-xl border border-border bg-muted/20 p-3">
+        <div className="max-w-xl space-y-2 rounded-xl border border-brand-line bg-brand-soft p-3">
           <div className="flex items-center gap-2 text-sm font-medium">
-            <CopyCheck className="size-4 shrink-0" aria-hidden="true" />
+            <CopyCheck className="size-4 shrink-0 text-brand" aria-hidden="true" />
             Already reported
           </div>
           <p className="text-sm text-muted-foreground">
