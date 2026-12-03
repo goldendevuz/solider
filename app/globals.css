@@ -336,6 +336,43 @@
   contain-intrinsic-size: auto 180px;
 }
 
+/* Agent qadamlari: chapda vertikal chiziq va har qadamda nuqta */
+[data-timeline-row-kind="agent-activity"],
+[data-timeline-row-kind="agent-tool-group"] {
+  position: relative;
+  padding-inline-start: 22px;
+}
+
+[data-timeline-row-kind="agent-activity"]::before,
+[data-timeline-row-kind="agent-tool-group"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 7px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+[data-timeline-row-kind="agent-activity"]::after,
+[data-timeline-row-kind="agent-tool-group"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 16px;
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: var(--background);
+  border: 1.5px solid var(--brand-line);
+}
+
+/* Qadamlar zanjiri sarlavhadan boshlanadi: undan oldingi qismda chiziq yo'q */
+[data-timeline-row-kind="agent-work-header"] + [data-timeline-row-kind="agent-activity"]::before,
+[data-timeline-row-kind="agent-work-header"] + [data-timeline-row-kind="agent-tool-group"]::before {
+  top: 16px;
+}
+
 @keyframes source-message-arrival {
   0% {
     opacity: 0;
