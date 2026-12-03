@@ -267,7 +267,7 @@ export const TerminalCodeBlock = ({
   // For non-sidebar variant, keep the original terminal look
   if (variant !== "sidebar") {
     return (
-      <div className="terminal-codeblock not-prose relative rounded-lg bg-card border border-border my-2 overflow-hidden flex flex-col h-full">
+      <div className="terminal-codeblock not-prose relative rounded-xl bg-card border border-border my-2 overflow-hidden flex flex-col h-full">
         {/* Terminal command input */}
         <div className="flex items-center justify-between px-4 py-2 bg-secondary border-b border-border">
           <div className="flex items-center space-x-2 flex-1 min-w-0">

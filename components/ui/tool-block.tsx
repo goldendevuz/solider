@@ -25,13 +25,19 @@ const ToolBlock: React.FC<ToolBlockProps> = ({
   accessibleLabel,
 }) => {
   const baseClasses =
-    "rounded-[15px] px-[10px] py-[6px] border border-border bg-muted/20 inline-flex max-w-full gap-[4px] items-center relative h-[36px] overflow-hidden";
+    `rounded-xl px-3 py-[6px] border bg-card inline-flex max-w-full gap-[6px] items-center relative h-[38px] overflow-hidden transition-colors ${isShimmer ? "border-brand-line" : "border-border"}`;
   const clickableClasses = isClickable
-    ? "cursor-pointer hover:bg-muted/40 transition-colors"
+    ? "cursor-pointer hover:border-brand-line hover:bg-muted"
     : "";
 
   const content = (
     <>
+      {isShimmer && (
+        <span
+          className="size-1.5 shrink-0 rounded-full bg-brand motion-safe:animate-pulse"
+          aria-hidden="true"
+        />
+      )}
       <div className="w-[21px] inline-flex items-center flex-shrink-0 text-foreground [&>svg]:h-4 [&>svg]:w-4">
         {icon}
       </div>
@@ -40,7 +46,7 @@ const ToolBlock: React.FC<ToolBlockProps> = ({
           {isShimmer ? <Shimmer>{action}</Shimmer> : action}
         </span>
         {target && (
-          <span className="text-[12px] font-mono ml-[6px] text-muted-foreground/70">
+          <span className="text-[12px] font-mono ml-[6px] text-foreground/60">
             {target}
           </span>
         )}
