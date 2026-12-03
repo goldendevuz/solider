@@ -95,6 +95,12 @@ export const AgentWorkHeader = memo(function AgentWorkHeader({
         canToggle ? "hover:text-foreground" : "cursor-default"
       }`}
     >
+      {isTiming && (
+        <span
+          className="size-1.5 shrink-0 rounded-full bg-brand motion-safe:animate-pulse"
+          aria-hidden="true"
+        />
+      )}
       <span>{label}</span>
       {canToggle &&
         (expanded ? (

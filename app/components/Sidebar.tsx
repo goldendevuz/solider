@@ -94,7 +94,7 @@ const DesktopSidebarContent: FC<{
     <Sidebar
       side="left"
       collapsible="icon"
-      className={`${isMobile ? "w-full" : "w-[300px]"}`}
+      className={`${isMobile ? "w-full" : "w-[272px]"}`}
     >
       <SidebarHeader>
         <SidebarHeaderContent

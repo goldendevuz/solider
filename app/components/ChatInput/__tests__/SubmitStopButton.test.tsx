@@ -90,7 +90,7 @@ describe("SubmitStopButton paid mode colors", () => {
   it("uses the default submit treatment for paid Agent mode", () => {
     const button = renderButton("agent", true);
 
-    expect(button).toHaveClass("bg-primary-foreground");
+    expect(button).toHaveClass("bg-brand");
     expect(button).not.toHaveClass("bg-red-500/10");
   });
 
@@ -135,7 +135,7 @@ describe("SubmitStopButton paid mode colors", () => {
   it("uses the neutral Agent submit treatment for free Desktop users", () => {
     const submitButton = renderButton("agent", false, false, true);
 
-    expect(submitButton).toHaveClass("bg-primary-foreground");
+    expect(submitButton).toHaveClass("bg-brand");
     expect(submitButton).not.toHaveClass("bg-red-500/10");
   });
 
