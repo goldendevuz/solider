@@ -2591,7 +2591,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
                 <div className="flex-1 flex flex-col min-h-0">
                   <div className="flex-1 flex flex-col items-center justify-center px-4 min-h-0">
                     <div className="w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col items-center">
-                      <div className="text-center">
+                      <div className="w-full">
                         <HackingSuggestions />
                       </div>
 

@@ -1,45 +1,36 @@
 "use client";
 
-import { useState } from "react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
+import { useI18n } from "../contexts/I18nContext";
 
-const HACKING_QUESTIONS = [
-  (name?: string) =>
-    name ? `What should we hack, ${name}?` : "What should we hack?",
-  (name?: string) => (name ? `Got an idea, ${name}?` : "Got an idea?"),
-  (name?: string) =>
-    name ? `What are we testing today, ${name}?` : "What are we testing today?",
-  (name?: string) =>
-    name ? `Where do we start, ${name}?` : "Where do we start?",
-  (name?: string) =>
-    name ? `What's our target today, ${name}?` : "What's our target today?",
-  (name?: string) =>
-    name ? `What's on the scope today, ${name}?` : "What's on the scope today?",
-  (name?: string) =>
-    name
-      ? `What are we exploiting today, ${name}?`
-      : "What are we exploiting today?",
-  (name?: string) =>
-    name ? `Ready to find some vulns, ${name}?` : "Ready to find some vulns?",
-  (name?: string) =>
-    name ? `What's on your mind, ${name}?` : "What's on your mind?",
-];
+const POINTS = ["point1", "point2", "point3"] as const;
 
+/** Bosh ekran: chapga tekislangan sarlavha, qisqa tavsif va uchta imkoniyat. */
 export const HackingSuggestions = () => {
   const { user } = useAuth();
+  const { t } = useI18n();
   const name = user?.firstName || undefined;
-  const [questionFn] = useState(
-    () =>
-      HACKING_QUESTIONS[Math.floor(Math.random() * HACKING_QUESTIONS.length)],
-  );
 
   return (
-    <div className="relative mb-4 flex flex-col items-center px-4 text-center md:mb-6">
-      <h1 className="flex items-center gap-1 text-xl font-medium leading-none text-foreground sm:text-2xl md:gap-0 md:text-3xl">
-        <span className="min-h-6 pt-0.5 tracking-tight sm:min-h-7 md:min-h-8 md:pt-0">
-          {questionFn(name)}
-        </span>
+    <div className="mb-6 flex w-full flex-col items-start px-1 text-left md:mb-8">
+      <h1 className="text-balance text-3xl font-semibold leading-[1.1] tracking-tight text-foreground md:text-[40px]">
+        {name ? t("home.titleNamed", { name }) : t("home.title")}
       </h1>
+      <p className="mt-3 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground md:text-[17px]">
+        {t("home.lead")}
+      </p>
+      <ul className="mt-6 hidden w-full divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:block">
+        {POINTS.map((key) => (
+          <li key={key} className="flex items-baseline gap-4 px-4 py-3">
+            <span className="w-24 shrink-0 font-mono text-xs text-brand">
+              {t(`home.${key}Label`)}
+            </span>
+            <span className="text-sm text-foreground">
+              {t(`home.${key}Text`)}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

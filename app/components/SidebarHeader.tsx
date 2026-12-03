@@ -210,7 +210,7 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                 variant="ghost"
                 size="sm"
                 className={`h-8 w-8 p-0 hover:bg-sidebar-accent/50 ${
-                  pathname === "/findings" ? "bg-sidebar-accent" : ""
+                  pathname === "/findings" ? "bg-sidebar-accent shadow-[inset_2px_0_0_var(--brand)]" : ""
                 }`}
                 onClick={handleFindingsOpen}
                 aria-label={t("sidebar.openFindings")}
@@ -303,11 +303,11 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
         <div className="py-1">
           <Button
             variant="ghost"
-            className="group relative flex w-full justify-start items-center rounded-lg p-2 h-auto hover:bg-sidebar-accent/50 text-left"
+            className="group relative flex w-full justify-start items-center gap-2 rounded-xl border border-border bg-secondary px-3 py-2.5 h-auto text-left transition-colors hover:border-brand-line hover:bg-sidebar-accent"
             onClick={handleNewChat}
             aria-label={t("sidebar.startNewTask")}
           >
-            <SquarePen className="size-4" />
+            <SquarePen className="size-4 text-brand" />
             <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
               {t("sidebar.newTask")}
             </div>
