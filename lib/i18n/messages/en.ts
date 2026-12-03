@@ -313,6 +313,19 @@ export const en = {
     allUnshared: "All tasks unshared successfully",
     unshareAllFailed: "Failed to unshare all tasks",
   },
+  home: {
+    title: "Where do we start?",
+    titleNamed: "Where do we start, {name}?",
+    lead: "Find vulnerabilities, prove them and fix them. A real terminal and browser in a safe cloud. Always free.",
+    point1Label: "Web apps",
+    point1Text: "Is there SQL injection on my login page?",
+    point2Label: "Network",
+    point2Text: "Check my server for open ports",
+    point3Label: "Code",
+    point3Text: "Did this repository leak any secrets?",
+    placeholderAgent: "Do anything",
+    placeholderAsk: "Ask, learn, brainstorm",
+  },
   landing: {
     title: "What will we secure today?",
     subtitle:

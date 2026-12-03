@@ -20,6 +20,7 @@ import {
   inputTokenCountCouldExceedLimit,
 } from "@/lib/utils/client-token-validation";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 import type { ChatMode } from "@/types/chat";
 import { isAgentMode } from "@/lib/utils/mode-helpers";
 
@@ -42,6 +43,7 @@ export function ChatInputTextarea({
   placeholder,
   autoFocus = true,
 }: ChatInputTextareaProps) {
+  const { t } = useI18n();
   const input = useComposerInput();
   const { setInput } = useComposerActions();
   const { subscription } = useGlobalState();
@@ -172,8 +174,8 @@ export function ChatInputTextarea({
           placeholder !== undefined
             ? placeholder
             : chatMode === "agent"
-              ? "Do anything"
-              : "Ask, learn, brainstorm"
+              ? t("home.placeholderAgent")
+              : t("home.placeholderAsk")
         }
         className="flex rounded-md border-input focus-visible:outline-none focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 overflow-hidden flex-1 bg-transparent p-0 pt-[1px] border-0 focus-visible:ring-0 focus-visible:ring-offset-0 w-full placeholder:text-muted-foreground text-base shadow-none resize-none min-h-[28px]"
         minRows={minRows}

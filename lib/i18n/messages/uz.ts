@@ -315,6 +315,19 @@ export const uz: Messages = {
     allUnshared: "Barcha vazifalarni ulashish bekor qilindi",
     unshareAllFailed: "Barcha vazifalarni ulashishni bekor qilib bo‘lmadi",
   },
+  home: {
+    title: "Bugun nimani himoyalaymiz?",
+    titleNamed: "{name}, bugun nimani himoyalaymiz?",
+    lead: "Zaifliklarni toping, isbotlang va tuzating. Xavfsiz bulutda haqiqiy terminal va brauzer. Doim bepul.",
+    point1Label: "Veb-ilova",
+    point1Text: "Login sahifamda SQL-injection bormi?",
+    point2Label: "Tarmoq",
+    point2Text: "Serverimdagi ochiq portlarni tekshir",
+    point3Label: "Kod",
+    point3Text: "Bu repozitoriyda maxfiy kalitlar sizib chiqqanmi?",
+    placeholderAgent: "Nimani tekshiramiz? Yozing...",
+    placeholderAsk: "Savol bering, o‘rganing, fikrlashing",
+  },
   landing: {
     title: "Bugun nimani himoyalaymiz?",
     subtitle:

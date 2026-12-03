@@ -472,7 +472,7 @@ describe("ChatInput - Integration Tests", () => {
       );
 
       expect(
-        screen.getByPlaceholderText("Ask, learn, brainstorm"),
+        screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing"),
       ).toBeInTheDocument();
       expect(screen.queryByText("Ask")).not.toBeInTheDocument();
       expect(
@@ -533,7 +533,7 @@ describe("ChatInput - Integration Tests", () => {
       );
 
       fireEvent.click(screen.getByText("Add evidence"));
-      const input = screen.getByPlaceholderText("Ask, learn, brainstorm");
+      const input = screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing");
       fireEvent.change(input, { target: { value: "Preserve this draft" } });
 
       expect(screen.getByTestId("offline-status")).toHaveTextContent(
@@ -585,7 +585,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      const input = screen.getByPlaceholderText("Ask, learn, brainstorm");
+      const input = screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing");
       fireEvent.change(input, { target: { value: "Keep this safe" } });
       fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
 
@@ -612,7 +612,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      const input = screen.getByPlaceholderText("Ask, learn, brainstorm");
+      const input = screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing");
       fireEvent.change(input, { target: { value: "Start from landing page" } });
 
       expect(screen.queryByTestId("offline-status")).not.toBeInTheDocument();
@@ -657,7 +657,7 @@ describe("ChatInput - Integration Tests", () => {
 
       await waitFor(() =>
         expect(
-          screen.getByPlaceholderText("Ask, learn, brainstorm"),
+          screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing"),
         ).toHaveValue(pastedContent),
       );
       expect(mockHandleRemoveFile).toHaveBeenCalledWith(0);
@@ -2162,7 +2162,7 @@ describe("ChatInput - Integration Tests", () => {
 
       // Component should render without errors in submitted status
       expect(
-        screen.getByPlaceholderText("Ask, learn, brainstorm"),
+        screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing"),
       ).toBeInTheDocument();
     });
 
@@ -2177,7 +2177,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      const textarea = screen.getByPlaceholderText("Ask, learn, brainstorm");
+      const textarea = screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing");
 
       // Type some text
       fireEvent.change(textarea, { target: { value: "Test message" } });
@@ -2199,7 +2199,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      const textarea = screen.getByPlaceholderText("Ask, learn, brainstorm");
+      const textarea = screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing");
 
       // Type some text
       fireEvent.change(textarea, { target: { value: "Test message" } });
