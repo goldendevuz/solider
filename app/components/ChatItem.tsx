@@ -467,7 +467,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
       }
       className={`group relative flex w-full cursor-pointer select-none items-center rounded-lg py-2 pe-0.5 ${rowStartPaddingClass} hover:bg-sidebar-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
         isCurrentlyActive
-          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+          ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--brand)]"
           : ""
       } ${isDragging ? "opacity-50" : ""}`}
       {...(!isMobile ? dragAttributes : {})}
@@ -512,7 +512,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
           <span className="min-w-0 truncate">{taskTitle}</span>
           {isAwaitingApproval && (
             <span
-              className="shrink-0 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400"
+              className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand"
               data-testid="chat-item-awaiting-approval"
             >
               {t("chatItem.awaitingApproval")}
@@ -549,7 +549,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
             title={t("chatItem.taskFinished")}
           >
             <span
-              className="size-2 rounded-full bg-blue-400"
+              className="size-2 rounded-full bg-brand"
               aria-hidden="true"
             />
           </div>

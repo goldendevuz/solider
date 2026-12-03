@@ -11,6 +11,10 @@
   --color-foreground: var(--foreground);
   --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -52,44 +56,44 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: #ffffff;
-  --foreground: #141414;
+  --radius: 0.75rem;
+  --background: #faf8f4;
+  --foreground: #23201c;
   --card: #ffffff;
-  --card-foreground: #000000;
+  --card-foreground: #23201c;
   --popover: #ffffff;
-  --popover-foreground: #000000;
-  --primary: #ffffff;
-  --primary-foreground: #000000;
-  --secondary: #181818;
-  --secondary-foreground: #000000;
-  --muted: #f8f8f8;
-  --muted-foreground: #666666;
-  --accent: #f8f8f8;
-  --accent-foreground: #000000;
-  --destructive: #dc2626;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #999999;
+  --popover-foreground: #23201c;
+  --primary: #faf8f4;
+  --primary-foreground: #23201c;
+  --secondary: #f1ede6;
+  --secondary-foreground: #23201c;
+  --muted: #f3f0ea;
+  --muted-foreground: #80796d;
+  --accent: #ece8e0;
+  --accent-foreground: #23201c;
+  --destructive: #d4493a;
+  --border: #e4dfd6;
+  --input: #d3cdc1;
+  --ring: #1f8f65;
   --chart-1: #ff4500;
   --chart-2: #51da4c;
   --chart-3: #0000ff;
   --chart-4: #84cc16;
   --chart-5: #f97316;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #000000;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #f8f8f8;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #999999;
+  --sidebar: #f3f0ea;
+  --sidebar-foreground: #23201c;
+  --sidebar-primary: #faf8f4;
+  --sidebar-primary-foreground: #23201c;
+  --sidebar-accent: #ebe6dd;
+  --sidebar-accent-foreground: #23201c;
+  --sidebar-border: #e4dfd6;
+  --sidebar-ring: #1f8f65;
 
   /* Custom chat input */
-  --fill-input-chat: #f5f5f5;
+  --fill-input-chat: #ffffff;
 
   /* Custom link colors */
-  --link-color: #7e9fbe;
+  --link-color: #1f7a58;
 
   /* Premium/Upgrade colors */
   --premium-bg: #f1f1fb;
@@ -100,46 +104,52 @@
   --scrollbar-track: var(--background);
   --scrollbar-thumb: rgba(0, 0, 0, 0.2);
   --scrollbar-thumb-hover: rgba(0, 0, 0, 0.3);
+
+  /* Brand accent */
+  --brand: #1f8f65;
+  --brand-foreground: #ffffff;
+  --brand-soft: rgba(31, 143, 101, 0.1);
+  --brand-line: rgba(31, 143, 101, 0.35);
 }
 
 .dark {
-  --background: #171c20;
-  --foreground: #e6ecef;
-  --card: #141a1d;
-  --card-foreground: #e6ecef;
-  --popover: #141a1d;
-  --popover-foreground: #e6ecef;
-  --primary: #000000;
-  --primary-foreground: #ffffff;
-  --secondary: #1b2226;
-  --secondary-foreground: #e6ecef;
-  --muted: #232b31;
-  --muted-foreground: #9fadb6;
-  --accent: #232b31;
-  --accent-foreground: #e6ecef;
-  --destructive: #ef4444;
-  --border: #313c44;
-  --input: #313c44;
-  --ring: #666666;
+  --background: #121110;
+  --foreground: #ece8e1;
+  --card: #1c1a18;
+  --card-foreground: #ece8e1;
+  --popover: #1c1a18;
+  --popover-foreground: #ece8e1;
+  --primary: #121110;
+  --primary-foreground: #ece8e1;
+  --secondary: #242220;
+  --secondary-foreground: #ece8e1;
+  --muted: #1f1d1b;
+  --muted-foreground: #8a847a;
+  --accent: #2a2825;
+  --accent-foreground: #ece8e1;
+  --destructive: #ef6f60;
+  --border: #2d2a27;
+  --input: #3a3632;
+  --ring: #5fcf9f;
   --chart-1: #ff4500;
   --chart-2: #51da4c;
   --chart-3: #0000ff;
   --chart-4: #84cc16;
   --chart-5: #f97316;
-  --sidebar: #0a0a0a;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #000000;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #222222;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #333333;
-  --sidebar-ring: #666666;
+  --sidebar: #171614;
+  --sidebar-foreground: #ece8e1;
+  --sidebar-primary: #121110;
+  --sidebar-primary-foreground: #ece8e1;
+  --sidebar-accent: #242220;
+  --sidebar-accent-foreground: #ece8e1;
+  --sidebar-border: #2d2a27;
+  --sidebar-ring: #5fcf9f;
 
   /* Custom chat input */
-  --fill-input-chat: #1a1a1a;
+  --fill-input-chat: #1c1a18;
 
   /* Custom link colors */
-  --link-color: #7e9fbe;
+  --link-color: #7cc9a8;
 
   /* Premium/Upgrade colors */
   --premium-bg: #373669;
@@ -150,6 +160,12 @@
   --scrollbar-track: var(--background);
   --scrollbar-thumb: rgba(255, 255, 255, 0.2);
   --scrollbar-thumb-hover: rgba(255, 255, 255, 0.3);
+
+  /* Brand accent */
+  --brand: #5fcf9f;
+  --brand-foreground: #0c1d16;
+  --brand-soft: rgba(95, 207, 159, 0.12);
+  --brand-line: rgba(95, 207, 159, 0.35);
 }
 
 @layer base {
@@ -181,31 +197,22 @@
 
 .chat-input-glass-surface {
   background: var(--fill-input-chat);
-  background: color-mix(in srgb, var(--fill-input-chat) 86%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  border-color: var(--input);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.chat-input-glass-surface:focus-within {
+  border-color: var(--brand-line);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 22%),
+    0 0 0 4px var(--brand-soft);
 }
 
 .chat-input-glass-context {
-  background: var(--fill-input-chat);
-  background: color-mix(in srgb, var(--fill-input-chat) 76%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
-}
-
-.dark .chat-input-glass-surface {
-  background: var(--fill-input-chat);
-  background: color-mix(in srgb, var(--fill-input-chat) 90%, transparent);
-}
-
-.dark .chat-input-glass-context {
-  background: var(--fill-input-chat);
-  background: color-mix(in srgb, var(--fill-input-chat) 82%, transparent);
-}
-
-.computer-reconnection-warning {
-  background: var(--background);
-  background: color-mix(in srgb, var(--background) 90%, #f59e0b);
+  background: var(--muted);
 }
 
 @supports not (

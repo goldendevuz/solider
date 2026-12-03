@@ -45,7 +45,7 @@ function getSubmitButtonVariantClasses(
   if (isPaid && mode === "ask") {
     return "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-400/10 dark:hover:bg-emerald-400/20 dark:text-emerald-400 focus-visible:ring-emerald-500";
   }
-  return "";
+  return "bg-brand text-brand-foreground hover:bg-brand hover:opacity-100 hover:brightness-110";
 }
 
 function getSendButtonTooltip(

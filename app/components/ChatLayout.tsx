@@ -234,7 +234,7 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
             className={`h-full bg-background shadow-lg transform transition-transform duration-300 ease-in-out ${
               isMobile
                 ? "w-full max-w-80"
-                : "w-[300px] max-w-[calc(100vw-2rem)]"
+                : "w-[272px] max-w-[calc(100vw-2rem)]"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
