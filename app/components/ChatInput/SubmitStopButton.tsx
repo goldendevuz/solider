@@ -40,10 +40,10 @@ function getSubmitButtonVariantClasses(
   useNeutralAgentStyle: boolean,
 ): string {
   if (!isPaid && mode === "agent" && !useNeutralAgentStyle) {
-    return "bg-red-500/10 hover:bg-red-500/20 text-red-700 dark:bg-red-400/10 dark:hover:bg-red-400/20 dark:text-red-400 focus-visible:ring-red-500";
+    return "bg-brand text-brand-foreground hover:bg-brand hover:opacity-100 hover:brightness-110";
   }
   if (isPaid && mode === "ask") {
-    return "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-400/10 dark:hover:bg-emerald-400/20 dark:text-emerald-400 focus-visible:ring-emerald-500";
+    return "bg-brand text-brand-foreground hover:bg-brand hover:opacity-100 hover:brightness-110";
   }
   return "bg-brand text-brand-foreground hover:bg-brand hover:opacity-100 hover:brightness-110";
 }

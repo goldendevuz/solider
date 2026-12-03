@@ -13,7 +13,7 @@ describe("ModeSelectorTrigger", () => {
 
     expect(screen.getByTestId("mode-selector")).toHaveClass("bg-muted");
     expect(screen.getByTestId("mode-selector")).not.toHaveClass(
-      "bg-red-500/10",
+      "bg-brand-soft",
     );
 
     rerender(
@@ -23,7 +23,7 @@ describe("ModeSelectorTrigger", () => {
     );
 
     expect(screen.getByTestId("mode-selector")).toHaveClass(
-      "bg-emerald-500/10",
+      "bg-brand-soft",
     );
   });
 
@@ -34,7 +34,7 @@ describe("ModeSelectorTrigger", () => {
       </DropdownMenu>,
     );
 
-    expect(screen.getByTestId("mode-selector")).toHaveClass("bg-red-500/10");
+    expect(screen.getByTestId("mode-selector")).toHaveClass("bg-brand-soft");
 
     rerender(
       <DropdownMenu>
@@ -44,7 +44,7 @@ describe("ModeSelectorTrigger", () => {
 
     expect(screen.getByTestId("mode-selector")).toHaveClass("bg-muted");
     expect(screen.getByTestId("mode-selector")).not.toHaveClass(
-      "bg-emerald-500/10",
+      "bg-brand-soft",
     );
   });
 });
