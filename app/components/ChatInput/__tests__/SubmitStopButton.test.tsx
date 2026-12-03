@@ -95,7 +95,7 @@ describe("SubmitStopButton paid mode colors", () => {
   });
 
   it("uses the green submit treatment for paid Ask mode", () => {
-    expect(renderButton("ask", true)).toHaveClass("bg-emerald-500/10");
+    expect(renderButton("ask", true)).toHaveClass("bg-brand");
   });
 
   it("uses neutral Agent and green Ask stop treatments for paid users", () => {
@@ -129,7 +129,7 @@ describe("SubmitStopButton paid mode colors", () => {
   });
 
   it("preserves the existing submit colors for free users", () => {
-    expect(renderButton("agent", false)).toHaveClass("bg-red-500/10");
+    expect(renderButton("agent", false)).toHaveClass("bg-brand");
   });
 
   it("uses the neutral Agent submit treatment for free Desktop users", () => {
