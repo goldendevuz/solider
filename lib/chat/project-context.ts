@@ -54,7 +54,7 @@ export async function resolveProjectExecutionContext({
   ) {
     throw new ChatSDKError(
       "bad_request:api",
-      "This project is linked to a Desktop folder. Connect HackerAI Desktop and select Desktop before running Agent.",
+      "This project is linked to a Desktop folder. Connect Solider Desktop and select Desktop before running Agent.",
     );
   }
 

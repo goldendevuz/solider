@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import { systemPrompt } from "@/lib/system-prompt";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 describe("systemPrompt security instructions", () => {
   it.each([null, "Local sandbox context"])(
@@ -819,7 +820,7 @@ Commands run directly on the host OS "workstation" without Docker isolation. Be 
       "Do not use host.docker.internal as a shortcut to the user's host from the cloud sandbox",
     );
     expect(prompt).toContain(
-      "use the HackerAI Desktop App, Remote Control, or a user-provided reachable tunnel URL",
+      "use the Solider Desktop App, Remote Control, or a user-provided reachable tunnel URL",
     );
     expect(prompt).toContain(
       "Do not invent host aliases or imply the cloud sandbox can directly reach private/internal assets",
@@ -858,7 +859,7 @@ Commands run directly on the host OS "workstation" without Docker isolation. Be 
       "Never treat a successful low-level connection or implausible scan output as confirmation that a port is open",
     );
     expect(cloudPrompt).toContain(
-      "recommend selecting the HackerAI Desktop App or a Remote Control connection",
+      "recommend selecting the Solider Desktop App or a Remote Control connection",
     );
     expect(cloudPrompt).toContain(
       "Narrow application-level checks remain appropriate when they verify expected protocol behavior",
@@ -949,20 +950,24 @@ Commands run directly on the host OS "workstation" without Docker isolation. Be 
         null,
         null,
       );
-      const setupUrl =
-        "https://help.hackerai.co/en/articles/12961920-connecting-a-hackerai-agent-to-your-local-machine";
+      const setupUrl = ISSUES_URL;
 
       expect(prompt).toContain("<local_machine_access>");
       expect(prompt).toContain(
         "Switching to Agent Mode or upgrading does not automatically connect Solider to the user's computer.",
       );
       expect(prompt).toContain(
-        "connect it through the HackerAI Desktop App or Remote Control",
+        "connect it through the Solider Desktop App or Remote Control",
       );
       expect(prompt).toContain(
         "Local Agent access is available on every plan, including Free.",
       );
-      expect(prompt.split(setupUrl)).toHaveLength(2);
+      expect(prompt.split("<local_machine_access>\n")).toHaveLength(2);
+      const localMachineBlock = prompt.match(
+        /<local_machine_access>[\s\S]*?<\/local_machine_access>/,
+      )?.[0];
+      expect(localMachineBlock).toBeDefined();
+      expect(localMachineBlock?.split(setupUrl)).toHaveLength(2);
     },
   );
 

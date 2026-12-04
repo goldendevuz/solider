@@ -237,7 +237,7 @@ function renderSuccessPage(deepLinkUrl: string): string {
 </head>
 <body>
   <div class="container">
-    <h1>Opening HackerAI Desktop...</h1>
+    <h1>Opening Solider Desktop...</h1>
     <p>If the app doesn't open automatically, click the button below.</p>
     <a href="${safeUrlForHtml}">Open Solider</a>
   </div>

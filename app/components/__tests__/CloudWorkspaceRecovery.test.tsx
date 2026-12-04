@@ -8,6 +8,7 @@ import {
 import { CloudWorkspaceRecovery } from "../CloudWorkspaceRecovery";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 const recoverWorkspaceLabel = translate(
   DEFAULT_LOCALE,
@@ -164,7 +165,7 @@ it("offers actionable support and a reference without transmitting customer cont
     }),
   ).toHaveAttribute(
     "href",
-    "https://help.hackerai.co/",
+    ISSUES_URL,
   );
   fireEvent.click(
     screen.getByRole("button", {

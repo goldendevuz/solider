@@ -2,6 +2,7 @@ import {
   isExpectedConvexErrorCode,
   shouldDropExpectedConvexException,
 } from "../expected-convex-errors";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 describe("shouldDropExpectedConvexException", () => {
   it("drops paid-plan upload errors from nested exception values", () => {
@@ -99,8 +100,7 @@ describe("shouldDropExpectedConvexException", () => {
       shouldDropExpectedConvexException({
         event: "$exception",
         properties: {
-          $exception_message:
-            'Uncaught ConvexError: {"code":"CHAT_ACCESS_SUSPENDED","message":"Your account has been suspended due to a fraudulent payment dispute (chargeback). Please contact support via chat at https://help.hackerai.co/ if you believe this is a mistake.","suspensionCategory":"dispute_fraudulent","suspensionSource":"stripe"}',
+          $exception_message: `Uncaught ConvexError: {"code":"CHAT_ACCESS_SUSPENDED","message":"Your account has been suspended due to a fraudulent payment dispute (chargeback). Please contact support via ${ISSUES_URL} if you believe this is a mistake.","suspensionCategory":"dispute_fraudulent","suspensionSource":"stripe"}`,
         },
       }),
     ).toBe(true);

@@ -4,6 +4,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { ConvexError } from "convex/values";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 jest.mock("sonner", () => ({
   toast: {
@@ -71,7 +72,7 @@ describe("ConvexErrorBoundary", () => {
       screen.getByRole("link", {
         name: translate(DEFAULT_LOCALE, "convexBoundary.contactSupport"),
       }),
-    ).toHaveAttribute("href", "https://help.hackerai.co/");
+    ).toHaveAttribute("href", ISSUES_URL);
     expect(
       screen.queryByRole("button", {
         name: translate(DEFAULT_LOCALE, "convexBoundary.tryAgain"),
