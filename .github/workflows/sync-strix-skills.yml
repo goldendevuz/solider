@@ -68,7 +68,7 @@ jobs:
           Automated vendored-skill update from [usestrix/strix](https://github.com/usestrix/strix/commit/$SOURCE_COMMIT).
 
           - Upstream commit: \`$SOURCE_COMMIT\`
-          - Runtime activation remains governed by HackerAI's local skill registry and safety wrapper.
+          - Runtime activation remains governed by Solider's local skill registry and safety wrapper.
           - This PR is intentionally not auto-merged. Review prompt changes, tool assumptions, authorization boundaries, and test results before merging.
 
           The generated registry and every vendored file are hash-checked by \`pnpm skills:sync:strix:check\`.
@@ -80,9 +80,24 @@ jobs:
               --title "chore(skills): sync Strix skills to $SHORT_COMMIT" \
               --body-file /tmp/strix-skills-pr.md
           else
-            gh pr create \
+            if ! pr_err=$(gh pr create \
               --base main \
               --head "$branch" \
               --title "chore(skills): sync Strix skills to $SHORT_COMMIT" \
-              --body-file /tmp/strix-skills-pr.md
+              --body-file /tmp/strix-skills-pr.md 2>&1); then
+              echo "$pr_err" >&2
+              if grep -qiE "not permitted to create or approve pull requests|createPullRequest" <<<"$pr_err"; then
+                compare_url="https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
+                echo "::warning::Branch '$branch' was pushed at $SHORT_COMMIT, but GitHub Actions is not permitted to create pull requests on this repository. Enable 'Allow GitHub Actions to create and approve pull requests' in Settings > Actions > General, or open the PR manually: $compare_url"
+                {
+                  echo "### Strix skills sync pushed without automatic PR"
+                  echo ""
+                  echo "- Synced branch: \`$branch\` (\`$SOURCE_COMMIT\`)"
+                  echo "- GitHub Actions could not call \`createPullRequest\` because repository Actions settings do not permit workflows to create pull requests."
+                  echo "- Open PR manually: $compare_url"
+                } >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              exit 1
+            fi
           fi
