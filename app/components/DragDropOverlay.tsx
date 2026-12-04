@@ -1,6 +1,7 @@
 "use client";
 
 import { Upload } from "lucide-react";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface DragDropOverlayProps {
   isVisible: boolean;
@@ -11,6 +12,7 @@ export const DragDropOverlay = ({
   isVisible,
   isDragOver,
 }: DragDropOverlayProps) => {
+  const { t } = useI18n();
   if (!isVisible) return null;
 
   return (
@@ -33,10 +35,8 @@ export const DragDropOverlay = ({
             isDragOver ? "text-foreground scale-110" : "text-muted-foreground"
           }`}
         />
-        <h3 className="text-xl font-semibold mb-2">Add anything</h3>
-        <p className="text-sm opacity-80">
-          Drop files here to add them to the conversation
-        </p>
+        <h3 className="text-xl font-semibold mb-2">{t("dragDrop.title")}</h3>
+        <p className="text-sm opacity-80">{t("dragDrop.description")}</p>
       </div>
     </div>
   );

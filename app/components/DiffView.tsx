@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { DiffEditor } from "@monaco-editor/react";
 import { ComputerCodeBlock } from "./ComputerCodeBlock";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type ViewMode = "diff" | "original" | "modified";
 
@@ -19,6 +20,7 @@ export const DiffView: React.FC<DiffViewProps> = ({
   language,
   wrap = true,
 }) => {
+  const { t } = useI18n();
   const [viewMode, setViewMode] = useState<ViewMode>("diff");
   const editorRef = useRef<any>(null);
 
@@ -39,9 +41,9 @@ export const DiffView: React.FC<DiffViewProps> = ({
   };
 
   const tabs: Array<{ id: ViewMode; label: string }> = [
-    { id: "diff", label: "Diff" },
-    { id: "original", label: "Original" },
-    { id: "modified", label: "Modified" },
+    { id: "diff", label: t("diffView.diff") },
+    { id: "original", label: t("diffView.original") },
+    { id: "modified", label: t("diffView.modified") },
   ];
 
   const handleTabChange = (tab: ViewMode) => {

@@ -9,6 +9,7 @@ import {
   ReasoningContent,
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type ReasoningHandlerProps = {
   message: UIMessage;
@@ -37,6 +38,7 @@ const ReasoningBody = memo(function ReasoningBody({
   content: string;
   isStreamingMessage: boolean;
 }) {
+  const { t } = useI18n();
   const [showFullReasoning, setShowFullReasoning] = useState(false);
   const isLongReasoning = content.length > LONG_REASONING_THRESHOLD;
   const showBoundedPreview =
@@ -50,8 +52,8 @@ const ReasoningBody = memo(function ReasoningBody({
     <div className="space-y-2" data-testid="long-reasoning-preview">
       <p className="text-xs text-muted-foreground/80">
         {isStreamingMessage
-          ? "Showing the latest reasoning while it runs to keep the chat responsive."
-          : "Showing the latest section of this long reasoning to keep the chat responsive."}
+          ? t("reasoning.streamingPreview")
+          : t("reasoning.completedPreview")}
       </p>
       <div
         className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]"
@@ -65,7 +67,7 @@ const ReasoningBody = memo(function ReasoningBody({
           className="text-xs text-foreground/80 underline-offset-4 hover:text-foreground hover:underline"
           onClick={() => setShowFullReasoning(true)}
         >
-          Show full reasoning
+          {t("reasoning.showFull")}
         </button>
       )}
     </div>

@@ -20,6 +20,7 @@ import {
   resolveMessageNavigatorTopPercent,
   type MessageNavigatorItem,
 } from "./message-navigator";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface MessageNavigatorProps {
   items: ReadonlyArray<MessageNavigatorItem>;
@@ -32,6 +33,7 @@ export const MessageNavigator = memo(function MessageNavigator({
   scrollElement,
   onSelect,
 }: MessageNavigatorProps) {
+  const { t } = useI18n();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
   const stripMapRef = useRef(new Map<string, HTMLSpanElement>());
@@ -195,7 +197,9 @@ export const MessageNavigator = memo(function MessageNavigator({
       <div className="relative h-full w-full select-none">
         <button
           type="button"
-          aria-label={`Jump to message: ${activeItem?.userText ?? "User message"}`}
+          aria-label={t("messages.jumpToMessage", {
+            text: activeItem?.userText ?? t("messages.userMessage"),
+          })}
           className={cn(
             "absolute top-1/2 left-3 -translate-y-1/2 cursor-pointer bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70",
             hitStripWidth > 0 ? "pointer-events-auto" : "pointer-events-none",
@@ -272,7 +276,7 @@ export const MessageNavigator = memo(function MessageNavigator({
             >
               <span className="message-navigator-preview-glass block rounded-xl p-3 text-left text-popover-foreground">
                 <span className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium leading-5">
-                  {activeItem.userText ?? "User message"}
+                  {activeItem.userText ?? t("messages.userMessage")}
                 </span>
                 {activeItem.assistantText ? (
                   <span

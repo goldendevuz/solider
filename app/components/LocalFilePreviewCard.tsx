@@ -9,9 +9,11 @@ import {
   pickLocalFiles,
 } from "../hooks/useTauri";
 import { FileContentViewer } from "./FileContentViewer";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 /** Saved messages retain names, not local paths. The user reselects the file. */
 export function LocalFilePreviewCard({ fileName }: { fileName: string }) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(false);
   const [selection, setSelection] = useState<{
     file: LocalDesktopFile;
@@ -20,9 +22,7 @@ export function LocalFilePreviewCard({ fileName }: { fileName: string }) {
 
   async function locateFile() {
     if (!isTauriEnvironment()) {
-      toast.info(
-        "Open this task in HackerAI Desktop to locate the local file.",
-      );
+      toast.info(t("localFileCard.openDesktopToast"));
       return;
     }
     setLoading(true);
@@ -30,13 +30,13 @@ export function LocalFilePreviewCard({ fileName }: { fileName: string }) {
       const paths = await pickLocalFiles();
       if (!paths.length) return;
       if (paths.length !== 1) {
-        toast.error("Select one file to preview.");
+        toast.error(t("localFileCard.selectOneError"));
         return;
       }
       const metadata = await getLocalFileMetadata(paths[0]);
       if (!metadata) return;
       if (metadata.name !== fileName) {
-        toast.error(`Select ${fileName} to preview this attachment.`);
+        toast.error(t("localFileCard.selectMatchingError", { fileName }));
         return;
       }
       setSelection({
@@ -59,7 +59,7 @@ export function LocalFilePreviewCard({ fileName }: { fileName: string }) {
         type="button"
         onClick={locateFile}
         disabled={loading}
-        aria-label={`Locate ${fileName} to preview`}
+        aria-label={t("localFileCard.locateAria", { fileName })}
         className="flex w-full min-w-64 max-w-80 items-center gap-2 rounded-lg border bg-background p-2 text-left hover:bg-secondary disabled:opacity-50"
       >
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FF5588] text-white">
@@ -74,7 +74,7 @@ export function LocalFilePreviewCard({ fileName }: { fileName: string }) {
             {fileName}
           </span>
           <span className="block text-xs text-muted-foreground">
-            Local-only attachment · Locate file to preview
+            {t("localFileCard.subtitle")}
           </span>
         </span>
       </button>

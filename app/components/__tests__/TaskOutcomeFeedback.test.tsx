@@ -1,8 +1,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import {
   TaskOutcomeFeedback,
   TaskOutcomeFeedbackPrompt,
 } from "../TaskOutcomeFeedback";
+
+const t = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
 import type { Doc } from "@/convex/_generated/dataModel";
 import { captureQueuedAuthenticatedEvent } from "@/lib/analytics/client";
 jest.mock("@/lib/analytics/client", () => ({
@@ -64,7 +69,7 @@ describe("unobtrusive task feedback", () => {
     (useMutation as jest.Mock).mockReturnValue(record);
     render(<TaskOutcomeFeedback chatId="c" messageId="m" />);
     await inView();
-    expect(screen.getByRole("button", { name: "Solved my task" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: t("taskOutcome.answers.solved") })).toBeTruthy();
   });
   it("advertises context capability on reads and writes and attributes its actual build", async () => {
     const previous = process.env.NEXT_PUBLIC_HACKERAI_BUILD_COMMIT;
@@ -91,7 +96,7 @@ describe("unobtrusive task feedback", () => {
       await inView();
       await inView();
       await act(async () =>
-        fireEvent.click(screen.getByRole("button", { name: "Solved my task" })),
+        fireEvent.click(screen.getByRole("button", { name: t("taskOutcome.answers.solved") })),
       );
       expect(record).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -144,10 +149,12 @@ describe("unobtrusive task feedback", () => {
     expect(record).not.toHaveBeenCalled();
     await inView();
     expect(screen.getByRole("group")).toBeTruthy();
-    expect(screen.getByText("Did this help?")).toBeTruthy();
+    expect(screen.getByText(t("taskOutcome.didThisHelp"))).toBeTruthy();
     expect(screen.queryByText("Optional")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Haven’t checked" }),
+      screen.getByRole("button", {
+        name: t("taskOutcome.answers.not_checked"),
+      }),
     ).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByLabelText("Chat input"));
     expect(captureQueuedAuthenticatedEvent).not.toHaveBeenCalled();
@@ -220,7 +227,9 @@ describe("unobtrusive task feedback", () => {
     await inView();
     await act(async () =>
       fireEvent.click(
-        screen.getByRole("button", { name: "Helpful, still working" }),
+        screen.getByRole("button", {
+          name: t("taskOutcome.answers.helpful"),
+        }),
       ),
     );
     expect(record).toHaveBeenLastCalledWith({
@@ -228,13 +237,17 @@ describe("unobtrusive task feedback", () => {
       action: "answered",
       answer: "helpful",
     });
-    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: t("taskOutcome.skip") }),
+    ).toBeTruthy();
     await act(async () =>
       fireEvent.click(
-        screen.getByRole("button", { name: "Clear explanation" }),
+        screen.getByRole("button", {
+          name: t("taskOutcome.reasons.clear_explanation"),
+        }),
       ),
     );
-    expect(screen.getByText("Thanks for your feedback")).toBeTruthy();
+    expect(screen.getByText(t("taskOutcome.thanks"))).toBeTruthy();
     expect(captureQueuedAuthenticatedEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         event: "task_outcome_survey_reason",
@@ -255,7 +268,7 @@ describe("unobtrusive task feedback", () => {
     await inView();
     await act(async () =>
       fireEvent.click(
-        screen.getByRole("button", { name: "Dismiss task feedback" }),
+        screen.getByRole("button", { name: t("taskOutcome.dismissAria") }),
       ),
     );
     expect(screen.queryByRole("group")).toBeNull();
@@ -265,9 +278,9 @@ describe("unobtrusive task feedback", () => {
     });
   });
   it.each([
-    ["Solved my task", "solved"],
-    ["Helpful, still working", "helpful"],
-    ["Haven’t checked", "not_checked"],
+    [t("taskOutcome.answers.solved"), "solved"],
+    [t("taskOutcome.answers.helpful"), "helpful"],
+    [t("taskOutcome.answers.not_checked"), "not_checked"],
   ])("records %s separately", async (label, answer) => {
     const record = jest.fn(async (args: any) => ({
       ...survey,
@@ -297,7 +310,7 @@ describe("unobtrusive task feedback", () => {
       }),
     );
     if (answer === "helpful")
-      expect(screen.getByText("What helped?")).toBeTruthy();
-    else expect(screen.getByText("Thanks for your feedback")).toBeTruthy();
+      expect(screen.getByText(t("taskOutcome.whatHelped"))).toBeTruthy();
+    else expect(screen.getByText(t("taskOutcome.thanks"))).toBeTruthy();
   });
 });

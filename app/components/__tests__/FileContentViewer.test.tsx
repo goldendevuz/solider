@@ -3,6 +3,8 @@ import { FileUrlCacheProvider } from "@/app/contexts/FileUrlCacheContext";
 import { FileContentViewer } from "../FileContentViewer";
 import { readLocalPreviewFile } from "@/app/hooks/useTauri";
 import type { LocalDesktopFile } from "@/types/file";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/app/hooks/useTauri", () => ({ readLocalPreviewFile: jest.fn() }));
 
@@ -107,7 +109,7 @@ describe("FileContentViewer", () => {
       );
       expect(
         await screen.findByText(
-          "Update HackerAI Desktop to preview local files.",
+          translate(DEFAULT_LOCALE, "fileViewer.updateDesktop"),
         ),
       ).toBeVisible();
     },
@@ -121,7 +123,11 @@ describe("FileContentViewer", () => {
       { name: "missing.txt", type: "text/plain", size: 10, lastModified: 0 },
       "/local/missing.txt",
     );
-    expect(await screen.findByText(/Check that it still exists/)).toBeVisible();
+    expect(
+      await screen.findByText(
+        translate(DEFAULT_LOCALE, "fileViewer.localPreviewFailed"),
+      ),
+    ).toBeVisible();
     expect(createObjectURL).not.toHaveBeenCalled();
   });
 
@@ -168,7 +174,9 @@ describe("FileContentViewer", () => {
     const { container } = renderViewer(file);
 
     expect(
-      await screen.findByText("Failed to read file content."),
+      await screen.findByText(
+        translate(DEFAULT_LOCALE, "fileViewer.readFailed"),
+      ),
     ).toBeInTheDocument();
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(container.querySelector("iframe")).not.toBeInTheDocument();

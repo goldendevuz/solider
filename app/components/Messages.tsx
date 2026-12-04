@@ -59,22 +59,28 @@ import {
   type StableChatTimelineRowsState,
 } from "./message-timeline-rows";
 import { CHAT_TIMELINE_ANCHOR_OFFSET } from "../hooks/useMessageScroll";
+import { useI18n } from "@/app/contexts/I18nContext";
+
+const AllFilesLoadingFallback = () => {
+  const { t } = useI18n();
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      role="status"
+      aria-label={t("messages.loadingFiles")}
+    >
+      <div className="rounded-xl border bg-background p-6 shadow-lg">
+        <Loading size={6} />
+      </div>
+    </div>
+  );
+};
 
 const AllFilesDialog = dynamic(
   () => import("./AllFilesDialog").then((module) => module.AllFilesDialog),
   {
     ssr: false,
-    loading: () => (
-      <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-        role="status"
-        aria-label="Loading files"
-      >
-        <div className="rounded-xl border bg-background p-6 shadow-lg">
-          <Loading size={6} />
-        </div>
-      </div>
-    ),
+    loading: () => <AllFilesLoadingFallback />,
   },
 );
 
@@ -86,19 +92,22 @@ type StickyElementRef =
 
 const getTimelineRowKey = (row: ChatTimelineRow) => row.id;
 
-const PendingAgentReasoning = () => (
-  <div
-    aria-label="Thinking"
-    className="flex w-full max-w-full items-center gap-2 text-muted-foreground text-sm"
-    data-testid="pending-agent-reasoning"
-    role="status"
-  >
-    <BrainIcon className="size-4 shrink-0" />
-    <Shimmer as="span" className="min-w-0 truncate text-left text-sm leading-5">
-      Thinking...
-    </Shimmer>
-  </div>
-);
+const PendingAgentReasoning = () => {
+  const { t } = useI18n();
+  return (
+    <div
+      aria-label={t("messages.thinking")}
+      className="flex w-full max-w-full items-center gap-2 text-muted-foreground text-sm"
+      data-testid="pending-agent-reasoning"
+      role="status"
+    >
+      <BrainIcon className="size-4 shrink-0" />
+      <Shimmer as="span" className="min-w-0 truncate text-left text-sm leading-5">
+        {t("messages.thinkingEllipsis")}
+      </Shimmer>
+    </div>
+  );
+};
 
 type RestoredAgentMessageSnapshot = {
   awaitingRestoredAgentMessage: boolean;

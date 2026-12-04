@@ -1,5 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { SlowLoadingNotice } from "../SlowLoadingNotice";
 
 describe("SlowLoadingNotice", () => {
@@ -11,9 +13,13 @@ describe("SlowLoadingNotice", () => {
     expect(screen.getByText("Loading task history…")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     act(() => jest.advanceTimersByTime(15_000));
-    expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
     expect(
-      screen.getByText("This is taking longer than expected."),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "messages.reload"),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "messages.slowLoading")),
     ).toBeInTheDocument();
   });
 

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { downloadFile } from "@/lib/utils/file-download";
 import { MarkdownTable } from "../MarkdownTable";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/lib/utils/file-download", () => ({
   downloadFile: jest.fn(),
@@ -98,7 +100,11 @@ describe("MarkdownTable", () => {
       </MarkdownTable>,
     );
 
-    fireEvent.click(screen.getByTitle("Download as CSV"));
+    fireEvent.click(
+      screen.getByTitle(
+        translate(DEFAULT_LOCALE, "markdownTable.downloadCsv"),
+      ),
+    );
 
     expect(mockedDownloadFile).toHaveBeenCalledWith({
       filename: "table.csv",
@@ -132,7 +138,9 @@ describe("MarkdownTable", () => {
       </MarkdownTable>,
     );
 
-    fireEvent.click(screen.getByTitle("Copy table"));
+    fireEvent.click(
+      screen.getByTitle(translate(DEFAULT_LOCALE, "markdownTable.copyTable")),
+    );
 
     await waitFor(() => expect(clipboardWrite).toHaveBeenCalledTimes(1));
     const [items] = clipboardWrite.mock.calls[0] as [[TestClipboardItem]];
@@ -166,7 +174,9 @@ describe("MarkdownTable", () => {
       </MarkdownTable>,
     );
 
-    fireEvent.click(screen.getByTitle("Copy table"));
+    fireEvent.click(
+      screen.getByTitle(translate(DEFAULT_LOCALE, "markdownTable.copyTable")),
+    );
 
     await waitFor(() =>
       expect(clipboardWriteText).toHaveBeenCalledWith("'=1+1\tline break"),

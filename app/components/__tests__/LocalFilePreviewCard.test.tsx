@@ -6,6 +6,8 @@ import {
   readLocalPreviewFile,
 } from "@/app/hooks/useTauri";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/app/hooks/useTauri", () => ({
   isTauriEnvironment: () => true,
@@ -33,12 +35,17 @@ it("reopens a saved local attachment through the picker and actual preview compo
     value: () => ({ text: async () => "saved local text" }),
   });
   jest.mocked(readLocalPreviewFile).mockResolvedValue(file);
+  const locateLabel = translate(DEFAULT_LOCALE, "localFileCard.locateAria", {
+    fileName: "notes.txt",
+  });
   render(<LocalFilePreviewCard fileName="notes.txt" />);
-  fireEvent.click(
-    screen.getByRole("button", { name: "Locate notes.txt to preview" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: locateLabel }));
   expect(await screen.findByText("saved local text")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Close file preview" }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: translate(DEFAULT_LOCALE, "fileViewer.closePreview"),
+    }),
+  );
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
@@ -53,11 +60,17 @@ it("does not read a differently named file selected for a saved attachment", asy
   });
   render(<LocalFilePreviewCard fileName="notes.txt" />);
   fireEvent.click(
-    screen.getByRole("button", { name: "Locate notes.txt to preview" }),
+    screen.getByRole("button", {
+      name: translate(DEFAULT_LOCALE, "localFileCard.locateAria", {
+        fileName: "notes.txt",
+      }),
+    }),
   );
   await waitFor(() =>
     expect(toast.error).toHaveBeenCalledWith(
-      "Select notes.txt to preview this attachment.",
+      translate(DEFAULT_LOCALE, "localFileCard.selectMatchingError", {
+        fileName: "notes.txt",
+      }),
     ),
   );
   expect(readLocalPreviewFile).not.toHaveBeenCalled();
@@ -67,7 +80,11 @@ it("leaves the saved attachment usable after cancelling the picker", async () =>
   jest.mocked(pickLocalFiles).mockResolvedValue([]);
   render(<LocalFilePreviewCard fileName="notes.txt" />);
   fireEvent.click(
-    screen.getByRole("button", { name: "Locate notes.txt to preview" }),
+    screen.getByRole("button", {
+      name: translate(DEFAULT_LOCALE, "localFileCard.locateAria", {
+        fileName: "notes.txt",
+      }),
+    }),
   );
   await waitFor(() => expect(screen.getByRole("button")).toBeEnabled());
   expect(getLocalFileMetadata).not.toHaveBeenCalled();

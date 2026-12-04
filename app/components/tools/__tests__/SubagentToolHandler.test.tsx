@@ -2,6 +2,8 @@ import "@testing-library/jest-dom";
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const openSidebar = jest.fn();
 jest.mock("@/app/contexts/GlobalState", () => ({
@@ -80,7 +82,9 @@ describe("continuous subagent waiting status", () => {
     expect(details).not.toHaveAttribute("open");
     fireEvent.click(summary);
     expect(details).toHaveAttribute("open");
-    fireEvent.click(screen.getByText("Reasoning"));
+    fireEvent.click(
+      screen.getByText(translate(DEFAULT_LOCALE, "messages.reasoning")),
+    );
     expect(
       screen.getByText("The child is checking the response."),
     ).toBeVisible();

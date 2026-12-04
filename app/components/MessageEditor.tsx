@@ -7,6 +7,7 @@ import { useGlobalState } from "../contexts/GlobalState";
 import { getMaxTokensForSubscription } from "@/lib/token-limits";
 import { getInputTokenLimitStatus } from "@/lib/utils/client-token-validation";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export interface EditableFile {
   fileId: string;
@@ -28,6 +29,7 @@ export const MessageEditor = ({
   onSave,
   onCancel,
 }: MessageEditorProps) => {
+  const { t } = useI18n();
   const { subscription } = useGlobalState();
   // Initialize state only once - don't sync with props changes
   // This prevents state from being reset when parent re-renders
@@ -62,8 +64,11 @@ export const MessageEditor = ({
     );
 
     if (tokenLimitStatus.exceedsLimit) {
-      toast.error("Message is too long", {
-        description: `Your edited message is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Maximum is ${maxTokens.toLocaleString()} tokens.`,
+      toast.error(t("messageEditor.tooLongTitle"), {
+        description: t("messageEditor.tooLongDescription", {
+          tokens: tokenLimitStatus.tokenCount.toLocaleString(),
+          maxTokens: maxTokens.toLocaleString(),
+        }),
       });
       return;
     }
@@ -75,8 +80,8 @@ export const MessageEditor = ({
   const handleSave = () => {
     void saveMessage().catch((error) => {
       console.error("Failed to validate edited message:", error);
-      toast.error("Could not validate message", {
-        description: "Please try again.",
+      toast.error(t("messageEditor.validateErrorTitle"), {
+        description: t("messageEditor.validateErrorDescription"),
       });
     });
   };
@@ -129,7 +134,7 @@ export const MessageEditor = ({
                           {file.name}
                         </div>
                         <div className="text-muted-foreground truncate text-xs">
-                          Document
+                          {t("messageEditor.document")}
                         </div>
                       </div>
                     </div>
@@ -145,7 +150,7 @@ export const MessageEditor = ({
                   variant="secondary"
                   size="sm"
                   className="transition-colors flex h-6 w-6 items-center justify-center rounded-full border-[rgba(0,0,0,0.1)] bg-black text-white dark:border-[rgba(255,255,255,0.1)] dark:bg-white dark:text-black p-0"
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={t("messageEditor.removeFile", { name: file.name })}
                   data-testid="remove-edit-file"
                 >
                   <X className="h-3 w-3" />
@@ -165,15 +170,17 @@ export const MessageEditor = ({
         minRows={2}
         maxRows={10}
         placeholder={
-          files.length > 0 ? "Add a message (optional)" : "Enter your message"
+          files.length > 0
+            ? t("messageEditor.placeholderWithFiles")
+            : t("messageEditor.placeholder")
         }
       />
       <div className="flex justify-end space-x-2">
         <Button variant="outline" size="sm" onClick={onCancel}>
-          Cancel
+          {t("messageEditor.cancel")}
         </Button>
         <Button size="sm" onClick={handleSave} disabled={!hasContent}>
-          Save
+          {t("messageEditor.save")}
         </Button>
       </div>
     </div>

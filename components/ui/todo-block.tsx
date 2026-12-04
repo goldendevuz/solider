@@ -8,6 +8,7 @@ import {
   getTodoDisplayData,
   getVisibleTodoBlockItems,
 } from "@/lib/utils/todo-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export const TodoBlock = ({
   todos,
@@ -15,6 +16,7 @@ export const TodoBlock = ({
   blockId,
   messageId,
 }: TodoBlockProps) => {
+  const { t } = useI18n();
   const { autoOpenTodoBlock, toggleTodoBlock, isBlockExpanded } =
     useTodoBlockContext();
   const [showAllTodos, setShowAllTodos] = useState(false);
@@ -47,15 +49,15 @@ export const TodoBlock = ({
     // When expanded OR no in-progress task, show list-todo icon with progress text
     const progressText =
       stats.done === 0
-        ? `To-dos (${stats.total})`
-        : `${stats.done} of ${stats.total} Done`;
+        ? t("todoBlock.todosCount", { count: stats.total })
+        : t("todoBlock.doneCount", { done: stats.done, total: stats.total });
 
     return {
       text: progressText,
       icon: <ListTodo className="text-foreground" />,
       showViewAll: stats.total > 1 && stats.done > 0,
     };
-  }, [todoData, isExpanded]);
+  }, [todoData, isExpanded, t]);
 
   const handleToggleExpanded = () => {
     // Toggle this todo block (manual toggles persist and don't affect auto-opened one)
@@ -89,7 +91,11 @@ export const TodoBlock = ({
           variant="ghost"
           onClick={handleToggleExpanded}
           className="flex w-full items-center justify-between px-[10px] py-[6px] h-[36px] hover:bg-muted/40 transition-colors rounded-none"
-          aria-label={isExpanded ? "Collapse todos" : "Expand todos"}
+          aria-label={
+            isExpanded
+              ? t("todoBlock.collapseAria")
+              : t("todoBlock.expandAria")
+          }
         >
           <div className="flex items-center gap-[4px]">
             <div className="w-[21px] inline-flex items-center flex-shrink-0 text-foreground [&>svg]:h-4 [&>svg]:w-4">
@@ -113,7 +119,7 @@ export const TodoBlock = ({
                   }
                 }}
               >
-                {showAllTodos ? "Hide" : "View All"}
+                {showAllTodos ? t("todoBlock.hide") : t("todoBlock.viewAll")}
               </span>
             )}
           </div>

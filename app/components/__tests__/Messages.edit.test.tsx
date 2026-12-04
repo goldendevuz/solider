@@ -16,6 +16,8 @@ import type { ChatMessage } from "@/types";
 import { mockLegendListScrollToIndex } from "../../../__mocks__/@legendapp/list-react";
 import { ConvexError } from "convex/values";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("../MessageItem", () => ({
   MessageItem: ({
@@ -456,11 +458,15 @@ describe("Messages virtualized row invalidation", () => {
     );
 
     expect(screen.getByTestId("pending-agent-reasoning")).toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Thinking" })).toHaveTextContent(
-      "Thinking...",
-    );
     expect(
-      screen.queryByRole("button", { name: "Thinking..." }),
+      screen.getByRole("status", {
+        name: translate(DEFAULT_LOCALE, "messages.thinking"),
+      }),
+    ).toHaveTextContent(translate(DEFAULT_LOCALE, "messages.thinkingEllipsis"));
+    expect(
+      screen.queryByRole("button", {
+        name: translate(DEFAULT_LOCALE, "messages.thinkingEllipsis"),
+      }),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("reasoning-chevron")).not.toBeInTheDocument();
     expect(
@@ -731,7 +737,9 @@ describe("Messages virtualized row invalidation", () => {
     );
 
     const navigator = screen.getByRole("button", {
-      name: "Jump to message: User message",
+      name: translate(DEFAULT_LOCALE, "messages.jumpToMessage", {
+        text: translate(DEFAULT_LOCALE, "messages.userMessage"),
+      }),
     });
     fireEvent.focus(navigator);
     fireEvent.keyDown(navigator, { key: "Enter" });

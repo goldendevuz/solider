@@ -21,6 +21,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface QueuedMessagesPanelProps {
   messages: QueuedMessage[];
@@ -59,6 +60,7 @@ const QueuedMessageMenu = ({
   onEdit,
   onQueueBehaviorChange,
 }: QueuedMessageMenuProps) => {
+  const { t } = useI18n();
   const toggleQueueBehavior = () => {
     const nextBehavior = queueBehavior === "queue" ? "stop-and-send" : "queue";
     onQueueBehaviorChange?.(nextBehavior);
@@ -72,7 +74,7 @@ const QueuedMessageMenu = ({
           variant="ghost"
           size="sm"
           className="h-7 w-7 p-0"
-          aria-label={`More options for queued message: ${message.text}`}
+          aria-label={t("queuedMessages.moreOptions", { text: message.text })}
         >
           <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
         </Button>
@@ -84,14 +86,16 @@ const QueuedMessageMenu = ({
           onSelect={onEdit}
         >
           <Pencil />
-          Edit message
+          {t("queuedMessages.editMessage")}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="cursor-pointer"
           onSelect={toggleQueueBehavior}
         >
           <ListX />
-          {queueBehavior === "queue" ? "Turn off queueing" : "Turn on queueing"}
+          {queueBehavior === "queue"
+            ? t("queuedMessages.turnOffQueueing")
+            : t("queuedMessages.turnOnQueueing")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -110,6 +114,7 @@ const QueuedMessageRow = ({
   onDelete,
   onQueueBehaviorChange,
 }: QueuedMessageRowProps) => {
+  const { t } = useI18n();
   const [editText, setEditText] = useState(message.text);
   const canHover = useMediaQuery("(hover: hover) and (pointer: fine)");
 
@@ -152,7 +157,7 @@ const QueuedMessageRow = ({
               onKeyDown={handleEditKeyDown}
               minRows={1}
               maxRows={6}
-              aria-label="Edit queued message"
+              aria-label={t("queuedMessages.editQueuedMessage")}
               className="w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <div className="flex justify-end gap-2">
@@ -163,7 +168,7 @@ const QueuedMessageRow = ({
                 className="h-7"
                 onClick={cancelEditing}
               >
-                Cancel
+                {t("queuedMessages.cancel")}
               </Button>
               <Button
                 type="button"
@@ -172,7 +177,7 @@ const QueuedMessageRow = ({
                 onClick={saveEditing}
                 disabled={!editText.trim() && !message.files?.length}
               >
-                Save
+                {t("queuedMessages.save")}
               </Button>
             </div>
           </div>
@@ -209,16 +214,20 @@ const QueuedMessageRow = ({
                 role="status"
               >
                 {message.deliveryStatus === "sending"
-                  ? "Checking delivery…"
+                  ? t("queuedMessages.checkingDelivery")
                   : message.deliveryStatus === "active"
-                    ? "Active run found. Check delivery after it finishes."
-                    : "Delivery not confirmed. Retry checks for an active run first."}
+                    ? t("queuedMessages.activeRunFound")
+                    : t("queuedMessages.deliveryNotConfirmed")}
               </div>
             )}
             {message.files && message.files.length > 0 && (
               <div className="text-xs text-muted-foreground mt-0.5">
-                {message.files.length} file
-                {message.files.length > 1 ? "s" : ""}
+                {t(
+                  message.files.length === 1
+                    ? "queuedMessages.fileOne"
+                    : "queuedMessages.fileOther",
+                  { count: message.files.length },
+                )}
               </div>
             )}
           </>
@@ -236,18 +245,18 @@ const QueuedMessageRow = ({
             className="h-7 px-2 text-xs"
             title={
               message.deliveryStatus && message.deliveryStatus !== "sending"
-                ? "Check for an active run before retrying this message"
+                ? t("queuedMessages.checkActiveRunTitle")
                 : isStreaming
-                  ? "Stop the current response and steer with this message"
-                  : "Send this queued message now"
+                  ? t("queuedMessages.steerWhileStreamingTitle")
+                  : t("queuedMessages.sendNowTitle")
             }
           >
             <CornerDownRight className="w-3 h-3 mr-1" />
             {message.deliveryStatus === "active"
-              ? "Check delivery"
+              ? t("queuedMessages.checkDelivery")
               : message.deliveryStatus === "failed"
-                ? "Retry"
-                : "Steer"}
+                ? t("queuedMessages.retry")
+                : t("queuedMessages.steer")}
           </Button>
           <Button
             type="button"
@@ -255,8 +264,10 @@ const QueuedMessageRow = ({
             variant="ghost"
             onClick={() => onDelete(message.id)}
             className="h-7 w-7 p-0"
-            aria-label={`Remove queued message: ${message.text}`}
-            title="Remove from queue"
+            aria-label={t("queuedMessages.removeQueuedMessage", {
+              text: message.text,
+            })}
+            title={t("queuedMessages.removeFromQueue")}
           >
             <Trash className="w-4 h-4" />
           </Button>

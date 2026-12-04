@@ -1,6 +1,11 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { Reasoning, ReasoningContent, ReasoningTrigger } from "../reasoning";
+
+const t = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
 
 describe("Reasoning", () => {
   function renderScrollableReasoning(isActive = true) {
@@ -75,7 +80,7 @@ describe("Reasoning", () => {
       </Reasoning>,
     );
 
-    const trigger = screen.getByRole("button", { name: "Reasoning" });
+    const trigger = screen.getByRole("button", { name: t("messages.reasoning") });
     const wrapper = trigger.closest('[data-slot="collapsible"]');
     const content = screen
       .getByText("Visible reasoning text")
@@ -93,8 +98,8 @@ describe("Reasoning", () => {
       </Reasoning>,
     );
 
-    const trigger = screen.getByRole("button", { name: "Reasoning" });
-    const label = screen.getByText("Reasoning");
+    const trigger = screen.getByRole("button", { name: t("messages.reasoning") });
+    const label = screen.getByText(t("messages.reasoning"));
     const chevron = screen.getByTestId("reasoning-chevron");
 
     expect(trigger).toHaveClass("w-full");
@@ -114,7 +119,7 @@ describe("Reasoning", () => {
       </Reasoning>,
     );
 
-    expect(screen.getByText("Thinking...")).toHaveClass("animate-text-shimmer");
+    expect(screen.getByText(t("messages.thinkingEllipsis"))).toHaveClass("animate-text-shimmer");
     expect(
       screen.queryByTestId("reasoning-streaming-indicator"),
     ).not.toBeInTheDocument();
@@ -133,7 +138,7 @@ describe("Reasoning", () => {
     await waitFor(() => {
       expect(screen.getByText("Visible reasoning text")).toBeVisible();
     });
-    expect(screen.getByText("Reasoning")).not.toHaveClass(
+    expect(screen.getByText(t("messages.reasoning"))).not.toHaveClass(
       "animate-text-shimmer",
     );
     expect(
@@ -149,7 +154,7 @@ describe("Reasoning", () => {
       </Reasoning>,
     );
 
-    const trigger = screen.getByRole("button", { name: "Reasoning" });
+    const trigger = screen.getByRole("button", { name: t("messages.reasoning") });
     expect(screen.getByTestId("reasoning-chevron")).toHaveClass(
       "lucide-chevron-right",
     );
@@ -200,7 +205,7 @@ describe("Reasoning", () => {
       </Reasoning>,
     );
 
-    expect(screen.getByText("Reasoning")).toBeInTheDocument();
+    expect(screen.getByText(t("messages.reasoning"))).toBeInTheDocument();
     await waitFor(() => {
       expect(
         screen.queryByText("Visible reasoning text"),
@@ -227,7 +232,7 @@ describe("Reasoning", () => {
       </Reasoning>,
     );
 
-    expect(screen.getByText("Reasoning")).toBeInTheDocument();
+    expect(screen.getByText(t("messages.reasoning"))).toBeInTheDocument();
     expect(screen.getByText("Visible reasoning text")).toBeVisible();
   });
 });

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useGlobalStateActions } from "../contexts/GlobalState";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatTaskTitle } from "@/app/utils/task-ui-copy";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface BranchIndicatorProps {
   branchedFromChatId: string;
@@ -17,6 +18,7 @@ export const BranchIndicator = memo(function BranchIndicator({
   branchedFromChatTitle,
   onNavigate,
 }: BranchIndicatorProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const { initializeChat, closeSidebar, setChatSidebarOpen } =
     useGlobalStateActions();
@@ -56,12 +58,12 @@ export const BranchIndicator = memo(function BranchIndicator({
       </div>
       <div className="relative flex items-center gap-2 bg-background px-4">
         <span className="text-sm text-muted-foreground">
-          Branched from{" "}
+          {t("messages.branchedFromPrefix")}
           <button
             onClick={handleClick}
             className="font-medium underline hover:text-foreground/50 transition-colors cursor-pointer"
             type="button"
-            aria-label={`Open branched-from task ${taskTitle}`}
+            aria-label={t("messages.openBranchedTask", { title: taskTitle })}
           >
             {taskTitle}
           </button>
