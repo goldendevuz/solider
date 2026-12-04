@@ -250,9 +250,9 @@ export const ru: Messages = {
     planHome: "Главная Solider, тариф {plan}",
   },
   sidebarProjects: {
-    connectDesktop: "Подключите HackerAI Desktop",
+    connectDesktop: "Подключите Solider Desktop",
     localFolderDescription:
-      "{name} связан с локальной папкой. Откройте HackerAI Desktop и дождитесь подключения, прежде чем начинать задачу.",
+      "{name} связан с локальной папкой. Откройте Solider Desktop и дождитесь подключения, прежде чем начинать задачу.",
     taskMoved: "Задача перемещена в проект {name}.",
     undo: "Отменить",
     undoFailed: "Не удалось отменить перемещение",
@@ -739,7 +739,7 @@ export const ru: Messages = {
     tooLargePreview:
       "Этот файл слишком большой для предпросмотра (максимум 10 МБ).",
     updateDesktop:
-      "Обновите HackerAI Desktop, чтобы просматривать локальные файлы.",
+      "Обновите Solider Desktop, чтобы просматривать локальные файлы.",
     localPreviewFailed:
       "Не удалось открыть предпросмотр. Убедитесь, что файл существует и не повреждён, затем откройте его снова.",
     readFailed: "Не удалось прочитать содержимое файла.",
@@ -778,7 +778,7 @@ export const ru: Messages = {
   },
   localFileCard: {
     openDesktopToast:
-      "Откройте эту задачу в HackerAI Desktop, чтобы найти локальный файл.",
+      "Откройте эту задачу в Solider Desktop, чтобы найти локальный файл.",
     selectOneError: "Выберите один файл для предпросмотра.",
     selectMatchingError:
       "Выберите {fileName} для предпросмотра этого вложения.",
@@ -1116,7 +1116,7 @@ export const ru: Messages = {
     folderEmptyHint:
       "Без привязанной папки проект остаётся облегчённым.",
     openDesktopHint:
-      "Откройте HackerAI Desktop, чтобы изменить или удалить эту папку.",
+      "Откройте Solider Desktop, чтобы изменить или удалить эту папку.",
     cancel: "Отмена",
     saving: "Сохранение…",
     save: "Сохранить",
@@ -1220,7 +1220,7 @@ export const ru: Messages = {
     reconnecting: "Переподключение...",
     reconnect: "Переподключить",
     desktopReconnectInstructions:
-      "Откройте HackerAI Desktop на выбранном компьютере и войдите в тот же аккаунт. Не закрывайте приложение во время переподключения.",
+      "Откройте Solider Desktop на выбранном компьютере и войдите в тот же аккаунт. Не закрывайте приложение во время переподключения.",
     uploadFilesAria: "Загрузить файлы",
     pasteTooLongTitle: "Текст слишком велик для вставки",
     pasteTooLongDesc:

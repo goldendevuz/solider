@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { runCommand, convexUrlFlag } from "@/lib/utils/sandbox-command";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useNewRemoteConnection } from "@/app/hooks/useAutoSelectNewRemoteConnection";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 interface LocalConnection {
   connectionId: string;
@@ -145,7 +146,7 @@ const RemoteControlTab = () => {
           <h3 className="text-sm font-semibold">Remote Control</h3>
         </div>
         <a
-          href="https://help.hackerai.co/en/articles/12961920-connecting-a-hackerai-agent-to-your-local-machine"
+          href={ISSUES_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"

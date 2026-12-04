@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { captureAuthenticatedEvent } from "@/lib/analytics/client";
 import type { RecoveryView } from "@/lib/cloud-recovery/service";
 import { useI18n } from "@/app/contexts/I18nContext";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 const stepKeys = {
   queued: "cloudRecovery.stepQueued",
@@ -135,7 +136,7 @@ export function CloudWorkspaceRecovery({
       // Opens a draft. Only the customer can send it.
       intercom.showNewMessage(message);
     } catch {
-      window.open("https://help.hackerai.co/", "_blank", "noopener,noreferrer");
+      window.open(ISSUES_URL, "_blank", "noopener,noreferrer");
     }
   }
   if (view.status === "hidden" && !error) return null;
@@ -202,7 +203,7 @@ export function CloudWorkspaceRecovery({
           </Button>
           <a
             className="ml-3 underline"
-            href="https://help.hackerai.co/"
+            href={ISSUES_URL}
             target="_blank"
             rel="noopener noreferrer"
           >

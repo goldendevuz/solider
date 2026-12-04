@@ -96,7 +96,7 @@ describe("FreeAskComputerActivation", () => {
     render(<FreeAskComputerActivation />);
 
     const trigger = screen.getByRole("button", {
-      name: "Set up HackerAI Desktop for Agent mode",
+      name: "Set up Solider Desktop for Agent mode",
     });
     expect(trigger).toBeInTheDocument();
     expect(trigger).toHaveClass(
@@ -113,7 +113,7 @@ describe("FreeAskComputerActivation", () => {
     );
     expect(trigger.querySelectorAll("svg")).toHaveLength(1);
     const label = trigger.querySelector("span");
-    expect(label).toHaveTextContent("HackerAI Desktop");
+    expect(label).toHaveTextContent("Solider Desktop");
     expect(label).toHaveClass("hidden", "md:inline");
     expect(label).toHaveAttribute("translate", "no");
     expect(label).not.toHaveClass("text-muted-foreground");
@@ -135,7 +135,7 @@ describe("FreeAskComputerActivation", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Set up HackerAI Desktop for Agent mode",
+        name: "Set up Solider Desktop for Agent mode",
       }),
     );
 
@@ -144,7 +144,7 @@ describe("FreeAskComputerActivation", () => {
     ).toBeInTheDocument();
     expect(
       screen.queryByText(
-        "Use a desktop computer to download HackerAI Desktop for macOS, Windows, or Linux.",
+        "Use a desktop computer to download Solider Desktop for macOS, Windows, or Linux.",
       ),
     ).not.toBeInTheDocument();
     expect(
@@ -172,7 +172,7 @@ describe("FreeAskComputerActivation", () => {
     const download = screen.getByTestId("free-ask-computer-download");
     expect(download).toHaveAttribute("href", "https://example.com/Solider.dmg");
     expect(download).toHaveAttribute("target", "_blank");
-    expect(download).toHaveTextContent("Download HackerAI Desktop");
+    expect(download).toHaveTextContent("Download Solider Desktop");
     expect(download).not.toHaveClass("hidden");
 
     await user.click(download);
@@ -189,7 +189,7 @@ describe("FreeAskComputerActivation", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Set up HackerAI Desktop for Agent mode",
+        name: "Set up Solider Desktop for Agent mode",
       }),
     );
     await user.click(screen.getByTestId("free-ask-cloud-upgrade"));
@@ -212,7 +212,7 @@ describe("FreeAskComputerActivation", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Set up HackerAI Desktop for Agent mode",
+        name: "Set up Solider Desktop for Agent mode",
       }),
     );
 
@@ -221,7 +221,7 @@ describe("FreeAskComputerActivation", () => {
         (_, element) =>
           element?.tagName === "P" &&
           element.textContent ===
-            "Use a desktop computer to download HackerAI Desktop for macOS, Windows, or Linux.",
+            "Use a desktop computer to download Solider Desktop for macOS, Windows, or Linux.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -229,14 +229,14 @@ describe("FreeAskComputerActivation", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("does not render inside HackerAI Desktop", () => {
+  it("does not render inside Solider Desktop", () => {
     mockIsTauri = true;
 
     render(<FreeAskComputerActivation />);
 
     expect(
       screen.queryByRole("button", {
-        name: "Set up HackerAI Desktop for Agent mode",
+        name: "Set up Solider Desktop for Agent mode",
       }),
     ).not.toBeInTheDocument();
     expect(mockCaptureAuthenticatedEvent).not.toHaveBeenCalled();

@@ -1,7 +1,8 @@
 import { describe, it, expect } from "@jest/globals";
 import { getSuspensionMessage } from "../suspensionMessage";
+import { ISSUES_URL } from "@/lib/seo/site";
 
-const SUPPORT_URL = "https://help.hackerai.co/";
+const SUPPORT_URL = ISSUES_URL;
 
 describe("getSuspensionMessage", () => {
   it("uses the EFW label for early_fraud_warning reasons", () => {

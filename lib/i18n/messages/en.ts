@@ -249,9 +249,9 @@ export const en = {
     planHome: "Solider {plan} home",
   },
   sidebarProjects: {
-    connectDesktop: "Connect HackerAI Desktop",
+    connectDesktop: "Connect Solider Desktop",
     localFolderDescription:
-      "{name} is linked to a local folder. Open HackerAI Desktop and wait for it to connect before starting a task.",
+      "{name} is linked to a local folder. Open Solider Desktop and wait for it to connect before starting a task.",
     taskMoved: "Task moved into {name}.",
     undo: "Undo",
     undoFailed: "Failed to undo move",
@@ -721,7 +721,7 @@ export const en = {
   fileViewer: {
     unsupportedType: "Preview isn't available for this file type.",
     tooLargePreview: "This file is too large to preview (10 MB maximum).",
-    updateDesktop: "Update HackerAI Desktop to preview local files.",
+    updateDesktop: "Update Solider Desktop to preview local files.",
     localPreviewFailed:
       "Couldn't preview this file. Check that it still exists and is a valid document, then reopen it.",
     readFailed: "Failed to read file content.",
@@ -759,7 +759,7 @@ export const en = {
   },
   localFileCard: {
     openDesktopToast:
-      "Open this task in HackerAI Desktop to locate the local file.",
+      "Open this task in Solider Desktop to locate the local file.",
     selectOneError: "Select one file to preview.",
     selectMatchingError: "Select {fileName} to preview this attachment.",
     locateAria: "Locate {fileName} to preview",
@@ -1086,7 +1086,7 @@ export const en = {
     folderReadyHint: "New Agent tasks will start in this folder.",
     folderEmptyHint:
       "Without a linked folder, this remains a lightweight project.",
-    openDesktopHint: "Open HackerAI Desktop to change or remove this folder.",
+    openDesktopHint: "Open Solider Desktop to change or remove this folder.",
     cancel: "Cancel",
     saving: "Saving…",
     save: "Save",
@@ -1184,7 +1184,7 @@ export const en = {
     reconnecting: "Reconnecting...",
     reconnect: "Reconnect",
     desktopReconnectInstructions:
-      "Open HackerAI Desktop on your selected computer and sign in with the same account. Keep the app open while it reconnects.",
+      "Open Solider Desktop on your selected computer and sign in with the same account. Keep the app open while it reconnects.",
     uploadFilesAria: "Upload files",
     pasteTooLongTitle: "Content is too long to paste",
     pasteTooLongDesc:

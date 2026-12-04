@@ -7,6 +7,7 @@ import { isExpectedConvexErrorCode } from "@/lib/utils/expected-convex-errors";
 import { useI18n } from "@/app/contexts/I18nContext";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
+import { ISSUES_URL } from "@/lib/seo/site";
 
 const getDocumentLocale = () => {
   if (typeof document === "undefined") return DEFAULT_LOCALE;
@@ -45,7 +46,7 @@ function ConvexErrorFallback({
           <div className="flex gap-3 justify-center">
             {isSuspended ? (
               <a
-                href="https://help.hackerai.co/"
+                href={ISSUES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"

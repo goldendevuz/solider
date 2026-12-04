@@ -251,9 +251,9 @@ export const uz: Messages = {
     planHome: "Solider {plan} bosh sahifasi",
   },
   sidebarProjects: {
-    connectDesktop: "HackerAI Desktop’ni ulang",
+    connectDesktop: "Solider Desktop’ni ulang",
     localFolderDescription:
-      "{name} mahalliy jildga bog‘langan. Vazifani boshlashdan oldin HackerAI Desktop’ni oching va ulanishini kuting.",
+      "{name} mahalliy jildga bog‘langan. Vazifani boshlashdan oldin Solider Desktop’ni oching va ulanishini kuting.",
     taskMoved: "Vazifa {name} loyihasiga ko‘chirildi.",
     undo: "Bekor qilish",
     undoFailed: "Ko‘chirishni bekor qilib bo‘lmadi",
@@ -742,7 +742,7 @@ export const uz: Messages = {
     tooLargePreview:
       "Bu fayl oldindan ko‘rish uchun juda katta (maksimum 10 MB).",
     updateDesktop:
-      "Mahalliy fayllarni ko‘rish uchun HackerAI Desktop’ni yangilang.",
+      "Mahalliy fayllarni ko‘rish uchun Solider Desktop’ni yangilang.",
     localPreviewFailed:
       "Bu faylni ko‘rib bo‘lmadi. U hali mavjudligini va to‘g‘ri hujjat ekanini tekshirib, qayta oching.",
     readFailed: "Fayl mazmunini o‘qib bo‘lmadi.",
@@ -781,7 +781,7 @@ export const uz: Messages = {
   },
   localFileCard: {
     openDesktopToast:
-      "Mahalliy faylni topish uchun bu vazifani HackerAI Desktop’da oching.",
+      "Mahalliy faylni topish uchun bu vazifani Solider Desktop’da oching.",
     selectOneError: "Ko‘rish uchun bitta faylni tanlang.",
     selectMatchingError:
       "Bu biriktirmani ko‘rish uchun {fileName} faylini tanlang.",
@@ -1118,7 +1118,7 @@ export const uz: Messages = {
     folderEmptyHint:
       "Biriktirilgan jildsiz bu yengil loyiha sifatida qoladi.",
     openDesktopHint:
-      "Bu jildni o‘zgartirish yoki olib tashlash uchun HackerAI Desktop’ni oching.",
+      "Bu jildni o‘zgartirish yoki olib tashlash uchun Solider Desktop’ni oching.",
     cancel: "Bekor qilish",
     saving: "Saqlanmoqda…",
     save: "Saqlash",
@@ -1225,7 +1225,7 @@ export const uz: Messages = {
     reconnecting: "Qayta ulanmoqda...",
     reconnect: "Qayta ulanish",
     desktopReconnectInstructions:
-      "Tanlangan kompyuteringizda HackerAI Desktop’ni oching va o‘sha hisob bilan kiring. Qayta ulanguncha ilovani ochiq tuting.",
+      "Tanlangan kompyuteringizda Solider Desktop’ni oching va o‘sha hisob bilan kiring. Qayta ulanguncha ilovani ochiq tuting.",
     uploadFilesAria: "Fayllarni yuklash",
     pasteTooLongTitle: "Qo‘yish uchun matn juda uzun",
     pasteTooLongDesc:
