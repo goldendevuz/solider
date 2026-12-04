@@ -8,6 +8,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { useEffect, useState } from "react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 let resolveApprovalInput: (() => void) | undefined;
 const mockSendAgentApprovalSessionInput = jest.fn(
@@ -351,44 +353,51 @@ describe("ToolApprovalControls", () => {
   });
 
   it("maps approval send states to immediate tool-row labels", () => {
+    const commandDenied = translate(DEFAULT_LOCALE, "tools.commandDenied");
     expect(
       getToolApprovalDisplayState({
         sendState: "idle",
         approvedAction: "Executing",
-        deniedAction: "Command denied",
+        deniedAction: commandDenied,
       }),
-    ).toEqual({ action: "Awaiting approval", isShimmer: false });
+    ).toEqual({
+      action: translate(DEFAULT_LOCALE, "tools.awaitingApproval"),
+      isShimmer: false,
+    });
     expect(
       getToolApprovalDisplayState({
         sendState: "sending",
         approvedAction: "Executing",
-        deniedAction: "Command denied",
+        deniedAction: commandDenied,
       }),
-    ).toEqual({ action: "Approving", isShimmer: true });
+    ).toEqual({
+      action: translate(DEFAULT_LOCALE, "tools.approving"),
+      isShimmer: true,
+    });
     expect(
       getToolApprovalDisplayState({
         sendState: "approved",
         approvedAction: "Executing",
-        deniedAction: "Command denied",
+        deniedAction: commandDenied,
       }),
     ).toEqual({ action: "Executing", isShimmer: true });
     expect(
       getToolApprovalDisplayState({
         sendState: "denied",
         approvedAction: "Executing",
-        deniedAction: "Command denied",
+        deniedAction: commandDenied,
       }),
-    ).toEqual({ action: "Command denied", isShimmer: false });
+    ).toEqual({ action: commandDenied, isShimmer: false });
   });
 
   it("keeps lifecycle labels lightweight and free of additional motion", () => {
     expect(getAgentAutoReviewDisplayState("reviewing")).toEqual({
-      action: "Reviewing",
+      action: translate(DEFAULT_LOCALE, "tools.reviewing"),
       isShimmer: false,
     });
     expect(getAgentAutoReviewDisplayState("approved")).toBeUndefined();
     expect(getAgentAutoReviewDisplayState("needs_approval")).toEqual({
-      action: "Needs your approval",
+      action: translate(DEFAULT_LOCALE, "tools.needsYourApproval"),
       isShimmer: false,
     });
   });

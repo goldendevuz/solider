@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/app/hooks/useToolSidebar", () => ({
   useToolSidebar: () => ({
@@ -35,7 +37,14 @@ describe("GetTerminalFilesHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Shared 1 of 2 files")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.sharedPartialFiles", {
+          count: 1,
+          total: 2,
+        }),
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText("server.zip")).toBeInTheDocument();
     expect(screen.queryByText("client.zip")).not.toBeInTheDocument();
   });

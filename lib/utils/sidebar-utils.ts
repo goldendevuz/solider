@@ -19,6 +19,7 @@ import {
   isToolInputValidationError,
 } from "@/lib/chat/tool-error-display";
 import { parseAgentAutoReviewLifecycle } from "@/types";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 interface MessagePart {
   type: string;
@@ -58,6 +59,7 @@ const getWebSearchQuery = (input: unknown): string => {
  */
 export function extractSidebarContentFromMessage(
   message: Message,
+  locale: Locale = DEFAULT_LOCALE,
 ): SidebarContent[] {
   const contentList: SidebarContent[] = [];
   if (message.role !== "assistant" || !message.parts) return contentList;
@@ -131,6 +133,7 @@ export function extractSidebarContentFromMessage(
           toolType: validationToolType,
           toolCallId: part.toolCallId || "",
           errorText: part.errorText,
+          locale,
         }),
       );
       return;
@@ -255,7 +258,7 @@ export function extractSidebarContentFromMessage(
 
       contentList.push({
         command,
-        output: stripAgentOnlyTerminalGuidance(finalOutput),
+        output: stripAgentOnlyTerminalGuidance(finalOutput, locale),
         isExecuting: executionPhase === "executing",
         executionPhase,
         exitCode: isComplete ? getShellExitCode(part.output) : undefined,
@@ -311,7 +314,7 @@ export function extractSidebarContentFromMessage(
 
       contentList.push({
         command,
-        output: stripAgentOnlyTerminalGuidance(finalOutput),
+        output: stripAgentOnlyTerminalGuidance(finalOutput, locale),
         isExecuting: executionPhase === "executing",
         executionPhase,
         exitCode: isComplete ? getShellExitCode(part.output) : undefined,
@@ -910,6 +913,7 @@ export function extractSidebarContentFromMessage(
           operation,
           reason:
             result?.validation_kind === "evidence" ? "evidence" : result?.error,
+          locale,
         }),
       );
       return;
@@ -960,6 +964,7 @@ export function extractSidebarContentFromMessage(
                     ? result.error
                     : "general"
                   : "invalid_result",
+            locale,
           }),
         );
       }
@@ -971,8 +976,11 @@ export function extractSidebarContentFromMessage(
 
 export function extractAllSidebarContent(
   messages: Message[],
+  locale: Locale = DEFAULT_LOCALE,
 ): SidebarContent[] {
-  return messages.flatMap(extractSidebarContentFromMessage);
+  return messages.flatMap((message) =>
+    extractSidebarContentFromMessage(message, locale),
+  );
 }
 
 const getToolCallId = (content: SidebarContent): string | undefined =>
@@ -1014,8 +1022,9 @@ export const isSameSidebarContent = (
 export function reconcileSidebarContentAfterRegeneration(
   messages: Message[],
   sidebarContent: SidebarContent,
+  locale: Locale = DEFAULT_LOCALE,
 ): SidebarContent | null {
-  const remainingContent = extractAllSidebarContent(messages);
+  const remainingContent = extractAllSidebarContent(messages, locale);
   const selectionStillExists = remainingContent.some((content) =>
     isSameSidebarContent(
       content,

@@ -19,6 +19,13 @@ import { toast } from "sonner";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
 
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const summaryReadAndCommand = `${translate(DEFAULT_LOCALE, "tools.summaryReadOne").charAt(0).toUpperCase()}${translate(DEFAULT_LOCALE, "tools.summaryReadOne").slice(1)}, ${translate(DEFAULT_LOCALE, "tools.summaryCommandOne")}`;
+const showToolDetailsLabel = translate(DEFAULT_LOCALE, "tools.showToolDetails");
+const hideToolDetailsLabel = translate(DEFAULT_LOCALE, "tools.hideToolDetails");
+
 jest.mock("../MessageItem", () => ({
   MessageItem: ({
     canEdit,
@@ -523,7 +530,9 @@ describe("Messages virtualized row invalidation", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /read a file, ran a command\. show tool details/i,
+        name: new RegExp(
+          escapeRegExp(`${summaryReadAndCommand}. ${showToolDetailsLabel}`),
+        ),
       }),
     ).toHaveAttribute("aria-expanded", "false");
   });
@@ -555,7 +564,9 @@ describe("Messages virtualized row invalidation", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /read a file, ran a command\. show tool details/i,
+        name: new RegExp(
+          escapeRegExp(`${summaryReadAndCommand}. ${showToolDetailsLabel}`),
+        ),
       }),
     ).toHaveAttribute("aria-expanded", "false");
   });
@@ -611,7 +622,9 @@ describe("Messages virtualized row invalidation", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /read a file, ran a command\. show tool details/i,
+        name: new RegExp(
+          escapeRegExp(`${summaryReadAndCommand}. ${showToolDetailsLabel}`),
+        ),
       }),
     ).toHaveAttribute("aria-expanded", "false");
 
@@ -687,7 +700,11 @@ describe("Messages virtualized row invalidation", () => {
     const liveRow = screen.getByTestId("agent-tool-group-row");
     expect(liveRow).toHaveAttribute("data-phase", "live");
     expect(
-      screen.queryByRole("button", { name: /tool details/i }),
+      screen.queryByRole("button", {
+        name: new RegExp(
+          `${escapeRegExp(showToolDetailsLabel)}|${escapeRegExp(hideToolDetailsLabel)}`,
+        ),
+      }),
     ).not.toBeInTheDocument();
     expect(screen.getAllByTestId("agent-activity-row")).toHaveLength(2);
 
@@ -701,7 +718,9 @@ describe("Messages virtualized row invalidation", () => {
     expect(liveRow).toHaveAttribute("data-phase", "settled");
     expect(
       screen.getByRole("button", {
-        name: /read a file, ran a command\. hide tool details/i,
+        name: new RegExp(
+          escapeRegExp(`${summaryReadAndCommand}. ${hideToolDetailsLabel}`),
+        ),
       }),
     ).toHaveAttribute("aria-expanded", "true");
 
@@ -711,7 +730,9 @@ describe("Messages virtualized row invalidation", () => {
 
     expect(
       screen.getByRole("button", {
-        name: /read a file, ran a command\. show tool details/i,
+        name: new RegExp(
+          escapeRegExp(`${summaryReadAndCommand}. ${showToolDetailsLabel}`),
+        ),
       }),
     ).toHaveAttribute("aria-expanded", "false");
     jest.useRealTimers();

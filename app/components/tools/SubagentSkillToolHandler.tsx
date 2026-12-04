@@ -4,6 +4,9 @@ import { BookOpenCheck, Search } from "lucide-react";
 import ToolBlock from "@/components/ui/tool-block";
 import type { ChatStatus } from "@/types/chat";
 import { formatSubagentSkillLabel } from "../SubagentSkillBadges";
+import { useI18n } from "@/app/contexts/I18nContext";
+import { translate } from "@/lib/i18n/translate";
+import type { Locale } from "@/lib/i18n/locales";
 
 type SubagentSkillToolName = "search_skills" | "load_skill";
 
@@ -28,7 +31,7 @@ const skillTarget = (part: any): string | undefined => {
   return labels.length > 0 ? labels.join(", ") : undefined;
 };
 
-const searchTarget = (part: any): string | undefined => {
+const searchTarget = (part: any, locale: Locale): string | undefined => {
   if (typeof part.input?.query === "string" && part.input.query.trim()) {
     return part.input.query.trim();
   }
@@ -36,7 +39,9 @@ const searchTarget = (part: any): string | undefined => {
     return part.input.category.trim();
   }
   if (Array.isArray(part.output?.results)) {
-    return `${part.output.results.length} results`;
+    return translate(locale, "tools.skillSearchResults", {
+      count: part.output.results.length,
+    });
   }
   return undefined;
 };
@@ -50,12 +55,13 @@ export const SubagentSkillToolHandler = memo(function SubagentSkillToolHandler({
   status: ChatStatus;
   toolName: SubagentSkillToolName;
 }) {
+  const { t, locale } = useI18n();
   const { errorText, output, state, toolCallId } = part;
   const isSearch = toolName === "search_skills";
   const isWaiting =
     status === "streaming" &&
     (state === "input-streaming" || state === "input-available");
-  const target = isSearch ? searchTarget(part) : skillTarget(part);
+  const target = isSearch ? searchTarget(part, locale) : skillTarget(part);
   const Icon = isSearch ? Search : BookOpenCheck;
 
   if (isWaiting) {
@@ -63,7 +69,7 @@ export const SubagentSkillToolHandler = memo(function SubagentSkillToolHandler({
       <ToolBlock
         key={toolCallId}
         icon={<Icon aria-hidden />}
-        action={isSearch ? "Searching skills" : "Loading skills"}
+        action={t(isSearch ? "tools.searchingSkills" : "tools.loadingSkills")}
         target={target}
         isShimmer
       />
@@ -76,7 +82,9 @@ export const SubagentSkillToolHandler = memo(function SubagentSkillToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={<Icon aria-hidden />}
-          action={isSearch ? "Skill search failed" : "Skill load failed"}
+          action={t(
+            isSearch ? "tools.skillSearchFailed" : "tools.skillLoadFailed",
+          )}
           target={output.error}
         />
       );
@@ -89,10 +97,10 @@ export const SubagentSkillToolHandler = memo(function SubagentSkillToolHandler({
         icon={<Icon aria-hidden />}
         action={
           isSearch
-            ? "Searched skills"
+            ? t("tools.searchedSkills")
             : skillCount === 1
-              ? "Loaded skill"
-              : `Loaded ${skillCount} skills`
+              ? t("tools.loadedOneSkill")
+              : t("tools.loadedManySkills", { count: skillCount })
         }
         target={target}
       />
@@ -104,7 +112,9 @@ export const SubagentSkillToolHandler = memo(function SubagentSkillToolHandler({
       <ToolBlock
         key={toolCallId}
         icon={<Icon aria-hidden />}
-        action={isSearch ? "Skill search failed" : "Skill load failed"}
+        action={t(
+          isSearch ? "tools.skillSearchFailed" : "tools.skillLoadFailed",
+        )}
         target={errorText}
       />
     );

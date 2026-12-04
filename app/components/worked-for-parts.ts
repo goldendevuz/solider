@@ -1,5 +1,7 @@
 import type { ChatMessage } from "@/types";
 import type { FilePart } from "@/types/file";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate, type MessageKey } from "@/lib/i18n/translate";
 
 type MessagePart = ChatMessage["parts"][number];
 
@@ -425,70 +427,74 @@ const reportToolSucceeded = (part: MessagePart) => {
   );
 };
 
-const toolSummaryPhrase = (
+const toolSummaryPhraseKey = (
   category: CompletedToolSummaryCategory,
   count: number,
   succeeded = true,
-) => {
+): MessageKey => {
   const plural = count > 1;
   switch (category) {
     case "finding-create":
       return succeeded
         ? plural
-          ? "created findings"
-          : "created a finding"
+          ? "tools.summaryFindingCreateMany"
+          : "tools.summaryFindingCreateOne"
         : plural
-          ? "attempted to create findings"
-          : "attempted to create a finding";
+          ? "tools.summaryFindingCreateAttemptMany"
+          : "tools.summaryFindingCreateAttemptOne";
     case "finding-update":
       return succeeded
         ? plural
-          ? "updated findings"
-          : "updated a finding"
+          ? "tools.summaryFindingUpdateMany"
+          : "tools.summaryFindingUpdateOne"
         : plural
-          ? "attempted to update findings"
-          : "attempted to update a finding";
+          ? "tools.summaryFindingUpdateAttemptMany"
+          : "tools.summaryFindingUpdateAttemptOne";
     case "report-list":
-      return succeeded ? "listed reports" : "attempted to list reports";
+      return succeeded
+        ? "tools.summaryReportList"
+        : "tools.summaryReportListAttempt";
     case "report-read":
       return succeeded
         ? plural
-          ? "read reports"
-          : "read a report"
+          ? "tools.summaryReportReadMany"
+          : "tools.summaryReportReadOne"
         : plural
-          ? "attempted to read reports"
-          : "attempted to read a report";
+          ? "tools.summaryReportReadAttemptMany"
+          : "tools.summaryReportReadAttemptOne";
     case "browse":
-      return plural ? "opened pages" : "opened a page";
+      return plural ? "tools.summaryBrowseMany" : "tools.summaryBrowseOne";
     case "command":
-      return plural ? "ran commands" : "ran a command";
+      return plural ? "tools.summaryCommandMany" : "tools.summaryCommandOne";
     case "delete":
-      return plural ? "deleted files" : "deleted a file";
+      return plural ? "tools.summaryDeleteMany" : "tools.summaryDeleteOne";
     case "download":
-      return "downloaded files";
+      return "tools.summaryDownload";
     case "read":
-      return plural ? "read files" : "read a file";
+      return plural ? "tools.summaryReadMany" : "tools.summaryReadOne";
     case "edit":
-      return plural ? "edited files" : "edited a file";
+      return plural ? "tools.summaryEditMany" : "tools.summaryEditOne";
     case "search":
-      return "searched the web";
+      return "tools.summarySearch";
     case "request":
-      return plural ? "sent requests" : "sent a request";
+      return plural ? "tools.summaryRequestMany" : "tools.summaryRequestOne";
     case "tasks":
-      return "updated tasks";
+      return "tools.summaryTasks";
     case "notes":
-      return "updated notes";
+      return "tools.summaryNotes";
     case "proxy":
-      return "inspected proxy data";
+      return "tools.summaryProxy";
     case "tool":
-      return plural ? "used tools" : "used a tool";
+      return plural ? "tools.summaryToolMany" : "tools.summaryToolOne";
     case "view":
-      return plural ? "viewed files" : "viewed a file";
+      return plural ? "tools.summaryViewMany" : "tools.summaryViewOne";
   }
 };
 
-const joinSummaryPhrases = (phrases: readonly string[]) => {
-  if (phrases.length === 1) return phrases[0] ?? "used tools";
+const joinSummaryPhrases = (phrases: readonly string[], locale: Locale) => {
+  if (phrases.length === 1) {
+    return phrases[0] ?? translate(locale, "tools.summaryToolMany");
+  }
   return phrases.join(", ");
 };
 
@@ -511,6 +517,7 @@ export function getCompletedToolSummaryIconCategory(
 /** Builds the compact, deterministic label shown for a completed tool step. */
 export function summarizeCompletedToolActivities(
   activities: readonly AgentWorkActivity[],
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
   const counts = new Map<
     CompletedToolSummaryCategory,
@@ -528,12 +535,18 @@ export function summarizeCompletedToolActivities(
   const summary = joinSummaryPhrases(
     [...counts].flatMap(([category, count]) => [
       ...(count.completed
-        ? [toolSummaryPhrase(category, count.completed)]
+        ? [translate(locale, toolSummaryPhraseKey(category, count.completed))]
         : []),
       ...(count.attempted
-        ? [toolSummaryPhrase(category, count.attempted, false)]
+        ? [
+            translate(
+              locale,
+              toolSummaryPhraseKey(category, count.attempted, false),
+            ),
+          ]
         : []),
     ]),
+    locale,
   );
   return summary.charAt(0).toUpperCase() + summary.slice(1);
 }
@@ -582,11 +595,13 @@ export function projectAgentWorkTimelineItems({
   messageSettled,
   parts,
   workPartIndexes,
+  locale = DEFAULT_LOCALE,
 }: {
   activities: readonly AgentWorkActivity[];
   messageSettled: boolean;
   parts: ChatMessage["parts"];
   workPartIndexes: readonly number[];
+  locale?: Locale;
 }): AgentWorkTimelineItem[] {
   const { highestStep, stepByActivityId } = firstSeenExplicitStepByActivityId(
     parts,
@@ -632,7 +647,7 @@ export function projectAgentWorkTimelineItems({
       id: `tool-group:${explicitStep ?? "legacy"}:${first.id}`,
       activities: run,
       settled,
-      summary: summarizeCompletedToolActivities(run),
+      summary: summarizeCompletedToolActivities(run, locale),
     });
 
     index = cursor - 1;

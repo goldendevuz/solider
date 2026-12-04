@@ -11,6 +11,8 @@ import {
 } from "@/lib/chat/tool-error-display";
 import type { AgentAutoReviewLifecycleStatus, SidebarTerminal } from "@/types";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate, type MessageKey } from "@/lib/i18n/translate";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -104,12 +106,12 @@ export function isInteractiveShellAction(action?: string): boolean {
 // Action label
 // ---------------------------------------------------------------------------
 
-const LABELS: Record<ShellAction, [active: string, done: string]> = {
-  exec: ["Executing", "Executed"],
-  view: ["Viewing", "Viewed"],
-  wait: ["Waiting for command output…", "Checked command output"],
-  send: ["Sending input", "Sent input"],
-  kill: ["Killing", "Killed"],
+const LABEL_KEYS: Record<ShellAction, [active: MessageKey, done: MessageKey]> = {
+  exec: ["tools.shellExecuting", "tools.shellExecuted"],
+  view: ["tools.shellViewing", "tools.shellViewed"],
+  wait: ["tools.shellWaiting", "tools.shellWaitDone"],
+  send: ["tools.shellSendingInput", "tools.shellSentInput"],
+  kill: ["tools.shellKilling", "tools.shellKilled"],
 };
 
 export function getShellActionLabel(opts: {
@@ -121,6 +123,7 @@ export function getShellActionLabel(opts: {
   /** Legacy run_terminal_cmd: input.is_background — true runs detached. */
   isBackground?: boolean;
   exitCode?: number | null;
+  locale?: Locale;
 }): string {
   const {
     isShellTool,
@@ -129,6 +132,7 @@ export function getShellActionLabel(opts: {
     interactive,
     isBackground,
     exitCode,
+    locale = DEFAULT_LOCALE,
   } = opts;
 
   if (
@@ -138,7 +142,7 @@ export function getShellActionLabel(opts: {
     Number.isInteger(exitCode) &&
     exitCode !== 0
   ) {
-    return `Exited with code ${exitCode}`;
+    return translate(locale, "tools.shellExitedWithCode", { code: exitCode });
   }
 
   if (!isShellTool) {
@@ -146,19 +150,37 @@ export function getShellActionLabel(opts: {
     // command flows in as the target — e.g. "Started interactive" + `bash`
     // reads as "Started interactive bash".
     if (interactive) {
-      return isActive ? "Starting interactive" : "Started interactive";
+      return translate(
+        locale,
+        isActive
+          ? "tools.shellStartingInteractive"
+          : "tools.shellStartedInteractive",
+      );
     }
     if (isBackground) {
-      return isActive ? "Starting background" : "Started background";
+      return translate(
+        locale,
+        isActive
+          ? "tools.shellStartingBackground"
+          : "tools.shellStartedBackground",
+      );
     }
-    return isActive ? "Executing" : "Executed";
+    return translate(
+      locale,
+      isActive ? "tools.shellExecuting" : "tools.shellExecuted",
+    );
   }
 
-  const entry = LABELS[action as ShellAction];
-  if (!entry) return isActive ? "Executing" : "Executed";
+  const entry = LABEL_KEYS[action as ShellAction];
+  if (!entry) {
+    return translate(
+      locale,
+      isActive ? "tools.shellExecuting" : "tools.shellExecuted",
+    );
+  }
 
-  const [active, done] = entry;
-  return isActive ? active : done;
+  const [activeKey, doneKey] = entry;
+  return translate(locale, isActive ? activeKey : doneKey);
 }
 
 // ---------------------------------------------------------------------------
@@ -178,11 +200,15 @@ export function isToolInputValidationError(errorText?: string): boolean {
 export function getTerminalFailureAction(
   errorText?: string,
   action?: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
-  if (action === "wait") return "Couldn’t check command output";
-  return isToolInputValidationError(errorText)
-    ? "Invalid command"
-    : "Command failed";
+  if (action === "wait") return translate(locale, "tools.shellWaitFailed");
+  return translate(
+    locale,
+    isToolInputValidationError(errorText)
+      ? "tools.shellInvalidCommand"
+      : "tools.shellCommandFailed",
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -315,7 +341,7 @@ export function getStreamingTerminalOutput(
 
 export function getShellOutput(
   output: ShellToolOutput | undefined,
-  extra?: { streamingOutput?: string; errorText?: string },
+  extra?: { streamingOutput?: string; errorText?: string; locale?: Locale },
 ): string {
   const shellOutput = typeof output?.output === "string" ? output.output : "";
   const result = output?.result;
@@ -329,7 +355,7 @@ export function getShellOutput(
     extra?.streamingOutput ||
     (result?.error ?? "") ||
     (typeof output?.error === "string" ? output.error : "") ||
-    getSafeToolErrorText(extra?.errorText, "") ||
+    getSafeToolErrorText(extra?.errorText, "", extra?.locale) ||
     ""
   );
 }
@@ -351,14 +377,17 @@ const AGENT_ONLY_TERMINAL_GUIDANCE_SUFFIXES = [
   /\s+Another attempt may be made but the sandbox will be marked unavailable after repeated failures\.(?=\s*$)/,
 ] as const;
 
-const AGENT_ONLY_TERMINAL_MESSAGE_REPLACEMENTS = new Map([
+const AGENT_ONLY_TERMINAL_MESSAGE_REPLACEMENT_KEYS = new Map<
+  string,
+  MessageKey
+>([
   [
     'action=send requires `input`. To submit just Enter (e.g. to terminate a Python multi-line block or accept a default prompt), pass input="Enter" or input="\\n".',
-    "Terminal input was missing.",
+    "tools.terminalInputMissing",
   ],
   [
     "Sandbox is unavailable after repeated health check failures. Do NOT retry any terminal or sandbox commands. Inform the user that the sandbox could not be reached and suggest they wait a moment and try again, or delete the sandbox in Settings > Data Controls. If the issue persists, contact Solider support.",
-    "Sandbox is unavailable after repeated health check failures. Try again in a moment, or delete the sandbox in Settings > Data Controls. If the issue persists, contact Solider support.",
+    "tools.terminalSandboxUnavailable",
   ],
 ]);
 
@@ -366,21 +395,24 @@ const AGENT_ONLY_TERMINAL_MESSAGE_REPLACEMENTS = new Map([
  * Removes platform-authored recovery guidance before terminal output is shown
  * in the Computer sidebar. The persisted/model-facing tool result is unchanged.
  */
-export function stripAgentOnlyTerminalGuidance(output: string): string {
+export function stripAgentOnlyTerminalGuidance(
+  output: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const trimmedOutput = output.trimEnd();
   const trailingWhitespace = output.slice(trimmedOutput.length);
-  const replacement =
-    AGENT_ONLY_TERMINAL_MESSAGE_REPLACEMENTS.get(trimmedOutput);
-  let userFacingOutput = replacement
-    ? replacement + trailingWhitespace
+  const replacementKey =
+    AGENT_ONLY_TERMINAL_MESSAGE_REPLACEMENT_KEYS.get(trimmedOutput);
+  let userFacingOutput = replacementKey
+    ? translate(locale, replacementKey) + trailingWhitespace
     : output
         .replace(
           /^action=(?:send|wait|view|kill) requires `session`\.(?=\s*$)/,
-          "Terminal session was not specified.",
+          translate(locale, "tools.terminalSessionMissing"),
         )
         .replace(
           /^Input exceeds MAX_INPUT_BYTES_PER_SEND=\d+ \(got \d+\)\.(?=\s*$)/,
-          "Terminal input is too large.",
+          translate(locale, "tools.terminalInputTooLarge"),
         );
 
   userFacingOutput = userFacingOutput.replace(
@@ -422,6 +454,7 @@ export interface ComputeShellBlockArgs {
   /** Legacy run_terminal_cmd: input.command. */
   legacyCommand?: string;
   executionPhase?: TerminalExecutionPhase;
+  locale?: Locale;
 }
 
 export interface ShellBlockComputed {
@@ -449,12 +482,13 @@ export function computeShellTerminalBlock(
     legacyIsBackground,
     legacyCommand,
     executionPhase,
+    locale = DEFAULT_LOCALE,
   } = args;
 
   const shellAction = isShellTool ? shellInput?.action : undefined;
   const isInteractiveAction = isInteractiveShellAction(shellAction);
   const errorDisplayCommand = errorText
-    ? getTerminalFailureAction(errorText)
+    ? getTerminalFailureAction(errorText, shellAction, locale)
     : "";
 
   const displayCommand = isShellTool
@@ -491,7 +525,7 @@ export function computeShellTerminalBlock(
       (!isInteractiveAction && hasResult));
   const blockAction = (isActive: boolean) =>
     !isActive && errorText
-      ? getTerminalFailureAction(errorText, shellAction)
+      ? getTerminalFailureAction(errorText, shellAction, locale)
       : useBriefOnly
         ? briefText
         : getShellActionLabel({
@@ -501,6 +535,7 @@ export function computeShellTerminalBlock(
             interactive: !isShellTool ? legacyInteractive : undefined,
             isBackground: !isShellTool ? legacyIsBackground : undefined,
             exitCode: hasResult ? exitCode : undefined,
+            locale,
           });
   const blockTarget = useBriefOnly ? undefined : displayTarget;
 
@@ -514,7 +549,7 @@ export function computeShellTerminalBlock(
         ? streamingOutput
         : sessionSnapshot
           ? sessionSnapshot
-          : getShellOutput(shellOutput, { streamingOutput, errorText });
+          : getShellOutput(shellOutput, { streamingOutput, errorText, locale });
 
   // Only feed rawBytes (→ xterm renderer) for interactive PTY contexts.
   // Plain non-interactive exec output is line-oriented; the shiki ANSI
@@ -536,7 +571,7 @@ export function computeShellTerminalBlock(
       ? null
       : {
           command: isInteractiveAction ? displayTarget : displayCommand,
-          output: stripAgentOnlyTerminalGuidance(finalOutput),
+          output: stripAgentOnlyTerminalGuidance(finalOutput, locale),
           isExecuting,
           executionPhase,
           exitCode: hasResult ? exitCode : undefined,

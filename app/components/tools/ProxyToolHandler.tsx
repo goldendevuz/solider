@@ -5,6 +5,9 @@ import type { ChatStatus, SidebarProxy } from "@/types/chat";
 import { isSidebarProxy } from "@/types/chat";
 import { useToolSidebar } from "../../hooks/useToolSidebar";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate, type MessageKey } from "@/lib/i18n/translate";
 
 interface ProxyToolHandlerProps {
   part: any;
@@ -13,23 +16,41 @@ interface ProxyToolHandlerProps {
   toolName: string;
 }
 
-export const PROXY_ACTION_LABELS: Record<string, string> = {
-  list_requests: "Listing requests",
-  view_request: "Viewing request",
-  send_request: "Sending request",
-  scope_rules: "Managing scope rules",
-  list_sitemap: "Listing sitemap",
-  view_sitemap_entry: "Viewing sitemap entry",
+const PROXY_ACTION_LABEL_KEYS: Record<string, MessageKey> = {
+  list_requests: "tools.proxyListingRequests",
+  view_request: "tools.proxyViewingRequest",
+  send_request: "tools.proxySendingRequest",
+  scope_rules: "tools.proxyManagingScope",
+  list_sitemap: "tools.proxyListingSitemap",
+  view_sitemap_entry: "tools.proxyViewingSitemap",
 };
 
-export const PROXY_COMPLETED_LABELS: Record<string, string> = {
-  list_requests: "Listed requests",
-  view_request: "Viewed request",
-  send_request: "Sent request",
-  scope_rules: "Managed scope rules",
-  list_sitemap: "Listed sitemap",
-  view_sitemap_entry: "Viewed sitemap entry",
+const PROXY_COMPLETED_LABEL_KEYS: Record<string, MessageKey> = {
+  list_requests: "tools.proxyListedRequests",
+  view_request: "tools.proxyViewedRequest",
+  send_request: "tools.proxySentRequest",
+  scope_rules: "tools.proxyManagedScope",
+  list_sitemap: "tools.proxyListedSitemap",
+  view_sitemap_entry: "tools.proxyViewedSitemap",
 };
+
+export function getProxyActionLabel(
+  toolName: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  return translate(
+    locale,
+    PROXY_ACTION_LABEL_KEYS[toolName] ?? "tools.proxying",
+  );
+}
+
+export function getProxyCompletedLabel(
+  toolName: string,
+  locale: Locale = DEFAULT_LOCALE,
+  fallbackKey: MessageKey = "tools.proxied",
+): string {
+  return translate(locale, PROXY_COMPLETED_LABEL_KEYS[toolName] ?? fallbackKey);
+}
 
 // ---------------------------------------------------------------------------
 // Output formatters — produce clean plain text for the sidebar code block
@@ -224,6 +245,7 @@ export const ProxyToolHandler = ({
   status,
   toolName,
 }: ProxyToolHandlerProps) => {
+  const { t, locale } = useI18n();
   const { toolCallId, state, input, output, errorText } = part;
   const isStoppedByUser = isUserStoppedToolError(errorText);
 
@@ -233,17 +255,21 @@ export const ProxyToolHandler = ({
       case "send_request":
         return input.method && input.url ? `${input.method} ${input.url}` : "";
       case "view_request":
-        return input.request_id ? `Request ${input.request_id}` : "";
+        return input.request_id
+          ? t("tools.proxyRequestTarget", { id: input.request_id })
+          : "";
       case "list_requests":
         return input.httpql_filter || "";
       case "scope_rules":
         return input.action || "";
       case "view_sitemap_entry":
-        return input.entry_id ? `Entry ${input.entry_id}` : "";
+        return input.entry_id
+          ? t("tools.proxyEntryTarget", { id: input.entry_id })
+          : "";
       default:
         return input.explanation || "";
     }
-  }, [input, toolName]);
+  }, [input, t, toolName]);
 
   const displayCommand = useMemo(() => {
     const parts: string[] = [toolName];
@@ -292,12 +318,14 @@ export const ProxyToolHandler = ({
   });
 
   const getActionText = (): string => {
-    if (state === "input-streaming") return "Preparing proxy action";
-    if (isExecuting) return PROXY_ACTION_LABELS[toolName] || "Proxying";
+    if (state === "input-streaming") return t("tools.preparingProxyAction");
+    if (isExecuting) return getProxyActionLabel(toolName, locale);
     if (output?.result?.error || errorText) {
-      return isStoppedByUser ? "Stopped proxy action" : "Proxy action failed";
+      return t(
+        isStoppedByUser ? "tools.stoppedProxyAction" : "tools.proxyActionFailed",
+      );
     }
-    return PROXY_COMPLETED_LABELS[toolName] || "Proxied";
+    return getProxyCompletedLabel(toolName, locale);
   };
 
   switch (state) {
@@ -340,9 +368,11 @@ export const ProxyToolHandler = ({
         <ToolBlock
           key={toolCallId}
           icon={<Radar />}
-          action={
-            isStoppedByUser ? "Stopped proxy action" : "Proxy action failed"
-          }
+          action={t(
+            isStoppedByUser
+              ? "tools.stoppedProxyAction"
+              : "tools.proxyActionFailed",
+          )}
           target={displayTarget}
           isClickable={true}
           onClick={handleOpenInSidebar}

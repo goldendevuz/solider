@@ -2,6 +2,19 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { AgentToolGroupRow } from "../AgentToolGroupRow";
 import { summarizeCompletedToolActivities } from "../worked-for-parts";
 import type { ChatMessage } from "@/types";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const summaryReadAndCommand = `${translate(DEFAULT_LOCALE, "tools.summaryReadOne").charAt(0).toUpperCase()}${translate(DEFAULT_LOCALE, "tools.summaryReadOne").slice(1)}, ${translate(DEFAULT_LOCALE, "tools.summaryCommandOne")}`;
+const showToolDetailsLabel = translate(DEFAULT_LOCALE, "tools.showToolDetails");
+const hideToolDetailsLabel = translate(DEFAULT_LOCALE, "tools.hideToolDetails");
+const someToolsFailedLabel = translate(
+  DEFAULT_LOCALE,
+  "tools.groupSomeToolsFailed",
+);
 
 const mockCaptureScrollPosition = jest.fn();
 const mockPreserveScrollPosition = jest.fn(
@@ -59,7 +72,7 @@ const liveActivities = activities.map((activity) => ({
 const group = (
   settled: boolean,
   groupActivities = activities,
-  summary = "Read a file, ran a command",
+  summary = summaryReadAndCommand,
   restored = false,
 ) => (
   <AgentToolGroupRow
@@ -130,7 +143,7 @@ describe("AgentToolGroupRow", () => {
     renderSettlingGroup();
 
     const trigger = screen.getByRole("button", {
-      name: /read a file, ran a command\. hide tool details/i,
+      name: `${summaryReadAndCommand}. ${hideToolDetailsLabel}`,
     });
     const content = document.querySelector('[data-slot="collapsible-content"]');
 
@@ -162,7 +175,7 @@ describe("AgentToolGroupRow", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(
       screen.getByRole("button", {
-        name: /read a file, ran a command\. show tool details/i,
+        name: `${summaryReadAndCommand}. ${showToolDetailsLabel}`,
       }),
     ).toBeInTheDocument();
   });
@@ -172,7 +185,9 @@ describe("AgentToolGroupRow", () => {
     renderSettlingGroup(true);
 
     expect(
-      screen.getByRole("button", { name: /show tool details/i }),
+      screen.getByRole("button", {
+        name: new RegExp(escapeRegExp(showToolDetailsLabel)),
+      }),
     ).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -193,7 +208,7 @@ describe("AgentToolGroupRow", () => {
     renderGroup(true);
 
     const trigger = screen.getByRole("button", {
-      name: /read a file, ran a command\. show tool details/i,
+      name: `${summaryReadAndCommand}. ${showToolDetailsLabel}`,
     });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(trigger).not.toHaveAttribute("data-entering");
@@ -212,7 +227,9 @@ describe("AgentToolGroupRow", () => {
     const { rerender } = renderSettlingGroup();
 
     expect(
-      screen.getByRole("button", { name: /hide tool details/i }),
+      screen.getByRole("button", {
+        name: new RegExp(escapeRegExp(hideToolDetailsLabel)),
+      }),
     ).toHaveAttribute("aria-expanded", "true");
 
     rerender(
@@ -222,7 +239,7 @@ describe("AgentToolGroupRow", () => {
         message={message}
         settled
         status="ready"
-        summary="Read a file, ran a command"
+        summary={summaryReadAndCommand}
         terminalChunksByToolCallId={new Map()}
       />,
     );
@@ -231,7 +248,9 @@ describe("AgentToolGroupRow", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /hide tool details/i }),
+      screen.getByRole("button", {
+        name: new RegExp(escapeRegExp(hideToolDetailsLabel)),
+      }),
     ).toHaveAttribute("aria-expanded", "true");
 
     act(() => {
@@ -239,23 +258,33 @@ describe("AgentToolGroupRow", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /show tool details/i }),
+      screen.getByRole("button", {
+        name: new RegExp(escapeRegExp(showToolDetailsLabel)),
+      }),
     ).toHaveAttribute("aria-expanded", "false");
   });
 
   it("preserves a user's choice instead of auto-folding", () => {
     jest.useFakeTimers();
     renderSettlingGroup();
-    const trigger = screen.getByRole("button", { name: /hide tool details/i });
+    const trigger = screen.getByRole("button", {
+      name: new RegExp(escapeRegExp(hideToolDetailsLabel)),
+    });
 
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole("button", { name: /show tool details/i }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(escapeRegExp(showToolDetailsLabel)),
+      }),
+    );
     act(() => {
       jest.advanceTimersByTime(500);
     });
 
     expect(
-      screen.getByRole("button", { name: /hide tool details/i }),
+      screen.getByRole("button", {
+        name: new RegExp(escapeRegExp(hideToolDetailsLabel)),
+      }),
     ).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -312,7 +341,9 @@ describe("AgentToolGroupRow", () => {
 
     const row = screen.getByTestId("agent-tool-group-row");
     const trigger = screen.getByRole("button", {
-      name: /some tools failed\. show tool details/i,
+      name: new RegExp(
+        `${escapeRegExp(someToolsFailedLabel)} ${escapeRegExp(showToolDetailsLabel)}`,
+      ),
     });
     expect(row).toHaveAttribute("data-outcome", "error");
     expect(
@@ -326,7 +357,9 @@ describe("AgentToolGroupRow", () => {
   it("uses the full row while keeping the chevron touch-visible and hover-only on desktop", () => {
     renderGroup(true);
 
-    const trigger = screen.getByRole("button", { name: /show tool details/i });
+    const trigger = screen.getByRole("button", {
+      name: new RegExp(escapeRegExp(showToolDetailsLabel)),
+    });
     const chevron = screen.getByTestId("agent-tool-group-chevron");
     expect(trigger).toHaveClass("w-full");
     expect(trigger).not.toHaveClass("desktop:w-fit");
@@ -337,9 +370,20 @@ describe("AgentToolGroupRow", () => {
   });
 });
 
+const capitalizeFirst = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1);
+
 it.each([
-  ["tool-create_vulnerability_report", "Created findings", "finding-create"],
-  ["tool-update_vulnerability_report", "Updated findings", "finding-update"],
+  [
+    "tool-create_vulnerability_report",
+    capitalizeFirst(translate(DEFAULT_LOCALE, "tools.summaryFindingCreateMany")),
+    "finding-create",
+  ],
+  [
+    "tool-update_vulnerability_report",
+    capitalizeFirst(translate(DEFAULT_LOCALE, "tools.summaryFindingUpdateMany")),
+    "finding-update",
+  ],
 ])(
   "renders the specific %s label and retains expandable details",
   (type, label, icon) => {
@@ -367,14 +411,18 @@ it.each([
       ),
     );
     const header = screen.getByRole("button", {
-      name: `${label}. Show tool details`,
+      name: `${label}. ${showToolDetailsLabel}`,
     });
     expect(header).toHaveTextContent(label);
     expect(header.querySelector("[data-summary-icon]")).toHaveAttribute(
       "data-summary-icon",
       icon,
     );
-    expect(screen.queryByText("Used tools")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        capitalizeFirst(translate(DEFAULT_LOCALE, "tools.summaryToolMany")),
+      ),
+    ).not.toBeInTheDocument();
     fireEvent.click(header);
     expect(screen.getAllByTestId("grouped-tool-detail")).toHaveLength(2);
   },

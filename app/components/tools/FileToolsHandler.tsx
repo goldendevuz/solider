@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/tooltip";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
 import { getFileToolDisplayTarget } from "./file-tool-display";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface DiffDataPart {
   type: "data-diff";
@@ -32,6 +33,7 @@ interface DiffDataPart {
 }
 
 const OpenFileButton = ({ filePath }: { filePath: string }) => {
+  const { t } = useI18n();
   if (!isTauriEnvironment()) return null;
   return (
     <Tooltip>
@@ -39,12 +41,12 @@ const OpenFileButton = ({ filePath }: { filePath: string }) => {
         <button
           className="inline-flex items-center justify-center h-[36px] w-[36px] rounded-[15px] border border-border bg-muted/20 hover:bg-muted/40 transition-colors cursor-pointer text-muted-foreground hover:text-foreground"
           onClick={() => revealFileInDir(filePath)}
-          aria-label="Reveal in Finder"
+          aria-label={t("tools.revealInFinder")}
         >
           <FolderOpen className="h-4 w-4" />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top">Reveal in Finder</TooltipContent>
+      <TooltipContent side="top">{t("tools.revealInFinder")}</TooltipContent>
     </Tooltip>
   );
 };
@@ -60,6 +62,7 @@ export const FileToolsHandler = ({
   part,
   status,
 }: FileToolsHandlerProps) => {
+  const { t } = useI18n();
   // Extract diff data from data-diff parts in the message (streamed separately from tool result)
   const diffDataFromStream = useMemo(() => {
     if (part.type !== "tool-search_replace") return null;
@@ -226,7 +229,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileText />}
-            action="Reading file"
+            action={t("tools.readingFile")}
             isShimmer={true}
           />
         ) : null;
@@ -235,7 +238,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileText />}
-            action="Reading"
+            action={t("tools.reading")}
             target={
               readInput
                 ? getFileToolDisplayTarget(
@@ -254,7 +257,7 @@ export const FileToolsHandler = ({
             <ToolBlock
               key={toolCallId}
               icon={<FileText />}
-              action="Read"
+              action={t("tools.read")}
               target={getFileToolDisplayTarget(
                 `${readInput.target_file}${getFileRange()}`,
               )}
@@ -272,7 +275,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileText />}
-            action={errorLabel("Failed to read", "Stopped reading")}
+            action={errorLabel(t("tools.failedRead"), t("tools.stoppedReading"))}
             target={getFileToolDisplayTarget(
               `${readInput.target_file}${getFileRange()}`,
             )}
@@ -299,7 +302,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePlus />}
-            action={hasContent ? "Creating" : "Creating file"}
+            action={t(hasContent ? "tools.creating" : "tools.creatingFile")}
             target={getFileToolDisplayTarget(
               hasFilePath ? writeInput.file_path : undefined,
             )}
@@ -316,7 +319,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePlus />}
-            action="Writing to"
+            action={t("tools.writingTo")}
             target={getFileToolDisplayTarget(writeInput?.file_path)}
             isShimmer={true}
             isClickable={isClickable}
@@ -331,7 +334,7 @@ export const FileToolsHandler = ({
             <ToolBlock
               key={toolCallId}
               icon={<FilePlus />}
-              action="Successfully wrote"
+              action={t("tools.wrote")}
               target={getFileToolDisplayTarget(writeInput.file_path)}
               isClickable={isClickable}
               onClick={handleOpenInSidebar}
@@ -346,7 +349,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePlus />}
-            action={errorLabel("Failed to write", "Stopped writing")}
+            action={errorLabel(t("tools.failedWrite"), t("tools.stoppedWriting"))}
             target={getFileToolDisplayTarget(writeInput.file_path)}
           />
         );
@@ -366,7 +369,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileMinus />}
-            action="Deleting file"
+            action={t("tools.deletingFile")}
             isShimmer={true}
           />
         ) : null;
@@ -375,7 +378,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileMinus />}
-            action="Deleting"
+            action={t("tools.deleting")}
             target={getFileToolDisplayTarget(deleteInput?.target_file)}
             isShimmer={true}
           />
@@ -389,7 +392,9 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileMinus />}
-            action={isSuccess ? "Successfully deleted" : "Failed to delete"}
+            action={t(
+              isSuccess ? "tools.successfullyDeleted" : "tools.failedDelete",
+            )}
             target={getFileToolDisplayTarget(deleteInput.target_file)}
           />
         );
@@ -400,7 +405,10 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FileMinus />}
-            action={errorLabel("Failed to delete", "Stopped deleting")}
+            action={errorLabel(
+              t("tools.failedDelete"),
+              t("tools.stoppedDeleting"),
+            )}
             target={getFileToolDisplayTarget(deleteInput.target_file)}
           />
         );
@@ -426,7 +434,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePen />}
-            action="Editing file"
+            action={t("tools.editingFile")}
             isShimmer={true}
           />
         ) : null;
@@ -435,9 +443,11 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePen />}
-            action={
-              searchReplaceInput?.replace_all ? "Replacing all in" : "Editing"
-            }
+            action={t(
+              searchReplaceInput?.replace_all
+                ? "tools.replacingAllIn"
+                : "tools.editing",
+            )}
             target={getFileToolDisplayTarget(searchReplaceInput?.file_path)}
             isShimmer={true}
           />
@@ -453,7 +463,9 @@ export const FileToolsHandler = ({
             <ToolBlock
               key={toolCallId}
               icon={<FilePen />}
-              action={isSuccess ? "Successfully edited" : "Failed to edit"}
+              action={t(
+                isSuccess ? "tools.successfullyEdited" : "tools.failedEdit",
+              )}
               target={getFileToolDisplayTarget(searchReplaceInput.file_path)}
               isClickable={isClickable}
               onClick={handleOpenInSidebar}
@@ -469,7 +481,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePen />}
-            action={errorLabel("Failed to edit", "Stopped editing")}
+            action={errorLabel(t("tools.failedEdit"), t("tools.stoppedEditing"))}
             target={getFileToolDisplayTarget(searchReplaceInput.file_path)}
           />
         );
@@ -497,7 +509,7 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePen />}
-            action="Making multiple edits"
+            action={t("tools.makingMultipleEdits")}
             isShimmer={true}
           />
         ) : null;
@@ -508,8 +520,10 @@ export const FileToolsHandler = ({
             icon={<FilePen />}
             action={
               multiEditInput
-                ? `Making ${multiEditInput.edits.length} edits to`
-                : "Making edits"
+                ? t("tools.makingManyEditsTo", {
+                    count: multiEditInput.edits.length,
+                  })
+                : t("tools.makingEdits")
             }
             target={getFileToolDisplayTarget(multiEditInput?.file_path)}
             isShimmer={true}
@@ -529,8 +543,10 @@ export const FileToolsHandler = ({
               icon={<FilePen />}
               action={
                 isSuccess
-                  ? `Successfully applied ${multiEditInput.edits.length} edits`
-                  : "Failed to apply edits"
+                  ? t("tools.successfullyAppliedEdits", {
+                      count: multiEditInput.edits.length,
+                    })
+                  : t("tools.failedApplyEdits")
               }
               target={getFileToolDisplayTarget(multiEditInput.file_path)}
             />
@@ -544,7 +560,10 @@ export const FileToolsHandler = ({
           <ToolBlock
             key={toolCallId}
             icon={<FilePen />}
-            action={errorLabel("Failed to apply edits", "Stopped editing")}
+            action={errorLabel(
+              t("tools.failedApplyEdits"),
+              t("tools.stoppedEditing"),
+            )}
             target={getFileToolDisplayTarget(multiEditInput.file_path)}
           />
         );

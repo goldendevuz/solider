@@ -42,6 +42,7 @@ import { hasRestageableLocalDesktopAttachments } from "@/lib/utils/local-attachm
 import { isPastedTextAttachmentAvailableInMode } from "@/lib/utils/pasted-text-attachments";
 import { sanitizeForConvexValue } from "@/lib/db/convex-value-sanitizer";
 import { reconcileSidebarContentAfterRegeneration } from "@/lib/utils/sidebar-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { v4 as uuidv4 } from "uuid";
 import { captureAuthenticatedEvent } from "@/lib/analytics/client";
 import {
@@ -125,6 +126,7 @@ export const useChatHandlers = ({
   resetAutoContinueCount,
   sendDisabledReason,
 }: UseChatHandlersProps) => {
+  const { locale } = useI18n();
   const { setIsAutoResuming } = useDataStreamDispatch();
   const sendDisabledReasonRef = useCommittedRef(sendDisabledReason);
   const {
@@ -766,6 +768,7 @@ export const useChatHandlers = ({
       const nextSidebarContent = reconcileSidebarContentAfterRegeneration(
         remainingMessages,
         currentSidebarContent,
+        locale,
       );
 
       if (!nextSidebarContent) {

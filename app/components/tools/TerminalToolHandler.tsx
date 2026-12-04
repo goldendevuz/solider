@@ -15,6 +15,7 @@ import {
   type ShellToolOutput,
 } from "./shell-tool-utils";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   getAgentAutoReviewDisplayState,
   getStreamedAgentAutoReviewLifecycle,
@@ -58,6 +59,7 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
   status,
   precomputedStreamingOutput,
 }: TerminalToolHandlerProps) {
+  const { t, locale } = useI18n();
   const { toolCallId, state, input, output, errorText } = part;
 
   // Support both legacy run_terminal_cmd and new shell tool input shapes
@@ -107,6 +109,7 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
   });
   const autoReviewDisplay = getAgentAutoReviewDisplayState(
     autoReviewLifecycleDisplay,
+    locale,
   );
 
   const executionPhase = getTerminalExecutionPhase({
@@ -136,6 +139,7 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
           : undefined,
         legacyCommand: !isShellTool ? terminalInput?.command : undefined,
         executionPhase,
+        locale,
       }),
     [
       isShellTool,
@@ -150,6 +154,7 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
       terminalInput?.is_background,
       terminalInput?.command,
       executionPhase,
+      locale,
     ],
   );
 
@@ -182,7 +187,7 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={<Terminal />}
-          action="Generating command"
+          action={t("tools.generatingCommand")}
           isShimmer={true}
         />
       );
@@ -208,11 +213,11 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
           key={toolCallId}
           approvalId={part.approval?.id}
           toolCallId={toolCallId}
-          title="Allow Solider to run this terminal command?"
+          title={t("tools.terminalApprovalTitle")}
           target={blockTarget}
           justification={terminalInput?.justification}
           prefixRule={terminalInput?.prefix_rule}
-          detail="Approve to continue, or deny to stop this command."
+          detail={t("tools.terminalApprovalDetail")}
           kind="terminal"
           operation="terminal_execute"
           autoReview={autoReview}
@@ -221,7 +226,8 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
             const display = getToolApprovalDisplayState({
               sendState,
               approvedAction: blockAction(true),
-              deniedAction: "Command denied",
+              deniedAction: t("tools.commandDenied"),
+              locale,
             });
 
             return (
@@ -260,8 +266,8 @@ export const TerminalToolHandler = memo(function TerminalToolHandler({
           icon={<Terminal />}
           action={
             isStoppedByUser
-              ? "Stopped command"
-              : getTerminalFailureAction(errorText, shellAction)
+              ? t("tools.stoppedCommand")
+              : getTerminalFailureAction(errorText, shellAction, locale)
           }
           target={blockTarget}
           isClickable={!!sidebarContent}

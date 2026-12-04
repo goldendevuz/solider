@@ -12,6 +12,8 @@ import {
   type AgentAutoReviewSummary,
   type AgentToolApprovalOperation,
 } from "@/types";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 type ToolApprovalControlsProps = {
   approvalId?: string;
@@ -124,12 +126,16 @@ export const useAgentAutoReviewLifecycleDisplay = ({
 
 export const getAgentAutoReviewDisplayState = (
   display: AgentAutoReviewLifecycle["status"] | undefined,
+  locale: Locale = DEFAULT_LOCALE,
 ): { action: string; isShimmer: boolean } | undefined => {
   switch (display) {
     case "reviewing":
-      return { action: "Reviewing", isShimmer: false };
+      return { action: translate(locale, "tools.reviewing"), isShimmer: false };
     case "needs_approval":
-      return { action: "Needs your approval", isShimmer: false };
+      return {
+        action: translate(locale, "tools.needsYourApproval"),
+        isShimmer: false,
+      };
     default:
       return undefined;
   }
@@ -174,20 +180,25 @@ export function getToolApprovalDisplayState({
   sendState,
   approvedAction,
   deniedAction,
+  locale = DEFAULT_LOCALE,
 }: {
   sendState: AgentApprovalSendState;
   approvedAction: string;
   deniedAction: string;
+  locale?: Locale;
 }) {
   switch (sendState) {
     case "sending":
-      return { action: "Approving", isShimmer: true };
+      return { action: translate(locale, "tools.approving"), isShimmer: true };
     case "approved":
       return { action: approvedAction, isShimmer: true };
     case "denied":
       return { action: deniedAction, isShimmer: false };
     default:
-      return { action: "Awaiting approval", isShimmer: false };
+      return {
+        action: translate(locale, "tools.awaitingApproval"),
+        isShimmer: false,
+      };
   }
 }
 

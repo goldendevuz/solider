@@ -5,6 +5,7 @@ import { CircleAlert, ShieldAlert } from "lucide-react";
 import ToolBlock from "@/components/ui/tool-block";
 import { isSidebarToolError, type SidebarToolError } from "@/types/chat";
 import { useToolSidebar } from "@/app/hooks/useToolSidebar";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { createToolInputErrorContent } from "@/lib/chat/tool-error-display";
 
 export function ToolErrorBlock({
@@ -16,7 +17,10 @@ export function ToolErrorBlock({
   onOpen: () => void;
   onKeyDown?: KeyboardEventHandler;
 }) {
-  const isFinding = content.toolName === "Vulnerability report";
+  const { t } = useI18n();
+  const isFinding =
+    content.toolName === t("tools.toolNameVulnerabilityReport") ||
+    content.toolName === "Vulnerability report";
 
   return (
     <ToolBlock
@@ -28,11 +32,13 @@ export function ToolErrorBlock({
         )
       }
       action={content.action}
-      target="View details"
+      target={t("tools.viewDetails")}
       isClickable
       onClick={onOpen}
       onKeyDown={onKeyDown}
-      ariaLabel={`Open ${content.toolName.toLowerCase()} error details`}
+      ariaLabel={t("tools.openErrorDetailsAria", {
+        toolName: content.toolName.toLowerCase(),
+      })}
     />
   );
 }
@@ -67,9 +73,16 @@ export const ToolValidationErrorHandler = memo(
     toolCallId: string;
     errorText?: unknown;
   }) {
+    const { locale } = useI18n();
     const content = useMemo(
-      () => createToolInputErrorContent({ toolType, toolCallId, errorText }),
-      [errorText, toolCallId, toolType],
+      () =>
+        createToolInputErrorContent({
+          toolType,
+          toolCallId,
+          errorText,
+          locale,
+        }),
+      [errorText, locale, toolCallId, toolType],
     );
     return <ToolErrorHandler content={content} />;
   },

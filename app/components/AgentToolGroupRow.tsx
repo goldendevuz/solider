@@ -32,6 +32,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { useScrollPreservation } from "@/components/ai-elements/worked-for";
+import { useI18n } from "@/app/contexts/I18nContext";
 import type { ChatMessage, ChatStatus } from "@/types";
 import type { FileDetails } from "@/types/file";
 import { AgentActivityRow } from "./AgentActivityRow";
@@ -104,6 +105,7 @@ export const AgentToolGroupRow = memo(function AgentToolGroupRow({
   summary,
   terminalChunksByToolCallId,
 }: AgentToolGroupRowProps) {
+  const { t } = useI18n();
   const collapsible = settled && activities.length > 1;
   // Runs observed live stay expanded until they settle; runs that mount
   // already settled (history, reload, replay) start folded.
@@ -213,7 +215,7 @@ export const AgentToolGroupRow = memo(function AgentToolGroupRow({
           <button
             ref={triggerRef}
             type="button"
-            aria-label={`${summary}. ${hasFailure ? "Some tools failed. " : ""}${isOpen ? "Hide" : "Show"} tool details`}
+            aria-label={`${summary}. ${hasFailure ? `${t("tools.groupSomeToolsFailed")} ` : ""}${isOpen ? t("tools.hideToolDetails") : t("tools.showToolDetails")}`}
             data-entering={headerEntering ? "true" : undefined}
             onClick={handleClick}
             onKeyDown={handleKeyDown}

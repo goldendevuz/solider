@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom";
 import { describe, expect, it, jest } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/app/hooks/useToolSidebar", () => ({
   useToolSidebar: () => ({
@@ -28,7 +30,9 @@ describe("WebToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Searched web")).toBeInTheDocument();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.searchedWeb")),
+    ).toBeInTheDocument();
     expect(screen.getByText("fallback query")).toBeInTheDocument();
   });
 });

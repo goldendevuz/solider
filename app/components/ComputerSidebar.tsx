@@ -362,7 +362,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
   onBrowserContinue,
   onTakeoverRequestConsumed,
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const computerSidebarOverlay = useComputerSidebarOverlay();
   const [isExpanded, setIsExpanded] = useState(false);
   const isFullscreen = isExpanded && !computerSidebarOverlay;
@@ -569,9 +569,9 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
     (isProxy && resolvedProxy) ||
     sidebarContent;
 
-  const actionText = getActionText(displayContent);
-  const toolName = getToolName(displayContent);
-  const displayTarget = getDisplayTarget(displayContent);
+  const actionText = getActionText(displayContent, locale);
+  const toolName = getToolName(displayContent, locale);
+  const displayTarget = getDisplayTarget(displayContent, locale);
   const headerTitle = isFinding
     ? t("computerSidebar.finding")
     : isToolError
@@ -1362,7 +1362,7 @@ const SubagentComputerSidebar = ({
   origin: SidebarSubagentOrigin;
   sidebarContent: SidebarContent;
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const run = useQuery(api.subagents.getOwned, {
     subagentId: origin.subagentId,
   });
@@ -1402,8 +1402,8 @@ const SubagentComputerSidebar = ({
       : saved;
   }, [hasPersistedAssistant, liveMessage, origin.subagentId, persisted]);
   const parentToolExecutions = useMemo(
-    () => extractAllSidebarContent(parentMessages),
-    [parentMessages],
+    () => extractAllSidebarContent(parentMessages, locale),
+    [locale, parentMessages],
   );
 
   const navigateWithinSubagent = useCallback(

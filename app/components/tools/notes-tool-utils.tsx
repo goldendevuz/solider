@@ -1,4 +1,6 @@
 import { StickyNote, List, Pencil, Trash2 } from "lucide-react";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate, type MessageKey } from "@/lib/i18n/translate";
 
 export type NotesToolName =
   | "create_note"
@@ -24,53 +26,47 @@ export const getNotesIcon = (toolName: NotesToolName, className?: string) => {
   }
 };
 
+const STREAMING_ACTION_KEYS: Record<NotesToolName, MessageKey> = {
+  create_note: "tools.creatingNote",
+  list_notes: "tools.listingNotes",
+  update_note: "tools.updatingNote",
+  delete_note: "tools.deletingNote",
+};
+
+const FAILED_ACTION_KEYS: Record<NotesToolName, MessageKey> = {
+  create_note: "tools.failedCreateNote",
+  list_notes: "tools.failedListNotes",
+  update_note: "tools.failedUpdateNote",
+  delete_note: "tools.failedDeleteNote",
+};
+
+const COMPLETED_ACTION_KEYS: Record<NotesToolName, MessageKey> = {
+  create_note: "tools.createdNote",
+  list_notes: "tools.listedNotes",
+  update_note: "tools.updatedNote",
+  delete_note: "tools.deletedNote",
+};
+
 export const getNotesStreamingActionText = (
   toolName: NotesToolName,
-): string => {
-  switch (toolName) {
-    case "create_note":
-      return "Creating note";
-    case "list_notes":
-      return "Listing notes";
-    case "update_note":
-      return "Updating note";
-    case "delete_note":
-      return "Deleting note";
-    default:
-      return "Processing note";
-  }
-};
+  locale: Locale = DEFAULT_LOCALE,
+): string => translate(locale, STREAMING_ACTION_KEYS[toolName] ?? "tools.processingNote");
 
 export const getNotesActionText = (
   toolName: NotesToolName,
   isFailure = false,
+  locale: Locale = DEFAULT_LOCALE,
 ): string => {
   if (isFailure) {
-    switch (toolName) {
-      case "create_note":
-        return "Failed to create note";
-      case "list_notes":
-        return "Failed to list notes";
-      case "update_note":
-        return "Failed to update note";
-      case "delete_note":
-        return "Failed to delete note";
-      default:
-        return "Note action failed";
-    }
+    return translate(
+      locale,
+      FAILED_ACTION_KEYS[toolName] ?? "tools.noteActionFailed",
+    );
   }
-  switch (toolName) {
-    case "create_note":
-      return "Created note";
-    case "list_notes":
-      return "Listed notes";
-    case "update_note":
-      return "Updated note";
-    case "delete_note":
-      return "Deleted note";
-    default:
-      return "Note action";
-  }
+  return translate(
+    locale,
+    COMPLETED_ACTION_KEYS[toolName] ?? "tools.noteAction",
+  );
 };
 
 export const getNotesActionType = (

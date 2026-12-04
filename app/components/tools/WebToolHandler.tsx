@@ -5,6 +5,7 @@ import type { ChatStatus, SidebarWebSearch, WebSearchResult } from "@/types";
 import { isSidebarWebSearch } from "@/types/chat";
 import { useToolSidebar } from "../../hooks/useToolSidebar";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface WebSearchInput {
   queries?: string[];
@@ -55,6 +56,7 @@ export const WebToolHandler = memo(function WebToolHandler({
   part,
   status,
 }: WebToolHandlerProps) {
+  const { t } = useI18n();
   const { toolCallId, toolName, type, state, input, output, errorText } = part;
   const isStoppedByUser = isUserStoppedToolError(errorText);
 
@@ -71,10 +73,12 @@ export const WebToolHandler = memo(function WebToolHandler({
 
   const getAction = useCallback(
     (isCompleted = false) => {
-      const action = isOpenUrl ? "Opening URL" : "Searching web";
-      return isCompleted ? action.replace("ing", "ed") : action;
+      if (isOpenUrl) {
+        return t(isCompleted ? "tools.openedUrl" : "tools.openingUrl");
+      }
+      return t(isCompleted ? "tools.searchedWeb" : "tools.searchingWeb");
     },
-    [isOpenUrl],
+    [isOpenUrl, t],
   );
 
   const target = useMemo(() => {
@@ -200,15 +204,15 @@ export const WebToolHandler = memo(function WebToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={icon}
-          action={
+          action={t(
             isOpenUrl
               ? isStoppedByUser
-                ? "Stopped opening URL"
-                : "Failed to open URL"
+                ? "tools.stoppedOpeningUrl"
+                : "tools.failedOpenUrl"
               : isStoppedByUser
-                ? "Stopped searching web"
-                : "Search failed"
-          }
+                ? "tools.stoppedSearchingWeb"
+                : "tools.searchFailed",
+          )}
           target={target}
         />
       );

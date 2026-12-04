@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { ChatInput } from "@/app/components/ChatInput";
 import { upsertDraft } from "@/lib/utils/client-storage";
 import { formatTaskTitle } from "@/app/utils/task-ui-copy";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 // Desktop wrapper component that connects ComputerSidebarBase to SharedChatContext
 function SharedComputerSidebarDesktop({
@@ -97,6 +98,7 @@ type SharedSnapshot = {
 };
 
 export function SharedChatView({ shareId }: SharedChatViewProps) {
+  const { t } = useI18n();
   const isMobile = useIsMobile();
   const { user, loading: authLoading } = useAuth();
   const { chatSidebarOpen, setChatSidebarOpen } = useGlobalState();
@@ -199,10 +201,11 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4 max-w-md text-center p-6">
           <AlertCircle className="h-12 w-12 text-muted-foreground" />
-          <h1 className="text-2xl font-semibold">Invalid share link</h1>
+          <h1 className="text-2xl font-semibold">
+            {t("tools.sharedInvalidLinkTitle")}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            This share link appears to be malformed. Please check the URL and
-            try again.
+            {t("tools.sharedInvalidLinkDesc")}
           </p>
         </div>
       </div>
@@ -216,7 +219,7 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
-            Loading shared task...
+            {t("tools.sharedLoading")}
           </p>
         </div>
       </div>
@@ -229,10 +232,11 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4 max-w-md text-center p-6">
           <AlertCircle className="h-12 w-12 text-muted-foreground" />
-          <h1 className="text-2xl font-semibold">Task not found</h1>
+          <h1 className="text-2xl font-semibold">
+            {t("tools.sharedNotFoundTitle")}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            This shared task doesn&apos;t exist or is no longer available. It
-            may have been unshared by the owner.
+            {t("tools.sharedNotFoundDesc")}
           </p>
         </div>
       </div>

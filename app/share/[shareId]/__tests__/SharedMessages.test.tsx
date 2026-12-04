@@ -3,6 +3,8 @@ import { describe, it, expect } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
 import { SharedMessages } from "../SharedMessages";
 import { SharedChatProvider } from "../SharedChatContext";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 // Wrapper component to provide context
 const renderWithContext = (ui: React.ReactElement) => {
@@ -18,7 +20,7 @@ describe("SharedMessages", () => {
         <SharedMessages messages={[]} shareDate={mockShareDate} />,
       );
       expect(
-        screen.getByText("No messages in this conversation"),
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.sharedEmpty")),
       ).toBeInTheDocument();
     });
   });
@@ -38,9 +40,7 @@ describe("SharedMessages", () => {
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
       expect(
-        screen.getByText(
-          "This is a copy of a conversation between Solider & Anonymous.",
-        ),
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.sharedNotice")),
       ).toBeInTheDocument();
     });
   });
@@ -84,7 +84,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Uploaded a file")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.uploadedFile")),
+      ).toBeInTheDocument();
     });
 
     it("should show placeholder for uploaded image", () => {
@@ -100,7 +102,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Uploaded an image")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.uploadedImage")),
+      ).toBeInTheDocument();
     });
   });
 
@@ -124,7 +128,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Executed")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.shellExecuted")),
+      ).toBeInTheDocument();
       expect(screen.getByText("ls -la")).toBeInTheDocument();
     });
 
@@ -158,7 +164,14 @@ describe("SharedMessages", () => {
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
 
-      expect(screen.getByText("Shared 1 of 2 files")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          translate(DEFAULT_LOCALE, "tools.sharedPartialFiles", {
+            count: 1,
+            total: 2,
+          }),
+        ),
+      ).toBeInTheDocument();
       expect(screen.getByText("server.zip")).toBeInTheDocument();
       expect(screen.queryByText("client.zip")).not.toBeInTheDocument();
     });
@@ -184,7 +197,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Read")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.read")),
+      ).toBeInTheDocument();
       expect(screen.getByText("/path/to/file.txt")).toBeInTheDocument();
     });
 
@@ -207,7 +222,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Successfully wrote")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.wrote")),
+      ).toBeInTheDocument();
       expect(screen.getByText("/path/to/new-file.js")).toBeInTheDocument();
     });
 
@@ -230,7 +247,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Successfully edited")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.successfullyEdited")),
+      ).toBeInTheDocument();
       expect(screen.getByText("/path/to/edited.ts")).toBeInTheDocument();
     });
   });
@@ -255,7 +274,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Searched web")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.searchedWeb")),
+      ).toBeInTheDocument();
       expect(
         screen.getByText("best practices for testing"),
       ).toBeInTheDocument();
@@ -283,7 +304,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Searched web")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.searchedWeb")),
+      ).toBeInTheDocument();
       expect(screen.getByText("fallback shared query")).toBeInTheDocument();
     });
   });
@@ -307,7 +330,9 @@ describe("SharedMessages", () => {
       renderWithContext(
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
-      expect(screen.getByText("Updated todos")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.updatedTodos")),
+      ).toBeInTheDocument();
     });
   });
 
@@ -336,7 +361,9 @@ describe("SharedMessages", () => {
         <SharedMessages messages={messages} shareDate={mockShareDate} />,
       );
       expect(screen.getByText("I'll help you with that.")).toBeInTheDocument();
-      expect(screen.getByText("Read")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.read")),
+      ).toBeInTheDocument();
       expect(screen.getByText("Here's what I found.")).toBeInTheDocument();
     });
 
@@ -359,7 +386,9 @@ describe("SharedMessages", () => {
       expect(
         screen.getByText("Here's the document you requested"),
       ).toBeInTheDocument();
-      expect(screen.getByText("Uploaded a file")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.uploadedFile")),
+      ).toBeInTheDocument();
     });
   });
 });

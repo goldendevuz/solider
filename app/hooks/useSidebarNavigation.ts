@@ -6,6 +6,7 @@ import {
   type Message,
 } from "@/lib/utils/sidebar-utils";
 import type { SidebarContent } from "@/types/chat";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface UseSidebarNavigationProps {
   messages: Message[];
@@ -21,9 +22,10 @@ export const useSidebarNavigation = ({
   sidebarContent,
   onNavigate,
 }: UseSidebarNavigationProps) => {
+  const { locale } = useI18n();
   const toolExecutions = useMemo(
-    () => extractAllSidebarContent(messages),
-    [messages],
+    () => extractAllSidebarContent(messages, locale),
+    [locale, messages],
   );
 
   const currentIndex = useMemo(() => {

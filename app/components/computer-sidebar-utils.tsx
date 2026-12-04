@@ -31,9 +31,11 @@ import {
   isInteractiveShellAction,
 } from "./tools/shell-tool-utils";
 import {
-  PROXY_ACTION_LABELS,
-  PROXY_COMPLETED_LABELS,
+  getProxyActionLabel,
+  getProxyCompletedLabel,
 } from "./tools/ProxyToolHandler";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 // ---------------------------------------------------------------------------
 // Generic helpers
@@ -102,47 +104,58 @@ export function getLanguageFromPath(filePath: string): string {
 // Sidebar metadata helpers (action text, icon, tool name, display target)
 // ---------------------------------------------------------------------------
 
-export function getActionText(content: SidebarContent): string {
+export function getActionText(
+  content: SidebarContent,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   if (isSidebarFile(content)) {
     if (content.isExecuting) {
       const streamingActionMap = {
-        viewing: "Viewing",
-        reading: "Reading",
-        creating: "Creating",
-        editing: "Editing",
-        writing: "Writing to",
-        searching: "Searching",
-        appending: "Appending to",
+        viewing: translate(locale, "tools.viewing"),
+        reading: translate(locale, "tools.reading"),
+        creating: translate(locale, "tools.creating"),
+        editing: translate(locale, "tools.editing"),
+        writing: translate(locale, "tools.writingTo"),
+        searching: translate(locale, "tools.searching"),
+        appending: translate(locale, "tools.appendingTo"),
       };
       return streamingActionMap[content.action || "reading"];
     }
     const completedActionMap = {
-      viewing: "Viewed",
-      reading: "Read",
-      creating: "Successfully wrote",
-      editing: "Successfully edited",
-      writing: "Successfully wrote",
-      searching: "Search results",
-      appending: "Successfully appended to",
+      viewing: translate(locale, "tools.viewed"),
+      reading: translate(locale, "tools.read"),
+      creating: translate(locale, "tools.wrote"),
+      editing: translate(locale, "tools.successfullyEdited"),
+      writing: translate(locale, "tools.wrote"),
+      searching: translate(locale, "tools.searchResults"),
+      appending: translate(locale, "tools.appended"),
     };
     return completedActionMap[content.action || "reading"];
   }
 
   if (isSidebarProxy(content)) {
     if (content.isExecuting) {
-      return PROXY_ACTION_LABELS[content.proxyAction] || "Proxying";
+      return getProxyActionLabel(content.proxyAction, locale);
     }
-    return PROXY_COMPLETED_LABELS[content.proxyAction] || "Executed";
+    return getProxyCompletedLabel(
+      content.proxyAction,
+      locale,
+      "tools.shellExecuted",
+    );
   }
 
   if (isSidebarTerminal(content)) {
-    if (content.executionPhase === "stopped") return "Stopped command";
-    if (content.executionPhase === "reviewing") return "Reviewing";
+    if (content.executionPhase === "stopped") {
+      return translate(locale, "tools.stoppedCommand");
+    }
+    if (content.executionPhase === "reviewing") {
+      return translate(locale, "tools.reviewing");
+    }
     if (content.executionPhase === "awaiting_approval") {
-      return "Awaiting approval";
+      return translate(locale, "tools.awaitingApproval");
     }
     if (content.executionPhase === "failed") {
-      return getTerminalFailureAction(undefined, content.shellAction);
+      return getTerminalFailureAction(undefined, content.shellAction, locale);
     }
     return getShellActionLabel({
       isShellTool: !!content.shellAction,
@@ -151,49 +164,61 @@ export function getActionText(content: SidebarContent): string {
       interactive: content.isInteractive,
       isBackground: content.isBackground,
       exitCode: content.exitCode,
+      locale,
     });
   }
 
   if (isSidebarWebSearch(content)) {
-    return content.isSearching ? "Searching web" : "Search results";
+    return translate(
+      locale,
+      content.isSearching ? "tools.searchingWeb" : "tools.searchResults",
+    );
   }
 
   if (isSidebarNotes(content)) {
     if (content.isExecuting) {
       const streamingActionMap = {
-        create: "Creating note",
-        list: "Listing notes",
-        update: "Updating note",
-        delete: "Deleting note",
+        create: translate(locale, "tools.creatingNote"),
+        list: translate(locale, "tools.listingNotes"),
+        update: translate(locale, "tools.updatingNote"),
+        delete: translate(locale, "tools.deletingNote"),
       };
       return streamingActionMap[content.action];
     }
     const completedActionMap = {
-      create: "Created note",
-      list: "Notes",
-      update: "Updated note",
-      delete: "Deleted note",
+      create: translate(locale, "tools.createdNote"),
+      list: translate(locale, "tools.toolNameNotes"),
+      update: translate(locale, "tools.updatedNote"),
+      delete: translate(locale, "tools.deletedNote"),
     };
     return completedActionMap[content.action];
   }
 
-  if (isSidebarFinding(content)) return "Saved finding";
+  if (isSidebarFinding(content)) {
+    return translate(locale, "tools.savedReport");
+  }
 
-  if (isSidebarToolError(content)) return "Needs attention";
+  if (isSidebarToolError(content)) {
+    return translate(locale, "tools.needsAttention");
+  }
 
   if (isSidebarSharedFiles(content)) {
     if (content.isExecuting) {
       const ready = content.files.length;
       const total = content.requestedPaths.length;
       return ready > 0
-        ? `Sharing files (${ready}/${total})`
-        : "Preparing files";
+        ? translate(locale, "tools.sharingFilesProgress", { ready, total })
+        : translate(locale, "tools.preparingFiles");
     }
     const count = content.files.length;
-    return `Shared ${count} file${count !== 1 ? "s" : ""}`;
+    return translate(
+      locale,
+      count === 1 ? "tools.sharedOneFile" : "tools.sharedManyFiles",
+      { count },
+    );
   }
 
-  return "Unknown action";
+  return translate(locale, "tools.unknownAction");
 }
 
 const iconClass = "w-5 h-5 text-muted-foreground";
@@ -224,26 +249,48 @@ export function getSidebarIcon(content: SidebarContent): React.ReactNode {
   return <Edit className={iconClass} />;
 }
 
-export function getToolName(content: SidebarContent): string {
+export function getToolName(
+  content: SidebarContent,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   if (isSidebarFile(content)) {
-    if (content.action === "viewing") return "Viewer";
-    return content.action === "searching" ? "File Search" : "Editor";
+    if (content.action === "viewing") {
+      return translate(locale, "tools.toolRoleViewer");
+    }
+    return translate(
+      locale,
+      content.action === "searching"
+        ? "tools.toolRoleFileSearch"
+        : "tools.toolRoleEditor",
+    );
   }
-  if (isSidebarProxy(content)) return "Proxy";
+  if (isSidebarProxy(content)) return translate(locale, "computerSidebar.proxy");
   if (isSidebarTerminal(content)) {
     const interactive =
       content.session || isInteractiveShellAction(content.shellAction);
-    return interactive ? "Interactive Terminal" : "Terminal";
+    return translate(
+      locale,
+      interactive ? "tools.toolRoleInteractiveTerminal" : "tools.toolNameTerminal",
+    );
   }
-  if (isSidebarWebSearch(content)) return "Search";
-  if (isSidebarNotes(content)) return "Notes";
-  if (isSidebarFinding(content)) return "Findings";
+  if (isSidebarWebSearch(content)) {
+    return translate(locale, "computerSidebar.search");
+  }
+  if (isSidebarNotes(content)) return translate(locale, "computerSidebar.notes");
+  if (isSidebarFinding(content)) {
+    return translate(locale, "tools.toolRoleFindings");
+  }
   if (isSidebarToolError(content)) return content.toolName;
-  if (isSidebarSharedFiles(content)) return "Downloads";
-  return "Tool";
+  if (isSidebarSharedFiles(content)) {
+    return translate(locale, "tools.toolRoleDownloads");
+  }
+  return translate(locale, "tools.defaultToolName");
 }
 
-export function getDisplayTarget(content: SidebarContent): string {
+export function getDisplayTarget(
+  content: SidebarContent,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   if (isSidebarFile(content)) {
     return content.path.split("/").pop() || content.path;
   }
@@ -264,7 +311,13 @@ export function getDisplayTarget(content: SidebarContent): string {
   if (isSidebarWebSearch(content)) return content.query;
   if (isSidebarNotes(content)) {
     if (content.action === "list") {
-      return `${content.totalCount} note${content.totalCount !== 1 ? "s" : ""}`;
+      return translate(
+        locale,
+        content.totalCount === 1
+          ? "tools.notesCountOne"
+          : "tools.notesCountMany",
+        { count: content.totalCount },
+      );
     }
     return content.affectedTitle || "";
   }

@@ -14,6 +14,7 @@ import {
   createReportToolFailureContent,
   isToolInputValidationError,
 } from "@/lib/chat/tool-error-display";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type ReportToolName =
   "list_reports" | "get_report" | "update_vulnerability_report";
@@ -27,6 +28,7 @@ export const ReportToolHandler = memo(function ReportToolHandler({
   status: ChatStatus;
   toolName: ReportToolName;
 }) {
+  const { t, locale } = useI18n();
   const { toolCallId = "", state, output, errorText } = part;
   const result = output?.result ?? output;
   const operation =
@@ -35,12 +37,13 @@ export const ReportToolHandler = memo(function ReportToolHandler({
       : toolName === "get_report"
         ? "get"
         : "update";
-  const working =
+  const working = t(
     operation === "list"
-      ? "Listing saved reports"
+      ? "tools.listingSavedReports"
       : operation === "get"
-        ? "Reading vulnerability report"
-        : "Updating vulnerability report";
+        ? "tools.readingVulnReport"
+        : "tools.updatingVulnReport",
+  );
   if (state === "input-streaming" || state === "input-available")
     return status === "streaming" ? (
       <ToolBlock
@@ -68,6 +71,7 @@ export const ReportToolHandler = memo(function ReportToolHandler({
           operation,
           reason:
             result?.validation_kind === "evidence" ? "evidence" : result?.error,
+          locale,
         })}
       />
     );
@@ -78,12 +82,17 @@ export const ReportToolHandler = memo(function ReportToolHandler({
       <div className="space-y-2">
         <ToolBlock
           icon={<FileSearch aria-hidden="true" />}
-          action={`Listed ${reports.length} saved ${reports.length === 1 ? "report" : "reports"}`}
-          target="Current chat"
+          action={t(
+            reports.length === 1
+              ? "tools.listedSavedReportsOne"
+              : "tools.listedSavedReportsMany",
+            { count: reports.length },
+          )}
+          target={t("tools.currentChat")}
         />
         {reports.length > 0 && (
           <ul
-            aria-label="Reports in this chat"
+            aria-label={t("tools.reportsInChatAria")}
             className="space-y-2 rounded-lg border border-border p-3 text-sm"
           >
             {reports.map((report: any) => (
@@ -106,7 +115,7 @@ export const ReportToolHandler = memo(function ReportToolHandler({
         )}
         {result.is_done === false && (
           <p className="text-xs text-muted-foreground">
-            More reports are available in this chat.
+            {t("tools.moreReportsAvailable")}
           </p>
         )}
       </div>
@@ -122,13 +131,17 @@ export const ReportToolHandler = memo(function ReportToolHandler({
   )
     return (
       <ToolErrorHandler
-        content={createReportToolFailureContent({ toolCallId, operation })}
+        content={createReportToolFailureContent({
+          toolCallId,
+          operation,
+          locale,
+        })}
       />
     );
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">
-        {operation === "get" ? "Saved report" : "Report updated"}
+        {t(operation === "get" ? "tools.savedReport" : "tools.reportUpdated")}
       </p>
       <SavedFindingCard output={report} toolCallId={toolCallId} />
     </div>

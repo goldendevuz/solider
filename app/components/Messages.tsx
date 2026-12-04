@@ -282,6 +282,7 @@ export const Messages = ({
   anchorMessageId = null,
   contentInsetEndAdjustment = 0,
 }: MessagesProps) => {
+  const { locale } = useI18n();
   const { isAutoResuming } = useDataStreamState();
   // Prefetch and cache image URLs for better performance
   const { getCachedUrl, setCachedUrl } = useFileUrlCache(messages);
@@ -393,12 +394,14 @@ export const Messages = ({
       lastAssistantMessageIndex,
       expandedAgentMessageIds,
       restoredAgentMessageIds,
+      locale,
     });
   }, [
     chatId,
     expandedAgentMessageIds,
     isAutoResuming,
     lastAssistantMessageIndex,
+    locale,
     restoredAgentMessageState,
     status,
     visibleMessages,

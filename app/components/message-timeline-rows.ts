@@ -1,4 +1,5 @@
 import type { ChatMessage, ChatStatus } from "@/types";
+import type { Locale } from "@/lib/i18n/locales";
 import {
   projectAgentWorkParts,
   projectAgentWorkTimelineItems,
@@ -64,6 +65,7 @@ export type DeriveChatTimelineRowsOptions = {
   lastAssistantMessageIndex: number | undefined;
   expandedAgentMessageIds: ReadonlySet<string>;
   restoredAgentMessageIds?: ReadonlySet<string>;
+  locale?: Locale;
 };
 
 const EMPTY_MESSAGE_IDS: ReadonlySet<string> = new Set();
@@ -116,6 +118,7 @@ export function deriveChatTimelineRows({
   lastAssistantMessageIndex,
   expandedAgentMessageIds,
   restoredAgentMessageIds = EMPTY_MESSAGE_IDS,
+  locale,
 }: DeriveChatTimelineRowsOptions): ChatTimelineRow[] {
   const rows: ChatTimelineRow[] = [];
 
@@ -180,6 +183,7 @@ export function deriveChatTimelineRows({
       messageSettled: !isTiming,
       parts: message.parts,
       workPartIndexes,
+      locale,
     });
 
     rows.push({

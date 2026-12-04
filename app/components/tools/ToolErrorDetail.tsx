@@ -1,7 +1,11 @@
+"use client";
+
 import { AlertCircle, ArrowRight } from "lucide-react";
 import type { SidebarToolError } from "@/types/chat";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export function ToolErrorDetail({ content }: { content: SidebarToolError }) {
+  const { t } = useI18n();
   return (
     <div className="h-full overflow-y-auto bg-background font-sans">
       <div
@@ -15,7 +19,7 @@ export function ToolErrorDetail({ content }: { content: SidebarToolError }) {
           </div>
           <div className="min-w-0">
             <div className="text-xs font-medium uppercase tracking-wide text-destructive">
-              Needs attention
+              {t("tools.needsAttention")}
             </div>
             <h2 className="mt-1 text-base font-semibold text-foreground">
               {content.title}
@@ -28,13 +32,16 @@ export function ToolErrorDetail({ content }: { content: SidebarToolError }) {
             id="tool-error-what-happened"
             className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
           >
-            What happened
+            {t("tools.whatHappened")}
           </h3>
           <p className="mt-2 text-sm leading-6 text-foreground/85">
             {content.summary}
           </p>
           {content.issues && content.issues.length > 0 && (
-            <ul className="mt-3 space-y-2" aria-label="Fields to review">
+            <ul
+              className="mt-3 space-y-2"
+              aria-label={t("tools.fieldsToReviewAria")}
+            >
               {content.issues.map((issue) => (
                 <li
                   key={`${issue.field}-${issue.problem}`}
@@ -66,7 +73,7 @@ export function ToolErrorDetail({ content }: { content: SidebarToolError }) {
                 id="tool-error-next-step"
                 className="text-sm font-medium text-foreground"
               >
-                What to do next
+                {t("tools.whatToDoNext")}
               </h3>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">
                 {content.nextStep}
@@ -77,8 +84,7 @@ export function ToolErrorDetail({ content }: { content: SidebarToolError }) {
 
         {content.errorKind === "validation" && (
           <p className="text-xs leading-5 text-muted-foreground">
-            For your privacy, generated parameters and raw validation data are
-            not shown here.
+            {t("tools.validationPrivacyNote")}
           </p>
         )}
       </div>
