@@ -33,7 +33,7 @@ export function PublicPage({ page }: { page: PageKey }) {
     <div className="min-h-dvh bg-background text-foreground">
       <Header currentPath={currentPath} />
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
+        <h1 className="text-balance break-words text-2xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
           {content.title}
         </h1>
         <p className="mt-4 text-lg text-muted-foreground">
@@ -47,7 +47,9 @@ export function PublicPage({ page }: { page: PageKey }) {
         <div className="mt-12 space-y-10">
           {content.sections.map((section) => (
             <section key={section.heading} className="space-y-3">
-              <h2 className="text-xl font-semibold">{section.heading}</h2>
+              <h2 className="break-words text-xl font-semibold">
+                {section.heading}
+              </h2>
               {section.paragraphs?.map((paragraph) => (
                 <p
                   key={paragraph}

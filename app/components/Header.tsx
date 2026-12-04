@@ -72,21 +72,21 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
     <header
       ref={headerRef}
       className={cn(
-        "w-full px-6 max-sm:px-4 flex-shrink-0 bg-background",
+        "w-full px-6 max-lg:px-4 max-[360px]:px-3 flex-shrink-0 bg-background",
         menuOpen && "relative z-[70]",
       )}
     >
       {/* Desktop header */}
-      <div className="py-[10px] flex gap-10 items-center justify-between max-md:hidden">
+      <div className="py-[10px] flex gap-4 lg:gap-10 items-center justify-between max-md:hidden">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex shrink-0 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={t("header.home")}
         >
           <SoliderMark scale={0.15} />
           <span className="text-foreground text-xl font-semibold">Solider</span>
         </Link>
-        <div className="flex flex-1 gap-2 justify-between items-center">
+        <div className="flex flex-1 min-w-0 gap-2 justify-between items-center">
           {chatTitle ? (
             <div className="flex-1 text-center">
               <span className="text-foreground text-lg font-medium truncate">
@@ -123,7 +123,7 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
               })}
             </nav>
           )}
-          <div className="flex gap-2 items-center">
+          <div className="flex shrink-0 gap-1.5 lg:gap-2 items-center">
             <LanguageSwitcher />
             {!loading && !user && (
               <>
@@ -132,7 +132,7 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
                   onClick={() => navigateToAuth("/login")}
                   variant="default"
                   size="default"
-                  className="min-w-[74px] rounded-[10px]"
+                  className="min-w-[68px] lg:min-w-[74px] px-3 lg:px-4 rounded-[10px]"
                 >
                   {t("header.signIn")}
                 </Button>
@@ -141,7 +141,7 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
                   onClick={signUp}
                   variant="outline"
                   size="default"
-                  className="min-w-16 rounded-[10px]"
+                  className="min-w-14 lg:min-w-16 px-3 lg:px-4 rounded-[10px]"
                 >
                   {t("header.getStarted")}
                 </Button>
@@ -152,16 +152,18 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
       </div>
 
       {/* Mobile header */}
-      <div className="py-3 flex items-center justify-between md:hidden">
+      <div className="py-3 flex items-center justify-between gap-2 md:hidden">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={t("header.home")}
         >
           <SoliderMark scale={0.12} />
-          <span className="text-foreground text-lg font-semibold">Solider</span>
+          <span className="text-foreground text-base sm:text-lg font-semibold">
+            Solider
+          </span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!loading && !user && (
             <>
               <Button
@@ -169,7 +171,7 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
                 onClick={() => navigateToAuth("/login")}
                 variant="default"
                 size="sm"
-                className="rounded-[10px]"
+                className="px-2.5 text-xs sm:px-3 sm:text-sm max-[360px]:px-2 rounded-[10px]"
               >
                 {t("header.signIn")}
               </Button>
@@ -178,7 +180,7 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
                 onClick={signUp}
                 variant="outline"
                 size="sm"
-                className="rounded-[10px]"
+                className="px-2.5 text-xs sm:px-3 sm:text-sm max-[360px]:px-2 rounded-[10px]"
               >
                 {t("header.getStarted")}
               </Button>
@@ -188,7 +190,7 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
             type="button"
             variant="ghost"
             size="icon"
-            className="-mr-2 size-10"
+            className="-mr-1 size-9 sm:-mr-2 sm:size-10"
             aria-label={menuOpen ? t("header.closeNav") : t("header.openNav")}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"

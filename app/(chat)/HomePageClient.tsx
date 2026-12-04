@@ -58,7 +58,7 @@ const UnauthenticatedContent = () => {
   };
 
   return (
-    <div className="h-full bg-background flex flex-col overflow-y-auto">
+    <div className="h-full bg-background flex flex-col overflow-x-hidden overflow-y-auto">
       <div className="flex-shrink-0">
         <Header />
       </div>
@@ -69,7 +69,7 @@ const UnauthenticatedContent = () => {
           className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-muted/50 to-transparent"
         />
 
-        <section className="relative flex flex-col items-center px-6 pt-[10vh] pb-12">
+        <section className="relative flex flex-col items-center px-4 sm:px-6 pt-[10vh] pb-12">
           <ul className="mb-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium">
             {(
               [
@@ -87,8 +87,8 @@ const UnauthenticatedContent = () => {
             ))}
           </ul>
 
-          <div className="mb-6 flex flex-col items-center px-4 text-center">
-            <h1 className="text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl md:leading-[1.1]">
+          <div className="mb-6 flex flex-col items-center px-2 sm:px-4 text-center">
+            <h1 className="text-balance break-words text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-6xl md:leading-[1.1]">
               {t("landing.title")}
             </h1>
             <p className="mt-4 max-w-2xl text-balance text-lg text-muted-foreground md:text-xl">
@@ -124,7 +124,7 @@ const UnauthenticatedContent = () => {
               <p className="font-medium text-foreground">
                 {t("landing.exampleTitle")}
               </p>
-              <p className="mt-2 font-mono text-[13px] leading-relaxed text-muted-foreground">
+              <p className="mt-2 break-words font-mono text-[13px] leading-relaxed text-muted-foreground">
                 {t("landing.exampleQuery")}
                 <br />
                 {t("landing.exampleResult")}
@@ -133,7 +133,7 @@ const UnauthenticatedContent = () => {
           </div>
         </section>
 
-        <section className="relative mx-auto grid max-w-5xl gap-x-10 gap-y-8 px-6 pb-16 md:grid-cols-3">
+        <section className="relative mx-auto grid max-w-5xl gap-x-10 gap-y-8 px-4 sm:px-6 pb-16 md:grid-cols-3">
           {FEATURES.map(({ title, body }) => (
             <article key={title} className="border-t border-border pt-4">
               <h2 className="text-base font-semibold text-foreground">
