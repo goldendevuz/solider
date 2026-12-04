@@ -9,6 +9,8 @@ import {
   type AgentToolGroupTimelineRow,
 } from "../message-timeline-rows";
 import type { ChatMessage } from "@/types";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const agentMessage = (
   parts: ChatMessage["parts"],
@@ -288,7 +290,7 @@ describe("deriveChatTimelineRows", () => {
       id: expectedId,
       restored: false,
       settled: true,
-      summary: "Read files",
+      summary: `${translate(DEFAULT_LOCALE, "tools.summaryReadMany").charAt(0).toUpperCase()}${translate(DEFAULT_LOCALE, "tools.summaryReadMany").slice(1)}`,
     });
   });
 
@@ -408,7 +410,7 @@ describe("deriveChatTimelineRows", () => {
     expect(group).toMatchObject({
       restored: false,
       settled: true,
-      summary: "Read a file, ran a command",
+      summary: `${translate(DEFAULT_LOCALE, "tools.summaryReadOne").charAt(0).toUpperCase()}${translate(DEFAULT_LOCALE, "tools.summaryReadOne").slice(1)}, ${translate(DEFAULT_LOCALE, "tools.summaryCommandOne")}`,
     });
     expect(group?.activities).toHaveLength(2);
   });
@@ -473,7 +475,7 @@ describe("deriveChatTimelineRows", () => {
       "message",
     ]);
     expect(rows.find((row) => row.kind === "agent-tool-group")).toMatchObject({
-      summary: "Read a file, ran a command",
+      summary: `${translate(DEFAULT_LOCALE, "tools.summaryReadOne").charAt(0).toUpperCase()}${translate(DEFAULT_LOCALE, "tools.summaryReadOne").slice(1)}, ${translate(DEFAULT_LOCALE, "tools.summaryCommandOne")}`,
       activities: expect.arrayContaining([
         expect.objectContaining({ id: "tool:shell-1" }),
       ]),

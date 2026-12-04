@@ -9,6 +9,7 @@ import {
 } from "@/types/chat";
 import type { FileDetails } from "@/types/file";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface TerminalFilesPart {
   toolCallId: string;
@@ -39,6 +40,7 @@ export const GetTerminalFilesHandler = memo(function GetTerminalFilesHandler({
   status,
   sharedFileDetails,
 }: GetTerminalFilesHandlerProps) {
+  const { t } = useI18n();
   const { toolCallId, state, input, output } = part;
   const isStoppedByUser = isUserStoppedToolError(part.errorText);
 
@@ -108,7 +110,7 @@ export const GetTerminalFilesHandler = memo(function GetTerminalFilesHandler({
         <ToolBlock
           key={toolCallId}
           icon={<FileDown />}
-          action={briefLabel("Preparing")}
+          action={briefLabel(t("tools.preparingShare"))}
           isShimmer={true}
         />
       ) : null;
@@ -118,7 +120,11 @@ export const GetTerminalFilesHandler = memo(function GetTerminalFilesHandler({
         <ToolBlock
           key={toolCallId}
           icon={<FileDown />}
-          action={briefLabel(status === "streaming" ? "Sharing" : "Shared")}
+          action={briefLabel(
+            status === "streaming"
+              ? t("tools.sharingFiles")
+              : t("tools.sharedFiles"),
+          )}
           target={briefTarget(getFileNames(requestedPaths))}
           isShimmer={status === "streaming"}
           isClickable={isClickable}
@@ -139,9 +145,17 @@ export const GetTerminalFilesHandler = memo(function GetTerminalFilesHandler({
       const fallbackAction =
         failedFileCount > 0
           ? fileCount > 0
-            ? `Shared ${fileCount} of ${totalFileCount} files`
-            : "Failed to share"
-          : `Shared ${fileCount} file${fileCount !== 1 ? "s" : ""}`;
+            ? t("tools.sharedPartialFiles", {
+                count: fileCount,
+                total: totalFileCount,
+              })
+            : t("tools.failedToShare")
+          : t(
+              fileCount === 1
+                ? "tools.sharedOneFile"
+                : "tools.sharedManyFiles",
+              { count: fileCount },
+            );
 
       return (
         <ToolBlock
@@ -161,7 +175,9 @@ export const GetTerminalFilesHandler = memo(function GetTerminalFilesHandler({
         <ToolBlock
           key={toolCallId}
           icon={<FileDown />}
-          action={isStoppedByUser ? "Stopped sharing" : "Failed to share"}
+          action={t(
+            isStoppedByUser ? "tools.stoppedSharing" : "tools.failedToShare",
+          )}
           target={getFileNames(requestedPaths)}
         />
       );

@@ -1059,6 +1059,7 @@ describe("ComputerSidebar reconnect behavior", () => {
       toolType: "tool-create_vulnerability_report",
       toolCallId: "finding-error",
       errorText: rawError,
+      locale: "en",
     });
 
     render(

@@ -5,6 +5,7 @@ import { TodoBlock } from "@/components/ui/todo-block";
 import { ListTodo } from "lucide-react";
 import type { ChatStatus, Todo, TodoWriteInput } from "@/types";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface TodoToolHandlerProps {
   message: UIMessage;
@@ -31,15 +32,16 @@ export const TodoToolHandler = memo(function TodoToolHandler({
   part,
   status,
 }: TodoToolHandlerProps) {
+  const { t } = useI18n();
   const { toolCallId, state, input, output, errorText } = part;
   const todoInput = input as TodoWriteInput;
   const isStoppedByUser = isUserStoppedToolError(errorText);
-  const stoppedTodoAction = todoInput?.merge
-    ? "Stopped updating to-do list"
-    : "Stopped creating to-do list";
-  const failedTodoAction = todoInput?.merge
-    ? "Todo update failed"
-    : "Todo creation failed";
+  const stoppedTodoAction = t(
+    todoInput?.merge ? "tools.stoppedUpdatingTodo" : "tools.stoppedCreatingTodo",
+  );
+  const failedTodoAction = t(
+    todoInput?.merge ? "tools.todoUpdateFailed" : "tools.todoCreateFailed",
+  );
 
   switch (state) {
     case "input-streaming":
@@ -47,7 +49,7 @@ export const TodoToolHandler = memo(function TodoToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={<ListTodo />}
-          action="Creating to-do list"
+          action={t("tools.creatingTodo")}
           isShimmer={true}
         />
       ) : null;
@@ -57,10 +59,12 @@ export const TodoToolHandler = memo(function TodoToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={<ListTodo />}
-          action={
-            todoInput?.merge ? "Updating to-do list" : "Creating to-do list"
-          }
-          target={`${todoInput?.todos?.length || 0} items`}
+          action={t(
+            todoInput?.merge ? "tools.updatingTodo" : "tools.creatingTodo",
+          )}
+          target={t("tools.todoItemsCount", {
+            count: todoInput?.todos?.length || 0,
+          })}
           isShimmer={true}
         />
       ) : null;
@@ -93,7 +97,7 @@ export const TodoToolHandler = memo(function TodoToolHandler({
           action={isStoppedByUser ? stoppedTodoAction : failedTodoAction}
           target={
             todoInput?.todos?.length
-              ? `${todoInput.todos.length} items`
+              ? t("tools.todoItemsCount", { count: todoInput.todos.length })
               : undefined
           }
         />

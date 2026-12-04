@@ -7,6 +7,17 @@ import {
   summarizeCompletedToolActivities,
 } from "../worked-for-parts";
 import type { ChatMessage } from "@/types";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate, type MessageKey } from "@/lib/i18n/translate";
+
+const cap = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const tCap = (key: MessageKey) => cap(translate(DEFAULT_LOCALE, key));
+const summaryJoin = (...keys: MessageKey[]) => {
+  const joined = keys
+    .map((key) => translate(DEFAULT_LOCALE, key))
+    .join(", ");
+  return cap(joined);
+};
 
 type MessagePart = ChatMessage["parts"][number];
 
@@ -243,7 +254,7 @@ describe("projectAgentWorkTimelineItems", () => {
     expect(items[0]).toMatchObject({
       kind: "tool-group",
       settled: true,
-      summary: "Read a file, ran a command",
+      summary: summaryJoin("tools.summaryReadOne", "tools.summaryCommandOne"),
     });
     expect(items[1]).toMatchObject({ kind: "activity" });
   });
@@ -333,7 +344,7 @@ describe("projectAgentWorkTimelineItems", () => {
       kind: "tool-group",
       id: "tool-group:0:tool:read-1",
       settled: true,
-      summary: "Read files",
+      summary: tCap("tools.summaryReadMany"),
     });
   });
 
@@ -362,7 +373,7 @@ describe("projectAgentWorkTimelineItems", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({
       kind: "tool-group",
-      summary: "Read a file, ran a command",
+      summary: summaryJoin("tools.summaryReadOne", "tools.summaryCommandOne"),
     });
     expect(items[0]?.kind === "tool-group" && items[0].activities).toHaveLength(
       2,
@@ -431,7 +442,7 @@ describe("projectAgentWorkTimelineItems", () => {
         { id: "two", part: part("tool-read_file"), partIndex: 1 },
         { id: "three", part: part("tool-shell"), partIndex: 2 },
       ]),
-    ).toBe("Read files, ran a command");
+    ).toBe(summaryJoin("tools.summaryReadMany", "tools.summaryCommandOne"));
   });
 
   it("classifies every rendered tool family without the generic fallback", () => {
@@ -491,7 +502,7 @@ describe("projectAgentWorkTimelineItems", () => {
     ];
 
     expect(summarizeCompletedToolActivities(editActivities)).toBe(
-      "Edited files",
+      tCap("tools.summaryEditMany"),
     );
     expect(getCompletedToolSummaryIconCategory(editActivities)).toBe("edit");
     expect(
@@ -538,29 +549,29 @@ describe("completed report activity labels", () => {
     [
       "tool-create_vulnerability_report",
       { success: true, ...receipt },
-      "Created a finding",
-      "Created findings",
+      tCap("tools.summaryFindingCreateOne"),
+      tCap("tools.summaryFindingCreateMany"),
       "finding-create",
     ],
     [
       "tool-update_vulnerability_report",
       { success: true, ...receipt },
-      "Updated a finding",
-      "Updated findings",
+      tCap("tools.summaryFindingUpdateOne"),
+      tCap("tools.summaryFindingUpdateMany"),
       "finding-update",
     ],
     [
       "tool-get_report",
       { success: true, report: receipt },
-      "Read a report",
-      "Read reports",
+      tCap("tools.summaryReportReadOne"),
+      tCap("tools.summaryReportReadMany"),
       "report-read",
     ],
     [
       "tool-list_reports",
       { success: true, reports: [receipt] },
-      "Listed reports",
-      "Listed reports",
+      tCap("tools.summaryReportList"),
+      tCap("tools.summaryReportList"),
       "report-list",
     ],
   ])(
@@ -599,12 +610,12 @@ describe("completed report activity labels", () => {
         summarizeCompletedToolActivities([
           activity("tool-create_vulnerability_report", output, state),
         ]),
-      ).toBe("Attempted to create a finding");
+      ).toBe(tCap("tools.summaryFindingCreateAttemptOne"));
       expect(
         summarizeCompletedToolActivities([
           activity("tool-update_vulnerability_report", output, state),
         ]),
-      ).toBe("Attempted to update a finding");
+      ).toBe(tCap("tools.summaryFindingUpdateAttemptOne"));
     },
   );
   it("keeps successful writes and failed attempts distinct in mixed work", () => {
@@ -625,7 +636,12 @@ describe("completed report activity labels", () => {
         activity("tool-shell", { exitCode: 0 }),
       ]),
     ).toBe(
-      "Created a finding, attempted to create a finding, updated a finding, ran a command",
+      summaryJoin(
+        "tools.summaryFindingCreateOne",
+        "tools.summaryFindingCreateAttemptOne",
+        "tools.summaryFindingUpdateOne",
+        "tools.summaryCommandOne",
+      ),
     );
   });
 });

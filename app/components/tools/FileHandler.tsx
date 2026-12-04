@@ -17,6 +17,8 @@ import {
   useAgentAutoReviewLifecycleDisplay,
 } from "./ToolApprovalControls";
 import { getFileToolDisplayTarget } from "./file-tool-display";
+import { useI18n } from "@/app/contexts/I18nContext";
+import type { MessageKey } from "@/lib/i18n/translate";
 
 interface FileInput {
   action: "view" | "read" | "write" | "append" | "edit";
@@ -33,10 +35,12 @@ interface FileHandlerProps {
   status: ChatStatus;
 }
 
-const FILE_APPROVAL_TITLES: Partial<Record<FileInput["action"], string>> = {
-  write: "Allow Solider to create this file?",
-  append: "Allow Solider to append to this file?",
-  edit: "Allow Solider to edit this file?",
+const FILE_APPROVAL_TITLE_KEYS: Partial<
+  Record<FileInput["action"], MessageKey>
+> = {
+  write: "tools.fileWriteApprovalTitle",
+  append: "tools.fileAppendApprovalTitle",
+  edit: "tools.fileEditApprovalTitle",
 };
 
 const FILE_APPROVAL_OPERATIONS = {
@@ -82,6 +86,7 @@ export const FileHandler = memo(function FileHandler({
   part,
   status,
 }: FileHandlerProps) {
+  const { t, locale } = useI18n();
   const input = part.input as FileInput | undefined;
   const action = input?.action;
   const outputErrorText =
@@ -308,7 +313,10 @@ export const FileHandler = memo(function FileHandler({
     parts: message.parts,
     toolCallId: part.toolCallId,
   });
-  const autoReviewDisplay = getAgentAutoReviewDisplayState(autoReviewLifecycle);
+  const autoReviewDisplay = getAgentAutoReviewDisplayState(
+    autoReviewLifecycle,
+    locale,
+  );
   const renderApprovalRequest = ({
     icon,
     target,
@@ -322,12 +330,12 @@ export const FileHandler = memo(function FileHandler({
       key={part.toolCallId}
       approvalId={part.approval?.id}
       toolCallId={part.toolCallId}
-      title={
-        FILE_APPROVAL_TITLES[action ?? "write"] ??
-        "Allow Solider to change this file?"
-      }
+      title={t(
+        FILE_APPROVAL_TITLE_KEYS[action ?? "write"] ??
+          "tools.fileDefaultApprovalTitle",
+      )}
       target={getFileToolDisplayTarget(target)}
-      detail="Approve to continue, or deny to stop this file change."
+      detail={t("tools.fileApprovalDetail")}
       kind="file"
       autoReview={autoReview}
       operation={
@@ -340,7 +348,8 @@ export const FileHandler = memo(function FileHandler({
         const display = getToolApprovalDisplayState({
           sendState,
           approvedAction,
-          deniedAction: "File change denied",
+          deniedAction: t("tools.fileChangeDenied"),
+          locale,
         });
 
         return (
@@ -370,7 +379,7 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<Eye />}
-            action="Viewing file"
+            action={t("tools.viewingFile")}
             isShimmer={true}
           />
         ) : null;
@@ -379,7 +388,7 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<Eye />}
-            action={briefLabel("Viewing")}
+            action={briefLabel(t("tools.viewing"))}
             target={briefTarget(input?.path)}
             isShimmer={true}
             isClickable={isClickable}
@@ -394,7 +403,9 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<Eye />}
-            action={briefLabel(isOutputError ? "Failed to view" : "Viewed")}
+            action={briefLabel(
+              t(isOutputError ? "tools.failedView" : "tools.viewed"),
+            )}
             target={briefTarget(input.path)}
             isClickable={isClickable}
             onClick={handleOpenInSidebar}
@@ -417,7 +428,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FileText />}
-              action="Stopped reading"
+              action={t("tools.stoppedReading")}
               target={getFileToolDisplayTarget(
                 `${input.path}${getFileRange()}`,
               )}
@@ -428,7 +439,7 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FileText />}
-            action="Reading file"
+            action={t("tools.readingFile")}
             isShimmer={true}
           />
         ) : null;
@@ -438,7 +449,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FileText />}
-              action="Stopped reading"
+              action={t("tools.stoppedReading")}
               target={getFileToolDisplayTarget(
                 `${input.path}${getFileRange()}`,
               )}
@@ -449,7 +460,7 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FileText />}
-            action={briefLabel("Reading")}
+            action={briefLabel(t("tools.reading"))}
             target={briefTarget(
               input ? `${input.path}${getFileRange()}` : undefined,
             )}
@@ -466,8 +477,8 @@ export const FileHandler = memo(function FileHandler({
             icon={<FileText />}
             action={briefLabel(
               isOutputError
-                ? errorLabel("Failed to read", "Stopped reading")
-                : "Read",
+                ? errorLabel(t("tools.failedRead"), t("tools.stoppedReading"))
+                : t("tools.read"),
             )}
             target={briefTarget(`${input.path}${getFileRange()}`)}
             isClickable={isClickable}
@@ -495,7 +506,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FilePlus />}
-              action="Stopped writing"
+              action={t("tools.stoppedWriting")}
               target={getFileToolDisplayTarget(input.path)}
               isClickable={isClickable}
               onClick={isClickable ? handleOpenInSidebar : undefined}
@@ -508,7 +519,9 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FilePlus />}
-            action={briefLabel(hasContent ? "Creating" : "Creating file")}
+            action={briefLabel(
+              t(hasContent ? "tools.creating" : "tools.creatingFile"),
+            )}
             target={briefTarget(hasFilePath ? input.path : undefined)}
             isShimmer={true}
             isClickable={isClickable}
@@ -524,7 +537,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FilePlus />}
-              action="Stopped writing"
+              action={t("tools.stoppedWriting")}
               target={getFileToolDisplayTarget(input.path)}
               isClickable={isClickable}
               onClick={isClickable ? handleOpenInSidebar : undefined}
@@ -536,7 +549,7 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FilePlus />}
-            action={autoReviewDisplay?.action ?? briefLabel("Writing to")}
+            action={autoReviewDisplay?.action ?? briefLabel(t("tools.writingTo"))}
             target={briefTarget(input?.path)}
             isShimmer={autoReviewDisplay?.isShimmer ?? true}
             isClickable={isClickable}
@@ -548,7 +561,7 @@ export const FileHandler = memo(function FileHandler({
         return renderApprovalRequest({
           icon: <FilePlus />,
           target: input?.path,
-          approvedAction: "Writing to",
+          approvedAction: t("tools.writingTo"),
         });
       case "output-available":
       case "output-error": {
@@ -560,8 +573,8 @@ export const FileHandler = memo(function FileHandler({
             icon={<FilePlus />}
             action={briefLabel(
               isOutputError
-                ? errorLabel("Failed to write", "Stopped writing")
-                : "Successfully wrote",
+                ? errorLabel(t("tools.failedWrite"), t("tools.stoppedWriting"))
+                : t("tools.wrote"),
             )}
             target={briefTarget(input.path)}
             isClickable={isClickable}
@@ -589,7 +602,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FileOutput />}
-              action="Stopped appending to"
+              action={t("tools.stoppedAppending")}
               target={getFileToolDisplayTarget(input.path)}
               isClickable={isClickable}
               onClick={isClickable ? handleOpenInSidebar : undefined}
@@ -602,7 +615,9 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FileOutput />}
-            action={briefLabel(hasContent ? "Appending to" : "Appending")}
+            action={briefLabel(
+              t(hasContent ? "tools.appendingTo" : "tools.appending"),
+            )}
             target={briefTarget(hasFilePath ? input.path : undefined)}
             isShimmer={true}
             isClickable={isClickable}
@@ -618,7 +633,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FileOutput />}
-              action="Stopped appending to"
+              action={t("tools.stoppedAppending")}
               target={getFileToolDisplayTarget(input.path)}
               isClickable={isClickable}
               onClick={isClickable ? handleOpenInSidebar : undefined}
@@ -630,7 +645,9 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FileOutput />}
-            action={autoReviewDisplay?.action ?? briefLabel("Appending to")}
+            action={
+              autoReviewDisplay?.action ?? briefLabel(t("tools.appendingTo"))
+            }
             target={briefTarget(input?.path)}
             isShimmer={autoReviewDisplay?.isShimmer ?? true}
             isClickable={isClickable}
@@ -642,7 +659,7 @@ export const FileHandler = memo(function FileHandler({
         return renderApprovalRequest({
           icon: <FileOutput />,
           target: input?.path,
-          approvedAction: "Appending to",
+          approvedAction: t("tools.appendingTo"),
         });
       case "output-available":
       case "output-error": {
@@ -654,8 +671,11 @@ export const FileHandler = memo(function FileHandler({
             icon={<FileOutput />}
             action={briefLabel(
               isOutputError
-                ? errorLabel("Failed to append to", "Stopped appending to")
-                : "Successfully appended to",
+                ? errorLabel(
+                    t("tools.failedAppend"),
+                    t("tools.stoppedAppending"),
+                  )
+                : t("tools.appended"),
             )}
             target={briefTarget(input.path)}
             isClickable={isClickable}
@@ -679,7 +699,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FilePen />}
-              action="Stopped editing"
+              action={t("tools.stoppedEditing")}
               target={getFileToolDisplayTarget(input.path)}
             />
           );
@@ -688,7 +708,7 @@ export const FileHandler = memo(function FileHandler({
           <ToolBlock
             key={toolCallId}
             icon={<FilePen />}
-            action="Editing file"
+            action={t("tools.editingFile")}
             isShimmer={true}
           />
         ) : null;
@@ -698,7 +718,7 @@ export const FileHandler = memo(function FileHandler({
             <ToolBlock
               key={toolCallId}
               icon={<FilePen />}
-              action="Stopped editing"
+              action={t("tools.stoppedEditing")}
               target={getFileToolDisplayTarget(input.path)}
             />
           );
@@ -711,8 +731,13 @@ export const FileHandler = memo(function FileHandler({
               autoReviewDisplay?.action ??
               briefLabel(
                 input?.edits
-                  ? `Making ${input.edits.length} edit${input.edits.length > 1 ? "s" : ""} to`
-                  : "Editing",
+                  ? t(
+                      input.edits.length > 1
+                        ? "tools.makingManyEditsTo"
+                        : "tools.makingOneEditTo",
+                      { count: input.edits.length },
+                    )
+                  : t("tools.editing"),
               )
             }
             target={briefTarget(input?.path)}
@@ -723,7 +748,7 @@ export const FileHandler = memo(function FileHandler({
         return renderApprovalRequest({
           icon: <FilePen />,
           target: input?.path,
-          approvedAction: "Editing",
+          approvedAction: t("tools.editing"),
         });
       case "output-available":
       case "output-error": {
@@ -735,8 +760,8 @@ export const FileHandler = memo(function FileHandler({
             icon={<FilePen />}
             action={briefLabel(
               isOutputError
-                ? errorLabel("Failed to edit", "Stopped editing")
-                : "Edited",
+                ? errorLabel(t("tools.failedEdit"), t("tools.stoppedEditing"))
+                : t("tools.edited"),
             )}
             target={briefTarget(input.path)}
             isClickable={isClickable}

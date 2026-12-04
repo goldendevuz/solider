@@ -6,6 +6,8 @@ import {
   stripAgentOnlyTerminalGuidance,
   type ShellToolOutput,
 } from "../shell-tool-utils";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 describe("terminal shell tool display helpers", () => {
   const completedCommand = (shellOutput: ShellToolOutput) =>
@@ -27,7 +29,9 @@ describe("terminal shell tool display helpers", () => {
   ])("shows a structured nonzero exit in the completed header", (output) => {
     const result = completedCommand(output);
 
-    expect(result.blockAction(false)).toBe("Exited with code 7");
+    expect(result.blockAction(false)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellExitedWithCode", { code: 7 }),
+    );
     expect(result.blockTarget).toBe('sh -c "exit 7"');
     expect(result.sidebarContent?.command).toBe('sh -c "exit 7"');
   });
@@ -39,7 +43,9 @@ describe("terminal shell tool display helpers", () => {
         result: { exitCode, output: "exit status 7" },
       });
 
-      expect(result.blockAction(false)).toBe("Executed");
+      expect(result.blockAction(false)).toBe(
+        translate(DEFAULT_LOCALE, "tools.shellExecuted"),
+      );
     },
   );
 
@@ -53,10 +59,14 @@ describe("terminal shell tool display helpers", () => {
       toolCallId: "call-brief",
     });
 
-    expect(result.blockAction(false)).toBe("Exited with code 1");
+    expect(result.blockAction(false)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellExitedWithCode", { code: 1 }),
+    );
     expect(result.blockTarget).toBe("false");
     expect(result.finalOutput).toBe("partial output");
-    expect(result.blockAction(true)).toBe("Executing");
+    expect(result.blockAction(true)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellExecuting"),
+    );
   });
 
   it("does not label a running command as failed before a result arrives", () => {
@@ -69,7 +79,9 @@ describe("terminal shell tool display helpers", () => {
       toolCallId: "call-running",
     });
 
-    expect(result.blockAction(true)).toBe("Executing");
+    expect(result.blockAction(true)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellExecuting"),
+    );
   });
 
   it("keeps intentional session termination labeled as killed", () => {
@@ -82,7 +94,9 @@ describe("terminal shell tool display helpers", () => {
       toolCallId: "call-kill",
     });
 
-    expect(result.blockAction(false)).toBe("Killed");
+    expect(result.blockAction(false)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellKilled"),
+    );
   });
 
   const validationError =
@@ -117,13 +131,15 @@ describe("terminal shell tool display helpers", () => {
 
   it("classifies tool input validation errors as invalid commands", () => {
     expect(isToolInputValidationError(validationError)).toBe(true);
-    expect(getTerminalFailureAction(validationError)).toBe("Invalid command");
+    expect(getTerminalFailureAction(validationError)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellInvalidCommand"),
+    );
   });
 
   it("classifies non-validation terminal errors as command failures", () => {
     expect(
       getTerminalFailureAction("Sandbox is probably not running anymore"),
-    ).toBe("Command failed");
+    ).toBe(translate(DEFAULT_LOCALE, "tools.shellCommandFailed"));
   });
 
   it("keeps invalid empty terminal calls visible and sidebar-readable", () => {
@@ -140,14 +156,18 @@ describe("terminal shell tool display helpers", () => {
       executionPhase: "failed",
     });
 
-    expect(result.blockAction(false)).toBe("Invalid command");
-    expect(result.blockTarget).toBe("Invalid command");
-    expect(result.finalOutput).toBe(
-      "Some tool parameters did not match the required format.",
+    const invalidCommandLabel = translate(
+      DEFAULT_LOCALE,
+      "tools.shellInvalidCommand",
     );
+    const safeInputError = translate(DEFAULT_LOCALE, "tools.safeInputError");
+
+    expect(result.blockAction(false)).toBe(invalidCommandLabel);
+    expect(result.blockTarget).toBe(invalidCommandLabel);
+    expect(result.finalOutput).toBe(safeInputError);
     expect(result.sidebarContent).toMatchObject({
-      command: "Invalid command",
-      output: "Some tool parameters did not match the required format.",
+      command: invalidCommandLabel,
+      output: safeInputError,
       toolCallId: "call-empty",
       executionPhase: "failed",
     });
@@ -168,10 +188,15 @@ describe("terminal shell tool display helpers", () => {
       legacyCommand: undefined,
     });
 
-    expect(result.blockAction(false)).toBe("Command failed");
-    expect(result.blockTarget).toBe("Command failed");
+    const commandFailedLabel = translate(
+      DEFAULT_LOCALE,
+      "tools.shellCommandFailed",
+    );
+
+    expect(result.blockAction(false)).toBe(commandFailedLabel);
+    expect(result.blockTarget).toBe(commandFailedLabel);
     expect(result.sidebarContent).toMatchObject({
-      command: "Command failed",
+      command: commandFailedLabel,
       output: errorText,
     });
   });
@@ -207,16 +232,19 @@ describe("terminal shell tool display helpers", () => {
     ],
     [
       'action=send requires `input`. To submit just Enter (e.g. to terminate a Python multi-line block or accept a default prompt), pass input="Enter" or input="\\n".',
-      "Terminal input was missing.",
+      translate(DEFAULT_LOCALE, "tools.terminalInputMissing"),
     ],
-    ["action=wait requires `session`.", "Terminal session was not specified."],
+    [
+      "action=wait requires `session`.",
+      translate(DEFAULT_LOCALE, "tools.terminalSessionMissing"),
+    ],
     [
       "Input exceeds MAX_INPUT_BYTES_PER_SEND=65536 (got 65537).",
-      "Terminal input is too large.",
+      translate(DEFAULT_LOCALE, "tools.terminalInputTooLarge"),
     ],
     [
       "Sandbox is unavailable after repeated health check failures. Do NOT retry any terminal or sandbox commands. Inform the user that the sandbox could not be reached and suggest they wait a moment and try again, or delete the sandbox in Settings > Data Controls. If the issue persists, contact Solider support.",
-      "Sandbox is unavailable after repeated health check failures. Try again in a moment, or delete the sandbox in Settings > Data Controls. If the issue persists, contact Solider support.",
+      translate(DEFAULT_LOCALE, "tools.terminalSandboxUnavailable"),
     ],
     [
       "Sandbox recreation failed. The sandbox environment is not responding. Another attempt may be made but the sandbox will be marked unavailable after repeated failures.",

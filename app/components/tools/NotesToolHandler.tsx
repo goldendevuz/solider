@@ -4,6 +4,7 @@ import type { ChatStatus, SidebarNote, SidebarNotes } from "@/types/chat";
 import { isSidebarNotes } from "@/types/chat";
 import { useToolSidebar } from "../../hooks/useToolSidebar";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   getNotesIcon,
   getNotesStreamingActionText,
@@ -23,20 +24,21 @@ export const NotesToolHandler = memo(function NotesToolHandler({
   status,
   toolName,
 }: NotesToolHandlerProps) {
+  const { t, locale } = useI18n();
   const { toolCallId, state, input, output, errorText } = part;
   const isStoppedByUser = isUserStoppedToolError(errorText);
   const stoppedActionText = () => {
     switch (toolName) {
       case "create_note":
-        return "Stopped creating note";
+        return t("tools.stoppedCreateNote");
       case "list_notes":
-        return "Stopped listing notes";
+        return t("tools.stoppedListNotes");
       case "update_note":
-        return "Stopped updating note";
+        return t("tools.stoppedUpdateNote");
       case "delete_note":
-        return "Stopped deleting note";
+        return t("tools.stoppedDeleteNote");
       default:
-        return "Stopped note action";
+        return t("tools.stoppedNoteAction");
     }
   };
 
@@ -53,7 +55,9 @@ export const NotesToolHandler = memo(function NotesToolHandler({
     if (toolName === "list_notes") {
       const filters: string[] = [];
       if (input?.category) filters.push(input.category);
-      if (input?.tags?.length) filters.push(`tagged: ${input.tags.join(", ")}`);
+      if (input?.tags?.length) {
+        filters.push(t("tools.noteTagged", { tags: input.tags.join(", ") }));
+      }
       if (input?.search) filters.push(`"${input.search}"`);
       return filters.length > 0 ? filters.join(" · ") : undefined;
     }
@@ -123,7 +127,7 @@ export const NotesToolHandler = memo(function NotesToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={getNotesIcon(toolName, "h-4 w-4")}
-          action={getNotesStreamingActionText(toolName)}
+          action={getNotesStreamingActionText(toolName, locale)}
           isShimmer={true}
         />
       ) : null;
@@ -133,7 +137,7 @@ export const NotesToolHandler = memo(function NotesToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={getNotesIcon(toolName, "h-4 w-4")}
-          action={getNotesStreamingActionText(toolName)}
+          action={getNotesStreamingActionText(toolName, locale)}
           target={getTarget()}
           isShimmer={true}
         />
@@ -148,7 +152,7 @@ export const NotesToolHandler = memo(function NotesToolHandler({
           <ToolBlock
             key={toolCallId}
             icon={getNotesIcon(toolName, "h-4 w-4")}
-            action={getNotesActionText(toolName, true)}
+            action={getNotesActionText(toolName, true, locale)}
             target={result?.error}
           />
         );
@@ -158,7 +162,7 @@ export const NotesToolHandler = memo(function NotesToolHandler({
         <ToolBlock
           key={toolCallId}
           icon={getNotesIcon(toolName, "h-4 w-4")}
-          action={getNotesActionText(toolName)}
+          action={getNotesActionText(toolName, false, locale)}
           target={getTarget()}
           isClickable={true}
           onClick={handleOpenInSidebar}
@@ -175,7 +179,7 @@ export const NotesToolHandler = memo(function NotesToolHandler({
           action={
             isStoppedByUser
               ? stoppedActionText()
-              : getNotesActionText(toolName, true)
+              : getNotesActionText(toolName, true, locale)
           }
           target={getTarget()}
         />

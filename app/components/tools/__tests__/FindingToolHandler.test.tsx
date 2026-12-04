@@ -2,6 +2,8 @@ import "@testing-library/jest-dom";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { resetMockConvexQueries, setMockQueryResult } from "convex/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const mockOpenInSidebar = jest.fn();
 const mockHandleKeyDown = jest.fn();
@@ -54,7 +56,9 @@ describe("FindingToolHandler", () => {
         part={{ toolCallId: "tool-1", state: "input-streaming" }}
       />,
     );
-    expect(screen.getByText("Preparing vulnerability report")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.preparingVulnReport")),
+    ).toBeVisible();
 
     rerender(
       <FindingToolHandler
@@ -66,7 +70,11 @@ describe("FindingToolHandler", () => {
         }}
       />,
     );
-    expect(screen.getByText("Saving confirmed finding")).toBeVisible();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.savingConfirmedFinding"),
+      ),
+    ).toBeVisible();
     expect(screen.getByText("Confirmed IDOR")).toBeVisible();
   });
 
@@ -106,21 +114,35 @@ describe("FindingToolHandler", () => {
         />,
       );
       expect(
-        screen.getByText("Vulnerability report wasn’t saved"),
+        screen.getByText(
+          translate(DEFAULT_LOCALE, "tools.findingNotSavedAction"),
+        ),
       ).toBeVisible();
-      expect(screen.getByText("View details")).toBeVisible();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "tools.viewDetails")),
+      ).toBeVisible();
       expect(screen.queryByText("Private raw error")).not.toBeInTheDocument();
 
       fireEvent.click(
         screen.getByRole("button", {
-          name: "Open vulnerability report error details",
+          name: translate(DEFAULT_LOCALE, "tools.openErrorDetailsAria", {
+            toolName: translate(
+              DEFAULT_LOCALE,
+              "tools.toolNameVulnerabilityReport",
+            ).toLowerCase(),
+          }),
         }),
       );
       expect(mockOpenInSidebar).toHaveBeenCalledTimes(1);
 
       fireEvent.keyDown(
         screen.getByRole("button", {
-          name: "Open vulnerability report error details",
+          name: translate(DEFAULT_LOCALE, "tools.openErrorDetailsAria", {
+            toolName: translate(
+              DEFAULT_LOCALE,
+              "tools.toolNameVulnerabilityReport",
+            ).toLowerCase(),
+          }),
         }),
         { key: "Escape" },
       );
@@ -144,9 +166,13 @@ describe("FindingToolHandler", () => {
         }}
       />,
     );
-    expect(screen.getByText("Already reported")).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Open existing finding" }),
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.alreadyReported")),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", {
+        name: translate(DEFAULT_LOCALE, "tools.openExistingFinding"),
+      }),
     ).toHaveAttribute("href", "/findings?finding=existing-finding");
     expect(
       screen.queryByText("Already saved in this chat"),
@@ -164,7 +190,9 @@ describe("FindingToolHandler", () => {
         }}
       />,
     );
-    expect(screen.getByText("Already reported")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.alreadyReported")),
+    ).toBeVisible();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
@@ -186,12 +214,21 @@ describe("FindingToolHandler", () => {
     );
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Open vulnerability report error details",
+        name: translate(DEFAULT_LOCALE, "tools.openErrorDetailsAria", {
+          toolName: translate(
+            DEFAULT_LOCALE,
+            "tools.toolNameVulnerabilityReport",
+          ).toLowerCase(),
+        }),
       }),
     );
     const content = mockSidebarContent.mock.calls.at(-1)?.[0] as any;
-    expect(content.summary).toContain("missing or inaccessible");
-    expect(content.nextStep).toContain("restore any missing captures");
+    expect(content.summary).toBe(
+      translate(DEFAULT_LOCALE, "tools.findingEvidenceSummary"),
+    );
+    expect(content.nextStep).toBe(
+      translate(DEFAULT_LOCALE, "tools.findingEvidenceNextStep"),
+    );
     expect(JSON.stringify(content)).not.toMatch(
       /private|customer|request\.http/,
     );
@@ -211,8 +248,12 @@ describe("FindingToolHandler", () => {
         }}
       />,
     );
-    expect(screen.getByText("Vulnerability report wasn’t saved")).toBeVisible();
-    expect(screen.getByText("View details")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.findingNotSavedAction")),
+    ).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.viewDetails")),
+    ).toBeVisible();
     expect(screen.queryByText(rawError)).not.toBeInTheDocument();
     expect(screen.queryByText(/private exploit/i)).not.toBeInTheDocument();
   });
@@ -226,7 +267,9 @@ describe("FindingToolHandler", () => {
 
     setMockQueryResult(null);
     rerender(<FindingToolHandler status="ready" part={{ ...successPart }} />);
-    expect(screen.getByText("Finding deleted")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.findingDeleted")),
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: /Open finding/i }),
     ).not.toBeInTheDocument();
@@ -244,9 +287,11 @@ it("keeps the saved card and surrounding chat visible when its live query fails"
   expect(screen.getByText("Completed chat remains visible")).toBeVisible();
   expect(screen.getByText("Confirmed IDOR")).toBeVisible();
   expect(screen.getByRole("alert")).toHaveTextContent(
-    "temporarily unavailable",
+    translate(DEFAULT_LOCALE, "tools.findingTempUnavailable"),
   );
-  expect(screen.queryByText("Finding deleted")).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(translate(DEFAULT_LOCALE, "tools.findingDeleted")),
+  ).not.toBeInTheDocument();
 
   setMockQueryResult({ title: "Updated saved finding", severity: "high" });
   rerender(<FindingToolHandler part={successPart} status="ready" />);

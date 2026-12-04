@@ -445,6 +445,7 @@ const SubagentTranscriptParts = memo(function SubagentTranscriptParts({
   message: TranscriptMessage;
   parts: UIMessage["parts"];
 }) {
+  const { locale } = useI18n();
   const visibleMessage = useMemo(
     () => ({ ...message, parts }) as ChatMessage,
     [message, parts],
@@ -461,10 +462,12 @@ const SubagentTranscriptParts = memo(function SubagentTranscriptParts({
         messageSettled: !active || !isLastMessage,
         parts: visibleMessage.parts,
         workPartIndexes: partIndexes,
+        locale,
       }),
     [
       active,
       isLastMessage,
+      locale,
       partIndexes,
       projection.activities,
       visibleMessage.parts,

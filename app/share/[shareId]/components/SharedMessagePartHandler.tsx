@@ -42,7 +42,7 @@ import {
   type ShellToolInput,
   type ShellToolOutput,
 } from "@/app/components/tools/shell-tool-utils";
-import { PROXY_COMPLETED_LABELS } from "@/app/components/tools/ProxyToolHandler";
+import { getProxyCompletedLabel } from "@/app/components/tools/ProxyToolHandler";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
 import { FindingCard } from "@/app/components/findings/FindingCard";
 import { ToolErrorBlock } from "@/app/components/tools/ToolErrorHandler";
@@ -51,6 +51,9 @@ import {
   isToolInputValidationError,
 } from "@/lib/chat/tool-error-display";
 import { formatSubagentCountSummary } from "@/lib/ai/subagents/status-summary";
+import { useI18n } from "@/app/contexts/I18nContext";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 interface MessagePart {
   type: string;
@@ -81,6 +84,7 @@ export const SharedMessagePartHandler = ({
   isUser,
   allParts = [],
 }: SharedMessagePartHandlerProps) => {
+  const { t, locale } = useI18n();
   const { openSidebar } = useSharedChatContext();
 
   // Text content
@@ -113,7 +117,9 @@ export const SharedMessagePartHandler = ({
           ) : (
             <FileIcon className="w-5 h-5" aria-hidden="true" />
           )}
-          <span>{isImage ? "Uploaded an image" : "Uploaded a file"}</span>
+          <span>
+            {t(isImage ? "tools.uploadedImage" : "tools.uploadedFile")}
+          </span>
         </div>
       </div>
     );
@@ -144,6 +150,7 @@ export const SharedMessagePartHandler = ({
       toolType: validationToolType,
       toolCallId: part.toolCallId || "",
       errorText: part.errorText,
+      locale,
     });
     return (
       <ToolErrorBlock content={content} onOpen={() => openSidebar(content)} />
@@ -157,7 +164,7 @@ export const SharedMessagePartHandler = ({
     part.type === "tool-run_terminal_cmd" ||
     part.type === "tool-interact_terminal_session"
   ) {
-    return renderTerminalTool(part, idx, openSidebar);
+    return renderTerminalTool(part, idx, openSidebar, locale);
   }
 
   // Legacy file operations
@@ -168,27 +175,27 @@ export const SharedMessagePartHandler = ({
     part.type === "tool-search_replace" ||
     part.type === "tool-multi_edit"
   ) {
-    return renderLegacyFileTool(part, idx, openSidebar);
+    return renderLegacyFileTool(part, idx, openSidebar, locale);
   }
 
   // New unified file tool
   if (part.type === "tool-file") {
-    return renderFileTool(part, idx, openSidebar);
+    return renderFileTool(part, idx, openSidebar, locale);
   }
 
   // Web search
   if (part.type === "tool-web_search" || part.type === "tool-web") {
-    return renderWebSearchTool(part, idx);
+    return renderWebSearchTool(part, idx, locale);
   }
 
   // Open URL
   if (part.type === "tool-open_url") {
-    return renderOpenUrlTool(part, idx);
+    return renderOpenUrlTool(part, idx, locale);
   }
 
   // Get terminal files
   if (part.type === "tool-get_terminal_files") {
-    return renderGetTerminalFilesTool(part, idx);
+    return renderGetTerminalFilesTool(part, idx, locale);
   }
 
   if (
@@ -207,7 +214,7 @@ export const SharedMessagePartHandler = ({
       part.input?.profile_input?.candidate?.title ??
       part.output?.target_agent_id ??
       part.input?.target_agent_id ??
-      "Subagent";
+      t("tools.subagentDefault");
     const toolFailed =
       Boolean(part.errorText) || part.output?.success === false;
     if (part.type === "tool-create_agent") {
@@ -215,7 +222,9 @@ export const SharedMessagePartHandler = ({
         <ToolBlock
           key={idx}
           icon={<Users aria-hidden="true" />}
-          action={`${agentName} ${toolFailed ? "failed to start" : "started working"}`}
+          action={`${agentName} ${t(
+            toolFailed ? "tools.subagentStartFailed" : "tools.subagentStarted",
+          )}`}
         />
       );
     }
@@ -224,7 +233,9 @@ export const SharedMessagePartHandler = ({
         <ToolBlock
           key={idx}
           icon={<Users aria-hidden="true" />}
-          action={`${agentName} ${toolFailed ? "update failed" : "updated"}`}
+          action={`${agentName} ${t(
+            toolFailed ? "tools.subagentUpdateFailed" : "tools.subagentUpdated",
+          )}`}
         />
       );
     }
@@ -235,8 +246,8 @@ export const SharedMessagePartHandler = ({
           icon={<Users aria-hidden="true" />}
           action={
             toolFailed
-              ? "Could not list subagents"
-              : formatSubagentCountSummary(part.output?.agents)
+              ? t("tools.couldNotListSubagents")
+              : formatSubagentCountSummary(part.output?.agents, locale)
           }
         />
       );
@@ -246,7 +257,11 @@ export const SharedMessagePartHandler = ({
         <ToolBlock
           key={idx}
           icon={<Users aria-hidden="true" />}
-          action={`${agentName} ${toolFailed ? "cancel failed" : "canceled"}`}
+          action={`${agentName} ${t(
+            toolFailed
+              ? "tools.subagentCancelFailed"
+              : "tools.subagentCanceled",
+          )}`}
         />
       );
     }
@@ -257,10 +272,10 @@ export const SharedMessagePartHandler = ({
           icon={<Users aria-hidden="true" />}
           action={
             part.output?.wait_outcome === "targets_not_found"
-              ? "Subagent targets not found"
+              ? t("tools.subagentTargetsNotFound")
               : part.output?.wait_outcome === "agent_finished"
-                ? `${agentName} finished`
-                : "Waited for subagents"
+                ? `${agentName} ${t("tools.subagentFinished")}`
+                : t("tools.waitedForSubagents")
           }
         />
       );
@@ -276,14 +291,14 @@ export const SharedMessagePartHandler = ({
         icon={<Users aria-hidden="true" />}
         action={
           validationFailed
-            ? "Validation failed"
+            ? t("tools.validationFailed")
             : verdict === "confirmed"
-              ? "Confirmed independently"
+              ? t("tools.confirmedIndependently")
               : verdict === "rejected"
-                ? "Rejected independently"
+                ? t("tools.rejectedIndependently")
                 : verdict === "inconclusive"
-                  ? "Validation inconclusive"
-                  : "Independent validation"
+                  ? t("tools.validationInconclusive")
+                  : t("tools.independentValidation")
         }
         target={part.input?.profile_input?.candidate?.title}
       />
@@ -292,12 +307,12 @@ export const SharedMessagePartHandler = ({
 
   // Todo operations
   if (part.type === "tool-todo_write") {
-    return renderTodoTool(part, idx);
+    return renderTodoTool(part, idx, locale);
   }
 
   // HTTP request (legacy)
   if (part.type === "tool-http_request") {
-    return renderHttpRequestTool(part, idx, openSidebar);
+    return renderHttpRequestTool(part, idx, openSidebar, locale);
   }
 
   // Notes operations
@@ -307,7 +322,7 @@ export const SharedMessagePartHandler = ({
     part.type === "tool-update_note" ||
     part.type === "tool-delete_note"
   ) {
-    return renderNotesTool(part, idx, openSidebar);
+    return renderNotesTool(part, idx, openSidebar, locale);
   }
 
   // Proxy tools
@@ -319,7 +334,7 @@ export const SharedMessagePartHandler = ({
     part.type === "tool-list_sitemap" ||
     part.type === "tool-view_sitemap_entry"
   ) {
-    return renderProxyTool(part, idx, openSidebar);
+    return renderProxyTool(part, idx, openSidebar, locale);
   }
 
   return null;
@@ -330,6 +345,7 @@ function renderTerminalTool(
   part: MessagePart,
   idx: number,
   openSidebar: ReturnType<typeof useSharedChatContext>["openSidebar"],
+  locale: Locale,
 ) {
   if (
     part.state !== "input-available" &&
@@ -367,6 +383,7 @@ function renderTerminalTool(
       legacyInteractive: legacyInput?.interactive,
       legacyIsBackground: legacyInput?.is_background,
       legacyCommand: legacyInput?.command,
+      locale,
     });
 
   const handleOpenInSidebar = () => {
@@ -387,8 +404,12 @@ function renderTerminalTool(
       action={
         part.state === "output-error"
           ? isStoppedToolPart(part)
-            ? "Stopped command"
-            : getTerminalFailureAction(part.errorText, part.input?.action)
+            ? translate(locale, "tools.stoppedCommand")
+            : getTerminalFailureAction(
+                part.errorText,
+                part.input?.action,
+                locale,
+              )
           : blockAction(false)
       }
       target={blockTarget}
@@ -404,6 +425,7 @@ function renderLegacyFileTool(
   part: MessagePart,
   idx: number,
   openSidebar: ReturnType<typeof useSharedChatContext>["openSidebar"],
+  locale: Locale,
 ) {
   const fileInput = part.input as {
     file_path?: string;
@@ -418,12 +440,12 @@ function renderLegacyFileTool(
   const filePath =
     fileInput?.file_path || fileInput?.path || fileInput?.target_file || "";
 
-  let action = "File operation";
+  let action = translate(locale, "tools.fileOperation");
   let icon = <FileText aria-hidden="true" />;
   let sidebarAction: "reading" | "creating" | "editing" | "writing" = "reading";
 
   if (part.type === "tool-read_file") {
-    action = "Read";
+    action = translate(locale, "tools.read");
     icon = <FileText aria-hidden="true" />;
     sidebarAction = "reading";
   }
@@ -431,9 +453,9 @@ function renderLegacyFileTool(
     action =
       part.state === "output-error"
         ? isStoppedToolPart(part)
-          ? "Stopped writing"
-          : "Failed to write"
-        : "Successfully wrote";
+          ? translate(locale, "tools.stoppedWriting")
+          : translate(locale, "tools.failedWrite")
+        : translate(locale, "tools.wrote");
     icon = <FilePlus aria-hidden="true" />;
     sidebarAction = "writing";
   }
@@ -441,23 +463,26 @@ function renderLegacyFileTool(
     action =
       part.state === "output-error"
         ? isStoppedToolPart(part)
-          ? "Stopped deleting"
-          : "Failed to delete"
-        : "Successfully deleted";
+          ? translate(locale, "tools.stoppedDeleting")
+          : translate(locale, "tools.failedDelete")
+        : translate(locale, "tools.successfullyDeleted");
     icon = <FileMinus aria-hidden="true" />;
   }
   if (part.type === "tool-search_replace" || part.type === "tool-multi_edit") {
     action =
       part.state === "output-error"
         ? isStoppedToolPart(part)
-          ? "Stopped editing"
-          : "Failed to edit"
-        : "Successfully edited";
+          ? translate(locale, "tools.stoppedEditing")
+          : translate(locale, "tools.failedEdit")
+        : translate(locale, "tools.successfullyEdited");
     icon = <FilePen aria-hidden="true" />;
     sidebarAction = "editing";
   }
   if (part.type === "tool-read_file" && part.state === "output-error") {
-    action = isStoppedToolPart(part) ? "Stopped reading" : "Failed to read";
+    action = translate(
+      locale,
+      isStoppedToolPart(part) ? "tools.stoppedReading" : "tools.failedRead",
+    );
   }
 
   if (part.state === "output-error") {
@@ -527,6 +552,7 @@ function renderFileTool(
   part: MessagePart,
   idx: number,
   openSidebar: ReturnType<typeof useSharedChatContext>["openSidebar"],
+  locale: Locale,
 ) {
   const fileInput = part.input as {
     action?: "view" | "read" | "write" | "append" | "edit";
@@ -569,30 +595,30 @@ function renderFileTool(
     return ` L${start}-${end}`;
   };
 
-  let action = "Read";
+  let action = translate(locale, "tools.read");
   let icon = <FileText aria-hidden="true" />;
   let sidebarAction:
     "reading" | "viewing" | "creating" | "editing" | "writing" | "appending" =
     "reading";
 
   if (fileAction === "view") {
-    action = "Viewed";
+    action = translate(locale, "tools.viewed");
     icon = <Eye aria-hidden="true" />;
     sidebarAction = "viewing";
   } else if (fileAction === "read") {
-    action = "Read";
+    action = translate(locale, "tools.read");
     icon = <FileText aria-hidden="true" />;
     sidebarAction = "reading";
   } else if (fileAction === "write") {
-    action = "Successfully wrote";
+    action = translate(locale, "tools.wrote");
     icon = <FilePlus aria-hidden="true" />;
     sidebarAction = "writing";
   } else if (fileAction === "append") {
-    action = "Successfully appended to";
+    action = translate(locale, "tools.appended");
     icon = <FileOutput aria-hidden="true" />;
     sidebarAction = "appending";
   } else if (fileAction === "edit") {
-    action = "Edited";
+    action = translate(locale, "tools.edited");
     icon = <FilePen aria-hidden="true" />;
     sidebarAction = "editing";
   }
@@ -600,12 +626,21 @@ function renderFileTool(
   const isError = part.state === "output-error" || !!fileOutput?.error;
   if (isError) {
     if (isStoppedToolPart(part)) {
-      if (fileAction === "read") action = "Stopped reading";
-      if (fileAction === "write") action = "Stopped writing";
-      if (fileAction === "append") action = "Stopped appending to";
-      if (fileAction === "edit") action = "Stopped editing";
+      if (fileAction === "read") action = translate(locale, "tools.stoppedReading");
+      if (fileAction === "write") action = translate(locale, "tools.stoppedWriting");
+      if (fileAction === "append") {
+        action = translate(locale, "tools.stoppedAppending");
+      }
+      if (fileAction === "edit") action = translate(locale, "tools.stoppedEditing");
     } else {
-      action = `Failed to ${fileAction}`;
+      if (fileAction === "view") action = translate(locale, "tools.failedView");
+      else if (fileAction === "write") {
+        action = translate(locale, "tools.failedWrite");
+      } else if (fileAction === "append") {
+        action = translate(locale, "tools.failedAppend");
+      } else if (fileAction === "edit") {
+        action = translate(locale, "tools.failedEdit");
+      } else action = translate(locale, "tools.failedRead");
     }
   }
 
@@ -686,7 +721,7 @@ function renderFileTool(
 }
 
 // Web search tool renderer
-function renderWebSearchTool(part: MessagePart, idx: number) {
+function renderWebSearchTool(part: MessagePart, idx: number, locale: Locale) {
   const webInput = part.input as {
     queries?: string[];
     query?: string;
@@ -710,9 +745,12 @@ function renderWebSearchTool(part: MessagePart, idx: number) {
       <ToolBlock
         key={idx}
         icon={<Search aria-hidden="true" />}
-        action={
-          isStoppedToolPart(part) ? "Stopped searching web" : "Search failed"
-        }
+        action={translate(
+          locale,
+          isStoppedToolPart(part)
+            ? "tools.stoppedSearchingWeb"
+            : "tools.searchFailed",
+        )}
         target={target}
       />
     );
@@ -723,7 +761,7 @@ function renderWebSearchTool(part: MessagePart, idx: number) {
       <ToolBlock
         key={idx}
         icon={<Search aria-hidden="true" />}
-        action={brief || "Searched web"}
+        action={brief || translate(locale, "tools.searchedWeb")}
         target={brief ? undefined : target}
       />
     );
@@ -732,7 +770,7 @@ function renderWebSearchTool(part: MessagePart, idx: number) {
 }
 
 // Open URL tool renderer
-function renderOpenUrlTool(part: MessagePart, idx: number) {
+function renderOpenUrlTool(part: MessagePart, idx: number, locale: Locale) {
   const urlInput = part.input as { url?: string; brief?: string };
   const brief = urlInput?.brief?.trim() || "";
 
@@ -741,9 +779,12 @@ function renderOpenUrlTool(part: MessagePart, idx: number) {
       <ToolBlock
         key={idx}
         icon={<ExternalLink aria-hidden="true" />}
-        action={
-          isStoppedToolPart(part) ? "Stopped opening URL" : "Failed to open URL"
-        }
+        action={translate(
+          locale,
+          isStoppedToolPart(part)
+            ? "tools.stoppedOpeningUrl"
+            : "tools.failedOpenUrl",
+        )}
         target={urlInput?.url}
       />
     );
@@ -754,7 +795,7 @@ function renderOpenUrlTool(part: MessagePart, idx: number) {
       <ToolBlock
         key={idx}
         icon={<ExternalLink aria-hidden="true" />}
-        action={brief || "Opened URL"}
+        action={brief || translate(locale, "tools.openedUrl")}
         target={brief ? undefined : urlInput?.url}
       />
     );
@@ -763,7 +804,11 @@ function renderOpenUrlTool(part: MessagePart, idx: number) {
 }
 
 // Get terminal files tool renderer
-function renderGetTerminalFilesTool(part: MessagePart, idx: number) {
+function renderGetTerminalFilesTool(
+  part: MessagePart,
+  idx: number,
+  locale: Locale,
+) {
   const filesInput = part.input as { files?: string[]; brief?: string };
   const filesOutput = part.output as {
     files?: Array<{ path: string }>;
@@ -783,7 +828,12 @@ function renderGetTerminalFilesTool(part: MessagePart, idx: number) {
       <ToolBlock
         key={idx}
         icon={<FileDown aria-hidden="true" />}
-        action={isStoppedToolPart(part) ? "Stopped sharing" : "Failed to share"}
+        action={translate(
+          locale,
+          isStoppedToolPart(part)
+            ? "tools.stoppedSharing"
+            : "tools.failedToShare",
+        )}
         target={fileNames}
       />
     );
@@ -803,9 +853,18 @@ function renderGetTerminalFilesTool(part: MessagePart, idx: number) {
     const fallbackAction =
       failedFileCount > 0
         ? fileCount > 0
-          ? `Shared ${fileCount} of ${totalFileCount} files`
-          : "Failed to share"
-        : `Shared ${fileCount} file${fileCount !== 1 ? "s" : ""}`;
+          ? translate(locale, "tools.sharedPartialFiles", {
+              count: fileCount,
+              total: totalFileCount,
+            })
+          : translate(locale, "tools.failedToShare")
+        : translate(
+            locale,
+            fileCount === 1
+              ? "tools.sharedOneFile"
+              : "tools.sharedManyFiles",
+            { count: fileCount },
+          );
 
     return (
       <ToolBlock
@@ -820,7 +879,7 @@ function renderGetTerminalFilesTool(part: MessagePart, idx: number) {
 }
 
 // Todo tool renderer
-function renderTodoTool(part: MessagePart, idx: number) {
+function renderTodoTool(part: MessagePart, idx: number, locale: Locale) {
   if (part.state === "output-available") {
     const todoOutput = part.output as {
       currentTodos?: Todo[];
@@ -835,18 +894,22 @@ function renderTodoTool(part: MessagePart, idx: number) {
       <ToolBlock
         key={idx}
         icon={<ListTodo aria-hidden="true" />}
-        action="Updated todos"
+        action={translate(locale, "tools.updatedTodos")}
       />
     );
   }
   if (part.state === "output-error") {
     const todoInput = part.input as { merge?: boolean; todos?: unknown[] };
-    const stoppedTodoAction = todoInput?.merge
-      ? "Stopped updating to-do list"
-      : "Stopped creating to-do list";
-    const failedTodoAction = todoInput?.merge
-      ? "Todo update failed"
-      : "Todo creation failed";
+    const stoppedTodoAction = translate(
+      locale,
+      todoInput?.merge
+        ? "tools.stoppedUpdatingTodo"
+        : "tools.stoppedCreatingTodo",
+    );
+    const failedTodoAction = translate(
+      locale,
+      todoInput?.merge ? "tools.todoUpdateFailed" : "tools.todoCreateFailed",
+    );
     return (
       <ToolBlock
         key={idx}
@@ -854,7 +917,9 @@ function renderTodoTool(part: MessagePart, idx: number) {
         action={isStoppedToolPart(part) ? stoppedTodoAction : failedTodoAction}
         target={
           todoInput?.todos?.length
-            ? `${todoInput.todos.length} items`
+            ? translate(locale, "tools.todoItemsCount", {
+                count: todoInput.todos.length,
+              })
             : undefined
         }
       />
@@ -868,6 +933,7 @@ function renderProxyTool(
   part: MessagePart,
   idx: number,
   openSidebar: ReturnType<typeof useSharedChatContext>["openSidebar"],
+  locale: Locale,
 ) {
   const toolName = part.type.replace("tool-", "");
   const proxyInput = part.input || {};
@@ -879,13 +945,21 @@ function renderProxyTool(
           ? `${proxyInput.method} ${proxyInput.url}`
           : "";
       case "view_request":
-        return proxyInput.request_id ? `Request ${proxyInput.request_id}` : "";
+        return proxyInput.request_id
+          ? translate(locale, "tools.proxyRequestTarget", {
+              id: proxyInput.request_id,
+            })
+          : "";
       case "list_requests":
         return proxyInput.httpql_filter || "";
       case "scope_rules":
         return proxyInput.action || "";
       case "view_sitemap_entry":
-        return proxyInput.entry_id ? `Entry ${proxyInput.entry_id}` : "";
+        return proxyInput.entry_id
+          ? translate(locale, "tools.proxyEntryTarget", {
+              id: proxyInput.entry_id,
+            })
+          : "";
       default:
         return proxyInput.explanation || "";
     }
@@ -921,10 +995,13 @@ function renderProxyTool(
     !!part.errorText ||
     !!part.output?.result?.error;
   const actionText = isError
-    ? isStoppedToolPart(part)
-      ? "Stopped proxy action"
-      : "Proxy action failed"
-    : PROXY_COMPLETED_LABELS[toolName] || "Executed";
+    ? translate(
+        locale,
+        isStoppedToolPart(part)
+          ? "tools.stoppedProxyAction"
+          : "tools.proxyActionFailed",
+      )
+    : getProxyCompletedLabel(toolName, locale, "tools.shellExecuted");
 
   if (
     part.state === "input-available" ||
@@ -1018,6 +1095,7 @@ function renderHttpRequestTool(
   part: MessagePart,
   idx: number,
   openSidebar: ReturnType<typeof useSharedChatContext>["openSidebar"],
+  locale: Locale,
 ) {
   const httpInput = part.input as {
     url?: string;
@@ -1034,9 +1112,14 @@ function renderHttpRequestTool(
 
   const getActionText = () => {
     if (part.state === "output-error" || httpOutput?.error || part.errorText) {
-      return isStoppedToolPart(part) ? "Stopped request" : "Request failed";
+      return translate(
+        locale,
+        isStoppedToolPart(part)
+          ? "tools.stoppedRequest"
+          : "tools.requestFailed",
+      );
     }
-    return "Requested";
+    return translate(locale, "tools.requested");
   };
 
   if (
@@ -1080,6 +1163,7 @@ function renderNotesTool(
   part: MessagePart,
   idx: number,
   openSidebar: ReturnType<typeof useSharedChatContext>["openSidebar"],
+  locale: Locale,
 ) {
   const notesInput = part.input as {
     title?: string;
@@ -1148,8 +1232,13 @@ function renderNotesTool(
     if (toolName === "list_notes") {
       const filters: string[] = [];
       if (notesInput?.category) filters.push(notesInput.category);
-      if (notesInput?.tags?.length)
-        filters.push(`tagged: ${notesInput.tags.join(", ")}`);
+      if (notesInput?.tags?.length) {
+        filters.push(
+          translate(locale, "tools.noteTagged", {
+            tags: notesInput.tags.join(", "),
+          }),
+        );
+      }
       if (notesInput?.search) filters.push(`"${notesInput.search}"`);
       return filters.length > 0 ? filters.join(" · ") : undefined;
     }
@@ -1163,8 +1252,8 @@ function renderNotesTool(
         icon={getNotesIcon(toolName)}
         action={
           isStoppedToolPart(part)
-            ? "Stopped note action"
-            : getNotesActionText(toolName, true)
+            ? translate(locale, "tools.stoppedNoteAction")
+            : getNotesActionText(toolName, true, locale)
         }
         target={getTarget()}
       />
@@ -1181,7 +1270,7 @@ function renderNotesTool(
         <ToolBlock
           key={idx}
           icon={getNotesIcon(toolName)}
-          action={getNotesActionText(toolName, true)}
+          action={getNotesActionText(toolName, true, locale)}
           target={notesOutput?.error}
         />
       );
@@ -1258,7 +1347,7 @@ function renderNotesTool(
       <ToolBlock
         key={idx}
         icon={getNotesIcon(toolName)}
-        action={getNotesActionText(toolName)}
+        action={getNotesActionText(toolName, false, locale)}
         target={getTarget()}
         isClickable={true}
         onClick={handleOpenInSidebar}

@@ -1,4 +1,7 @@
 import type { SidebarToolError } from "@/types/chat";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+import type { MessageKey } from "@/lib/i18n/translate";
 
 export const SAFE_TOOL_INPUT_ERROR_TEXT =
   "Some tool parameters did not match the required format.";
@@ -17,61 +20,67 @@ export function isToolInputValidationError(errorText: unknown): boolean {
   );
 }
 
-const TOOL_DISPLAY_NAMES: Record<string, string> = {
-  "tool-create_vulnerability_report": "Vulnerability report",
-  "tool-list_reports": "Reports",
-  "tool-get_report": "Vulnerability report",
-  "tool-update_vulnerability_report": "Vulnerability report",
-  "tool-shell": "Terminal",
-  "tool-run_terminal_cmd": "Terminal",
-  "tool-interact_terminal_session": "Terminal",
-  "tool-file": "File",
-  "tool-read_file": "File reader",
-  "tool-write_file": "File writer",
-  "tool-delete_file": "File deletion",
-  "tool-search_replace": "File editor",
-  "tool-multi_edit": "File editor",
-  "tool-http_request": "HTTP request",
-  "tool-web_search": "Web search",
-  "tool-open_url": "URL opener",
-  "tool-web": "Web",
-  "tool-get_terminal_files": "File sharing",
-  "tool-todo_write": "To-do list",
-  "tool-create_note": "Notes",
-  "tool-list_notes": "Notes",
-  "tool-update_note": "Notes",
-  "tool-delete_note": "Notes",
-  "tool-list_requests": "Proxy",
-  "tool-view_request": "Proxy",
-  "tool-send_request": "Proxy",
-  "tool-scope_rules": "Proxy",
-  "tool-list_sitemap": "Proxy",
-  "tool-view_sitemap_entry": "Proxy",
+const TOOL_DISPLAY_NAME_KEYS: Record<string, MessageKey> = {
+  "tool-create_vulnerability_report": "tools.toolNameVulnerabilityReport",
+  "tool-list_reports": "tools.toolNameReports",
+  "tool-get_report": "tools.toolNameVulnerabilityReport",
+  "tool-update_vulnerability_report": "tools.toolNameVulnerabilityReport",
+  "tool-shell": "tools.toolNameTerminal",
+  "tool-run_terminal_cmd": "tools.toolNameTerminal",
+  "tool-interact_terminal_session": "tools.toolNameTerminal",
+  "tool-file": "tools.toolNameFile",
+  "tool-read_file": "tools.toolNameFileReader",
+  "tool-write_file": "tools.toolNameFileWriter",
+  "tool-delete_file": "tools.toolNameFileDeletion",
+  "tool-search_replace": "tools.toolNameFileEditor",
+  "tool-multi_edit": "tools.toolNameFileEditor",
+  "tool-http_request": "tools.toolNameHttpRequest",
+  "tool-web_search": "tools.toolNameWebSearch",
+  "tool-open_url": "tools.toolNameUrlOpener",
+  "tool-web": "tools.toolNameWeb",
+  "tool-get_terminal_files": "tools.toolNameFileSharing",
+  "tool-todo_write": "tools.toolNameTodoList",
+  "tool-create_note": "tools.toolNameNotes",
+  "tool-list_notes": "tools.toolNameNotes",
+  "tool-update_note": "tools.toolNameNotes",
+  "tool-delete_note": "tools.toolNameNotes",
+  "tool-list_requests": "tools.toolNameProxy",
+  "tool-view_request": "tools.toolNameProxy",
+  "tool-send_request": "tools.toolNameProxy",
+  "tool-scope_rules": "tools.toolNameProxy",
+  "tool-list_sitemap": "tools.toolNameProxy",
+  "tool-view_sitemap_entry": "tools.toolNameProxy",
 };
 
-export function getToolDisplayName(toolType: string): string {
-  const knownName = TOOL_DISPLAY_NAMES[toolType];
-  if (knownName) return knownName;
+export function getToolDisplayName(
+  toolType: string,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const knownKey = TOOL_DISPLAY_NAME_KEYS[toolType];
+  if (knownKey) return translate(locale, knownKey);
 
   const normalized = toolType
     .replace(/^tool-/, "")
     .replace(/[_-]+/g, " ")
     .trim();
 
-  if (!normalized) return "Tool";
+  if (!normalized) return translate(locale, "tools.defaultToolName");
   return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
-const VALIDATION_PROBLEMS: Record<string, string> = {
-  invalid_type: "Unexpected value type",
-  invalid_format: "Invalid format",
-  invalid_value: "Unsupported value",
-  too_small: "Missing or too short",
-  too_big: "Exceeds the allowed size",
-  custom: "Doesn’t meet the requirements",
+const VALIDATION_PROBLEM_KEYS: Record<string, MessageKey> = {
+  invalid_type: "tools.valInvalidType",
+  invalid_format: "tools.valInvalidFormat",
+  invalid_value: "tools.valInvalidValue",
+  too_small: "tools.valTooSmall",
+  too_big: "tools.valTooBig",
+  custom: "tools.valCustom",
 };
 
-const formatFieldSegment = (segment: string | number): string | null => {
+const formatFieldSegment = (
+  segment: string | number,
+  locale: Locale,
+): string | null => {
   if (typeof segment === "number") return `#${segment + 1}`;
   if (!/^[a-zA-Z][a-zA-Z0-9_]{0,40}$/.test(segment)) return null;
 
@@ -79,10 +88,10 @@ const formatFieldSegment = (segment: string | number): string | null => {
     cve: "CVE",
     cwe: "CWE",
     cvss: "CVSS",
-    cvss_breakdown: "CVSS breakdown",
-    poc_description: "PoC description",
-    poc_script_code: "PoC script/code",
-    code_locations: "Code locations",
+    cvss_breakdown: translate(locale, "tools.fieldCvssBreakdown"),
+    poc_description: translate(locale, "tools.fieldPocDescription"),
+    poc_script_code: translate(locale, "tools.fieldPocScriptCode"),
+    code_locations: translate(locale, "tools.fieldCodeLocations"),
   };
   return (
     knownLabels[segment] ||
@@ -126,6 +135,7 @@ const extractJsonArray = (value: string): string | null => {
 
 export function extractSafeToolValidationIssues(
   errorText: unknown,
+  locale: Locale = DEFAULT_LOCALE,
 ): SidebarToolError["issues"] {
   if (!isToolInputValidationError(errorText) || typeof errorText !== "string") {
     return undefined;
@@ -155,17 +165,20 @@ export function extractSafeToolValidationIssues(
         .slice(0, 4)
         .map((segment: unknown) =>
           typeof segment === "string" || typeof segment === "number"
-            ? formatFieldSegment(segment)
+            ? formatFieldSegment(segment, locale)
             : null,
         )
         .filter((segment: string | null): segment is string =>
           Boolean(segment),
         );
-      const field = fieldSegments.join(" · ") || "Tool input";
-      const problem =
-        typeof issue.code === "string" && VALIDATION_PROBLEMS[issue.code]
-          ? VALIDATION_PROBLEMS[issue.code]
-          : "Invalid value";
+      const field =
+        fieldSegments.join(" · ") ||
+        translate(locale, "tools.toolInputFallbackField");
+      const problemKey =
+        typeof issue.code === "string"
+          ? VALIDATION_PROBLEM_KEYS[issue.code]
+          : undefined;
+      const problem = translate(locale, problemKey ?? "tools.valDefault");
       const key = `${field}:${problem}`;
       if (seen.has(key)) continue;
 
@@ -184,31 +197,42 @@ export function createToolInputErrorContent({
   toolType,
   toolCallId,
   errorText,
+  locale = DEFAULT_LOCALE,
 }: {
   toolType: string;
   toolCallId: string;
   errorText?: unknown;
+  locale?: Locale;
 }): SidebarToolError {
-  const toolName = getToolDisplayName(toolType);
+  const toolName = getToolDisplayName(toolType, locale);
   const isFinding = toolType === "tool-create_vulnerability_report";
 
   return {
     kind: "tool-error",
     errorKind: "validation",
     toolName,
-    action: isFinding
-      ? "Vulnerability report wasn’t saved"
-      : "Tool input needs attention",
+    action: translate(
+      locale,
+      isFinding
+        ? "tools.findingNotSavedAction"
+        : "tools.toolInputNeedsAttention",
+    ),
     title: isFinding
-      ? "The vulnerability report wasn’t saved"
-      : `${toolName} couldn’t start`,
-    summary: isFinding
-      ? "Some report fields didn’t match the required format. No finding was saved."
-      : `${SAFE_TOOL_INPUT_ERROR_TEXT} The tool did not run.`,
-    nextStep: isFinding
-      ? "Ask Solider to correct the report fields and save the finding once more."
-      : "Ask Solider to correct the tool parameters and try again.",
-    issues: extractSafeToolValidationIssues(errorText),
+      ? translate(locale, "tools.findingNotSavedTitle")
+      : translate(locale, "tools.toolCouldNotStart", { toolName }),
+    summary: translate(
+      locale,
+      isFinding
+        ? "tools.findingValidationSummary"
+        : "tools.safeInputErrorSummary",
+    ),
+    nextStep: translate(
+      locale,
+      isFinding
+        ? "tools.findingValidationNextStep"
+        : "tools.fixToolParamsNextStep",
+    ),
+    issues: extractSafeToolValidationIssues(errorText, locale),
     isExecuting: false,
     toolCallId,
   };
@@ -217,9 +241,10 @@ export function createToolInputErrorContent({
 export function getSafeToolErrorText(
   errorText: unknown,
   fallback: string,
+  locale: Locale = DEFAULT_LOCALE,
 ): string {
   if (isToolInputValidationError(errorText)) {
-    return SAFE_TOOL_INPUT_ERROR_TEXT;
+    return translate(locale, "tools.safeInputError");
   }
   return typeof errorText === "string" && errorText.trim()
     ? errorText
@@ -229,49 +254,44 @@ export function getSafeToolErrorText(
 export function createFindingFailureContent({
   toolCallId,
   reason,
+  locale = DEFAULT_LOCALE,
 }: {
   toolCallId: string;
   reason:
     "validation" | "evidence" | "chat_not_found" | "general" | "invalid_result";
+  locale?: Locale;
 }): SidebarToolError {
   if (reason === "validation") {
     return createToolInputErrorContent({
       toolType: "tool-create_vulnerability_report",
       toolCallId,
+      locale,
     });
   }
 
   const details =
     reason === "evidence"
       ? {
-          title: "The report’s evidence needs attention",
-          summary:
-            "One or more evidence references could not be accepted. A capture may be missing or inaccessible in the connected environment. No finding was saved.",
-          nextStep:
-            "Ask Solider to check the evidence paths and access, restore any missing captures, and submit the report again after correcting them.",
+          title: translate(locale, "tools.findingEvidenceTitle"),
+          summary: translate(locale, "tools.findingEvidenceSummary"),
+          nextStep: translate(locale, "tools.findingEvidenceNextStep"),
         }
       : reason === "chat_not_found"
         ? {
-            title: "The vulnerability report wasn’t saved",
-            summary:
-              "The source chat is no longer available, so the finding couldn’t be linked and saved.",
-            nextStep:
-              "Continue in an active chat and ask Solider to validate the issue again before saving it.",
+            title: translate(locale, "tools.findingNotSavedTitle"),
+            summary: translate(locale, "tools.findingChatNotFoundSummary"),
+            nextStep: translate(locale, "tools.findingChatNotFoundNextStep"),
           }
         : reason === "invalid_result"
           ? {
-              title: "The vulnerability report couldn’t be confirmed",
-              summary:
-                "The save response was incomplete, so Solider couldn’t verify that a finding was created.",
-              nextStep:
-                "Ask Solider to check the report and retry once. If it still fails, start a new Agent run.",
+              title: translate(locale, "tools.findingInvalidResultTitle"),
+              summary: translate(locale, "tools.findingInvalidResultSummary"),
+              nextStep: translate(locale, "tools.findingInvalidResultNextStep"),
             }
           : {
-              title: "The vulnerability report wasn’t saved",
-              summary:
-                "Solider couldn’t save the confirmed finding because of a temporary error.",
-              nextStep:
-                "Ask Solider to save the finding once more. If it still fails, continue in a new Agent run.",
+              title: translate(locale, "tools.findingNotSavedTitle"),
+              summary: translate(locale, "tools.findingGeneralSummary"),
+              nextStep: translate(locale, "tools.findingGeneralNextStep"),
             };
 
   return {
@@ -282,8 +302,8 @@ export function createFindingFailureContent({
         : reason === "evidence"
           ? "validation"
           : "execution",
-    toolName: "Vulnerability report",
-    action: "Vulnerability report wasn’t saved",
+    toolName: translate(locale, "tools.toolNameVulnerabilityReport"),
+    action: translate(locale, "tools.findingNotSavedAction"),
     ...details,
     isExecuting: false,
     toolCallId,
@@ -294,26 +314,28 @@ export function createReportToolFailureContent({
   toolCallId,
   operation,
   reason,
+  locale = DEFAULT_LOCALE,
 }: {
   toolCallId: string;
   operation: "list" | "get" | "update";
   reason?: string;
+  locale?: Locale;
 }): SidebarToolError {
   const updating = operation === "update";
-  const summary =
+  const summaryKey: MessageKey =
     reason === "conflict"
-      ? "This report changed after Solider read it. The newer edit was preserved."
+      ? "tools.reportConflictSummary"
       : reason === "evidence"
-        ? "One or more evidence references could not be accepted. A capture may be missing or inaccessible. No changes were saved."
+        ? "tools.reportEvidenceSummary"
         : reason === "validation"
-          ? "The complete report did not pass validation. No changes were saved."
+          ? "tools.reportValidationSummary"
           : reason === "duplicate"
-            ? "These changes would duplicate another finding in this chat. No changes were saved."
+            ? "tools.reportDuplicateSummary"
             : reason === "not_found" || reason === "chat_not_found"
-              ? "The report or its source chat is no longer available for this action."
+              ? "tools.reportNotFoundSummary"
               : updating
-                ? "The update response could not be confirmed. The report may already have changed."
-                : "Solider could not read the saved reports for this chat.";
+                ? "tools.reportUpdateSummary"
+                : "tools.reportReadSummary";
   return {
     kind: "tool-error",
     errorKind:
@@ -326,18 +348,29 @@ export function createReportToolFailureContent({
           ? "validation"
           : "execution",
     isExecuting: false,
-    toolName: operation === "list" ? "Reports" : "Vulnerability report",
+    toolName: translate(
+      locale,
+      operation === "list"
+        ? "tools.toolNameReports"
+        : "tools.toolNameVulnerabilityReport",
+    ),
     toolCallId,
-    action: updating ? "Report update needs attention" : "Report unavailable",
-    title: updating
-      ? "The report update needs attention"
-      : "The saved report is unavailable",
-    summary,
-    nextStep:
+    action: translate(
+      locale,
+      updating ? "tools.reportUpdateAction" : "tools.reportUnavailableAction",
+    ),
+    title: translate(
+      locale,
+      updating ? "tools.reportUpdateTitle" : "tools.reportUnavailableTitle",
+    ),
+    summary: translate(locale, summaryKey),
+    nextStep: translate(
+      locale,
       reason === "evidence"
-        ? "Ask Solider to check the evidence paths and access, restore missing captures, and correct the report before trying again."
+        ? "tools.reportEvidenceNextStep"
         : updating
-          ? "Ask Solider to read the current report, reconcile the correction with its latest contents, and update it only if the change is still needed."
-          : "Continue in the original chat and ask Solider to list its saved reports again.",
+          ? "tools.reportUpdateNextStep"
+          : "tools.reportReadNextStep",
+    ),
   };
 }

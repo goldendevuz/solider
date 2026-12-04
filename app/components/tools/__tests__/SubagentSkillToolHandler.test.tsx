@@ -4,6 +4,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "@jest/globals";
 
 import { SubagentSkillToolHandler } from "../SubagentSkillToolHandler";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 describe("SubagentSkillToolHandler", () => {
   it("shows loaded skill names without rendering the full documents", () => {
@@ -26,7 +28,11 @@ describe("SubagentSkillToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Loaded 2 skills")).toBeVisible();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.loadedManySkills", { count: 2 }),
+      ),
+    ).toBeVisible();
     expect(screen.getByText("IDOR, Source aware discovery")).toBeVisible();
     expect(
       screen.queryByText(
@@ -57,7 +63,9 @@ describe("SubagentSkillToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Searched skills")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.searchedSkills")),
+    ).toBeVisible();
     expect(screen.getByText("authorization")).toBeVisible();
     expect(
       screen.queryByText("Long catalog description"),

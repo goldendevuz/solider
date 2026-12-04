@@ -21,6 +21,9 @@ import { isSidebarSubagents } from "@/types/chat";
 import { useToolSidebar } from "@/app/hooks/useToolSidebar";
 import { formatSubagentCountSummary } from "@/lib/ai/subagents/status-summary";
 import { ReasoningHandler } from "@/app/components/ReasoningHandler";
+import { useI18n } from "@/app/contexts/I18nContext";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 type LifecyclePart = {
   type: "data-subagent-lifecycle";
@@ -259,6 +262,7 @@ const presentationForPart = (
   message: UIMessage,
   part: any,
   status: ChatStatus,
+  locale: Locale,
 ): SubagentPresentation => {
   const { toolCallId, state, input, output, errorText, type } = part;
   const targetAgentIds = Array.isArray(input?.target_agent_ids)
@@ -283,7 +287,7 @@ const presentationForPart = (
   const legacyTitle =
     input?.profile_input?.candidate?.title ??
     input?.objective ??
-    "Delegated task";
+    translate(locale, "tools.delegatedTaskFallback");
   const agentName =
     lifecycle?.data?.agent_name ??
     output?.name ??
@@ -295,8 +299,8 @@ const presentationForPart = (
     (type === "tool-delegate_task"
       ? legacyTitle
       : type === "tool-list_agents"
-        ? "Subagents"
-        : "Subagent");
+        ? translate(locale, "tools.subagentsDefault")
+        : translate(locale, "tools.subagentDefault"));
   const parentMessageId = lifecycle?.data?.parent_message_id ?? message.id;
   const isLegacy =
     type === "tool-delegate_task" && input?.profile_input !== undefined;
@@ -335,25 +339,42 @@ const presentationForPart = (
   let suffix: string | undefined;
   let showAsChip = false;
   if (isCreate) {
-    suffix = failed
-      ? "failed to start"
-      : waiting
-        ? "starting"
-        : "started working";
+    suffix = translate(
+      locale,
+      failed
+        ? "tools.subagentStartFailed"
+        : waiting
+          ? "tools.subagentStarting"
+          : "tools.subagentStarted",
+    );
     action = `${agentName} ${suffix}`;
     showAsChip = true;
   } else if (isContinue) {
-    suffix = failed ? "resume failed" : waiting ? "resuming" : "resumed";
+    suffix = translate(
+      locale,
+      failed
+        ? "tools.subagentResumeFailed"
+        : waiting
+          ? "tools.subagentResuming"
+          : "tools.subagentResumed",
+    );
     action = `${agentName} ${suffix}`;
     showAsChip = true;
   } else if (isList) {
     action = waiting
-      ? "Checking subagents"
+      ? translate(locale, "tools.checkingSubagents")
       : failed
-        ? "Could not list subagents"
-        : formatSubagentCountSummary(output?.agents);
+        ? translate(locale, "tools.couldNotListSubagents")
+        : formatSubagentCountSummary(output?.agents, locale);
   } else if (isSend) {
-    suffix = failed ? "update failed" : waiting ? "updating" : "updated";
+    suffix = translate(
+      locale,
+      failed
+        ? "tools.subagentUpdateFailed"
+        : waiting
+          ? "tools.subagentUpdating"
+          : "tools.subagentUpdated",
+    );
     action = `${agentName} ${suffix}`;
     showAsChip = true;
   } else if (isWait) {
@@ -364,44 +385,59 @@ const presentationForPart = (
         singleTargetAgentId,
       );
       action = singleTargetAgentName
-        ? `Waiting for ${singleTargetAgentName}`
+        ? translate(locale, "tools.waitingForNamedSubagent", {
+            name: singleTargetAgentName,
+          })
         : singleTargetAgentId
-          ? "Waiting for subagent"
-          : "Waiting for subagents";
+          ? translate(locale, "tools.waitingForSubagent")
+          : translate(locale, "tools.waitingForSubagents");
     } else if (output?.wait_outcome === "progress") {
-      action = "Subagent progress received";
+      action = translate(locale, "tools.subagentProgressReceived");
     } else if (output?.wait_outcome === "targets_not_found") {
-      action = "Subagent targets not found";
+      action = translate(locale, "tools.subagentTargetsNotFound");
     } else if (output?.wait_outcome === "timeout") {
-      action = "Subagents still working";
+      action = translate(locale, "tools.subagentsStillWorking");
     } else if (output?.wait_outcome === "no_active_agents") {
-      action = "No active subagents";
+      action = translate(locale, "tools.noActiveSubagents");
     } else if (failed) {
-      action = "Could not wait for subagents";
+      action = translate(locale, "tools.couldNotWaitSubagents");
     } else if (state === "input-available" || state === "input-streaming") {
-      action = "Subagent wait interrupted";
+      action = translate(locale, "tools.subagentWaitInterrupted");
     } else {
       suffix =
-        terminalStatus && terminalStatus !== "completed"
-          ? terminalStatus.replaceAll("_", " ")
-          : "finished";
+        terminalStatus === "failed"
+          ? translate(locale, "tools.subagentFailed")
+          : terminalStatus === "canceled" || terminalStatus === "cancelled"
+            ? translate(locale, "tools.subagentCanceled")
+            : terminalStatus === "timed_out"
+              ? translate(locale, "tools.subagentTimedOut")
+              : terminalStatus && terminalStatus !== "completed"
+                ? terminalStatus.replaceAll("_", " ")
+                : translate(locale, "tools.subagentFinished");
       action = `${agentName} ${suffix}`;
       showAsChip = Boolean(agentId);
     }
   } else if (isCancel) {
-    suffix = failed ? "cancel failed" : waiting ? "canceling" : "canceled";
+    suffix = translate(
+      locale,
+      failed
+        ? "tools.subagentCancelFailed"
+        : waiting
+          ? "tools.subagentCanceling"
+          : "tools.subagentCanceled",
+    );
     action = `${agentName} ${suffix}`;
     showAsChip = true;
   } else {
     action =
       output?.status && output.status !== "completed"
-        ? `${agentName} failed`
+        ? `${agentName} ${translate(locale, "tools.subagentFailed")}`
         : output?.status === "completed"
-          ? `${agentName} completed`
+          ? `${agentName} ${translate(locale, "tools.subagentCompleted")}`
           : waiting
-            ? `${agentName} working`
+            ? `${agentName} ${translate(locale, "tools.subagentWorking")}`
             : errorText
-              ? `${agentName} failed`
+              ? `${agentName} ${translate(locale, "tools.subagentFailed")}`
               : agentName;
   }
 
@@ -434,6 +470,7 @@ const SubagentChip = ({
   presentation: SubagentPresentation;
   visualIndex: number;
 }) => {
+  const { t } = useI18n();
   const { agentName, canOpenSidebar, toolCallId, waiting } = presentation;
   const sidebarContent = useStableSubagentSidebarContent(
     presentation.sidebarContent,
@@ -478,7 +515,7 @@ const SubagentChip = ({
       data-subagent-visual={visualIndex}
       onClick={handleOpenInSidebar}
       onKeyDown={handleKeyDown}
-      aria-label={`Open ${agentName} in sidebar`}
+      aria-label={t("ui.openInSidebarAria", { target: agentName })}
       title={agentName}
     >
       {content}
@@ -491,6 +528,7 @@ const SubagentFallback = ({
 }: {
   presentation: SubagentPresentation;
 }) => {
+  const { t } = useI18n();
   const sidebarContent = useStableSubagentSidebarContent(
     presentation.sidebarContent,
   );
@@ -510,7 +548,7 @@ const SubagentFallback = ({
       onKeyDown={handleKeyDown}
       accessibleLabel={
         presentation.canOpenSidebar
-          ? `Open ${presentation.agentName} in sidebar`
+          ? t("ui.openInSidebarAria", { target: presentation.agentName })
           : presentation.action
       }
     />
@@ -526,6 +564,7 @@ export const SubagentToolGroup = memo(function SubagentToolGroup({
   parts: any[];
   status: ChatStatus;
 }) {
+  const { locale } = useI18n();
   if (parts[0]?.type === "tool-wait_for_agents") {
     const waits = parts.filter((part) => part.type === "tool-wait_for_agents");
     const isWaitingSequence = waits.every(
@@ -540,6 +579,7 @@ export const SubagentToolGroup = memo(function SubagentToolGroup({
         message,
         waits[waits.length - 1],
         status,
+        locale,
       );
       const reasoningParts = parts.filter((part) => part.type === "reasoning");
       if (reasoningParts.length === 0) {
@@ -583,7 +623,7 @@ export const SubagentToolGroup = memo(function SubagentToolGroup({
     }
   }
   const presentations = parts.map((part) =>
-    presentationForPart(message, part, status),
+    presentationForPart(message, part, status, locale),
   );
   const sharedSuffix = presentations[0]?.suffix;
   const canShareRow =
@@ -637,7 +677,8 @@ export const SubagentToolHandler = memo(function SubagentToolHandler({
   part: any;
   status: ChatStatus;
 }) {
-  const presentation = presentationForPart(message, part, status);
+  const { locale } = useI18n();
+  const presentation = presentationForPart(message, part, status, locale);
   if (presentation.showAsChip && presentation.suffix) {
     return (
       <SubagentToolGroup message={message} parts={[part]} status={status} />

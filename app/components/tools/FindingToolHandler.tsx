@@ -20,6 +20,7 @@ import {
   createFindingFailureContent,
   isToolInputValidationError,
 } from "@/lib/chat/tool-error-display";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type FindingOutput = {
   success?: boolean;
@@ -49,6 +50,7 @@ export const SavedFindingCard = ({
     Pick<FindingOutput, "endpoint" | "warning">;
   toolCallId: string;
 }) => {
+  const { t } = useI18n();
   const queries = useMemo(
     () => ({
       finding: {
@@ -87,7 +89,7 @@ export const SavedFindingCard = ({
     return (
       <ToolBlock
         icon={<ShieldAlert aria-hidden="true" />}
-        action="Finding deleted"
+        action={t("tools.findingDeleted")}
         target={output.title}
       />
     );
@@ -109,12 +111,12 @@ export const SavedFindingCard = ({
       />
       {queryFailed && (
         <p role="alert" className="text-xs text-muted-foreground">
-          Saved report temporarily unavailable. Open the report to retry.
+          {t("tools.findingTempUnavailable")}
         </p>
       )}
       {(finding?.evidence_verification?.warning ?? output.warning) && (
         <p role="note" className="text-xs text-amber-600 dark:text-amber-400">
-          Evidence verification incomplete. Open the report for details.
+          {t("tools.findingEvidenceIncomplete")}
         </p>
       )}
     </div>
@@ -128,6 +130,7 @@ export const FindingToolHandler = memo(function FindingToolHandler({
   part: any;
   status: ChatStatus;
 }) {
+  const { t, locale } = useI18n();
   const { toolCallId = "", state, input, output, errorText } = part;
   const result = (output?.result ?? output ?? {}) as FindingOutput;
   const target = input?.title || input?.target;
@@ -136,7 +139,7 @@ export const FindingToolHandler = memo(function FindingToolHandler({
     return status === "streaming" ? (
       <ToolBlock
         icon={<ShieldAlert aria-hidden="true" />}
-        action="Preparing vulnerability report"
+        action={t("tools.preparingVulnReport")}
         isShimmer={true}
       />
     ) : null;
@@ -146,7 +149,7 @@ export const FindingToolHandler = memo(function FindingToolHandler({
     return status === "streaming" ? (
       <ToolBlock
         icon={<ShieldAlert aria-hidden="true" />}
-        action="Saving confirmed finding"
+        action={t("tools.savingConfirmedFinding")}
         target={target}
         isShimmer={true}
       />
@@ -165,6 +168,7 @@ export const FindingToolHandler = memo(function FindingToolHandler({
         content={createFindingFailureContent({
           toolCallId,
           reason: "general",
+          locale,
         })}
       />
     );
@@ -185,6 +189,7 @@ export const FindingToolHandler = memo(function FindingToolHandler({
                       result.error === "chat_not_found"
                     ? result.error
                     : "general",
+              locale,
             })}
           />
         );
@@ -194,18 +199,17 @@ export const FindingToolHandler = memo(function FindingToolHandler({
         <div className="max-w-xl space-y-2 rounded-xl border border-brand-line bg-brand-soft p-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <CopyCheck className="size-4 shrink-0 text-brand" aria-hidden="true" />
-            Already reported
+            {t("tools.alreadyReported")}
           </div>
           <p className="text-sm text-muted-foreground">
-            This issue matches an existing finding in this chat. No duplicate
-            was saved.
+            {t("tools.duplicateFindingDesc")}
           </p>
           {result.duplicate_of && (
             <Link
               href={`/findings?finding=${encodeURIComponent(result.duplicate_of)}`}
               className="inline-flex rounded-md text-sm font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Open existing finding
+              {t("tools.openExistingFinding")}
             </Link>
           )}
         </div>
@@ -241,6 +245,7 @@ export const FindingToolHandler = memo(function FindingToolHandler({
         content={createFindingFailureContent({
           toolCallId,
           reason: "invalid_result",
+          locale,
         })}
       />
     );

@@ -5,6 +5,8 @@ import {
 } from "../tools/shell-tool-utils";
 import { extractSidebarContentFromMessage } from "@/lib/utils/sidebar-utils";
 import { ABORTED_TOOL_ERROR_TEXT } from "@/lib/chat/tool-abort-utils";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 describe("terminal Computer sidebar labels", () => {
   const terminal = {
@@ -53,8 +55,9 @@ describe("terminal Computer sidebar labels", () => {
         parts: [part],
       });
 
-      expect(getActionText(block.sidebarContent!)).toBe("Stopped command");
-      expect(getActionText(restored)).toBe("Stopped command");
+      const stoppedCommand = translate(DEFAULT_LOCALE, "tools.stoppedCommand");
+      expect(getActionText(block.sidebarContent!)).toBe(stoppedCommand);
+      expect(getActionText(restored)).toBe(stoppedCommand);
     },
   );
 
@@ -72,9 +75,11 @@ describe("terminal Computer sidebar labels", () => {
       ],
     });
 
-    expect(getActionText(failed)).toBe("Command failed");
+    expect(getActionText(failed)).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellCommandFailed"),
+    );
     expect(getActionText({ ...terminal, exitCode: 130 })).toBe(
-      "Exited with code 130",
+      translate(DEFAULT_LOCALE, "tools.shellExitedWithCode", { code: 130 }),
     );
   });
 
@@ -90,31 +95,36 @@ describe("terminal Computer sidebar labels", () => {
       executionPhase: "completed",
     });
 
-    expect(block.blockAction(false)).toBe("Exited with code 7");
+    const exited7 = translate(DEFAULT_LOCALE, "tools.shellExitedWithCode", {
+      code: 7,
+    });
+    expect(block.blockAction(false)).toBe(exited7);
     expect(block.sidebarContent).not.toBeNull();
-    expect(getActionText(block.sidebarContent!)).toBe("Exited with code 7");
+    expect(getActionText(block.sidebarContent!)).toBe(exited7);
     expect(block.sidebarContent?.output).toBe("exit status 7");
   });
 
   it("keeps successful, running, and intentionally killed commands distinct", () => {
-    expect(getActionText({ ...terminal, exitCode: 0 })).toBe("Executed");
+    expect(getActionText({ ...terminal, exitCode: 0 })).toBe(
+      translate(DEFAULT_LOCALE, "tools.shellExecuted"),
+    );
     expect(getActionText({ ...terminal, isExecuting: true, exitCode: 7 })).toBe(
-      "Executing",
+      translate(DEFAULT_LOCALE, "tools.shellExecuting"),
     );
     expect(
       getActionText({ ...terminal, shellAction: "kill", exitCode: 130 }),
-    ).toBe("Killed");
+    ).toBe(translate(DEFAULT_LOCALE, "tools.shellKilled"));
     expect(getActionText({ ...terminal, executionPhase: "failed" })).toBe(
-      "Command failed",
+      translate(DEFAULT_LOCALE, "tools.shellCommandFailed"),
     );
   });
 
   it("labels review without implying the command is executing", () => {
     expect(getActionText({ ...terminal, executionPhase: "reviewing" })).toBe(
-      "Reviewing",
+      translate(DEFAULT_LOCALE, "tools.reviewing"),
     );
     expect(
       getActionText({ ...terminal, executionPhase: "awaiting_approval" }),
-    ).toBe("Awaiting approval");
+    ).toBe(translate(DEFAULT_LOCALE, "tools.awaitingApproval"));
   });
 });

@@ -2,6 +2,8 @@ import "@testing-library/jest-dom";
 import { beforeEach, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { resetMockConvexQueries, setMockQueryResult } from "convex/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 const mockOpen = jest.fn();
 const mockContent = jest.fn();
 jest.mock("@/app/hooks/useToolSidebar", () => ({
@@ -46,7 +48,7 @@ it("shows a bounded linked list and pagination hint without full report bodies",
     "/findings?finding=finding-1",
   );
   expect(
-    screen.getByText("More reports are available in this chat."),
+    screen.getByText(translate(DEFAULT_LOCALE, "tools.moreReportsAvailable")),
   ).toBeVisible();
 });
 it.each(["get_report", "update_vulnerability_report"])(
@@ -103,7 +105,7 @@ it.each([
   expect(screen.queryByText("private raw payload")).toBeNull();
   expect(mockContent).toHaveBeenCalledWith(
     expect.objectContaining({
-      action: "Report update needs attention",
+      action: translate(DEFAULT_LOCALE, "tools.reportUpdateAction"),
       summary: expect.any(String),
       nextStep: expect.any(String),
     }),
@@ -117,7 +119,9 @@ it("renders update progress and does not claim a malformed success", () => {
       part={{ state: "input-available" }}
     />,
   );
-  expect(screen.getByText("Updating vulnerability report")).toBeVisible();
+  expect(
+    screen.getByText(translate(DEFAULT_LOCALE, "tools.updatingVulnReport")),
+  ).toBeVisible();
   rerender(
     <ReportToolHandler
       status="ready"
@@ -125,5 +129,7 @@ it("renders update progress and does not claim a malformed success", () => {
       part={{ state: "output-available", output: { success: true } }}
     />,
   );
-  expect(screen.queryByText("Report updated")).toBeNull();
+  expect(
+    screen.queryByText(translate(DEFAULT_LOCALE, "tools.reportUpdated")),
+  ).toBeNull();
 });

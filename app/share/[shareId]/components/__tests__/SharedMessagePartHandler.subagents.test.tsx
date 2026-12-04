@@ -2,6 +2,8 @@ import "@testing-library/jest-dom";
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("../../SharedChatContext", () => ({
   useSharedChatContext: () => ({ openSidebar: jest.fn() }),
@@ -12,8 +14,14 @@ const { SharedMessagePartHandler } =
 
 describe("SharedMessagePartHandler subagents", () => {
   it.each([
-    ["tool-create_agent", "Validator failed to start"],
-    ["tool-send_message_to_agent", "Validator update failed"],
+    [
+      "tool-create_agent",
+      `Validator ${translate(DEFAULT_LOCALE, "tools.subagentStartFailed")}`,
+    ],
+    [
+      "tool-send_message_to_agent",
+      `Validator ${translate(DEFAULT_LOCALE, "tools.subagentUpdateFailed")}`,
+    ],
   ])("renders errorText as a failed %s call", (type, expectedAction) => {
     render(
       <SharedMessagePartHandler
@@ -47,7 +55,11 @@ describe("SharedMessagePartHandler subagents", () => {
       />,
     );
 
-    expect(screen.getByText("sa_mapper cancel failed")).toBeVisible();
+    expect(
+      screen.getByText(
+        `sa_mapper ${translate(DEFAULT_LOCALE, "tools.subagentCancelFailed")}`,
+      ),
+    ).toBeVisible();
   });
 
   it("distinguishes unknown targeted waits from an empty agent set", () => {
@@ -66,7 +78,11 @@ describe("SharedMessagePartHandler subagents", () => {
       />,
     );
 
-    expect(screen.getByText("Subagent targets not found")).toBeVisible();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.subagentTargetsNotFound"),
+      ),
+    ).toBeVisible();
   });
 
   it("shows durable and active subagent counts", () => {
@@ -87,6 +103,13 @@ describe("SharedMessagePartHandler subagents", () => {
       />,
     );
 
-    expect(screen.getByText("2 total · 1 active")).toBeVisible();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.subagentCountSummary", {
+          total: 2,
+          active: 1,
+        }),
+      ),
+    ).toBeVisible();
   });
 });

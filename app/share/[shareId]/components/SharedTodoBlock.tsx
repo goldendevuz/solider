@@ -9,6 +9,7 @@ import {
   getVisibleTodoBlockItems,
 } from "@/lib/utils/todo-utils";
 import type { Todo } from "@/types";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface SharedTodoBlockProps {
   todos: Todo[];
@@ -19,6 +20,7 @@ interface SharedTodoBlockProps {
  * Mirrors the functionality of the main TodoBlock but works standalone.
  */
 export const SharedTodoBlock = ({ todos }: SharedTodoBlockProps) => {
+  const { t } = useI18n();
   const [isExpanded, setIsExpanded] = useState(false);
   const [showAllTodos, setShowAllTodos] = useState(false);
 
@@ -43,15 +45,18 @@ export const SharedTodoBlock = ({ todos }: SharedTodoBlockProps) => {
     // When expanded OR no in-progress task, show list-todo icon with progress text
     const progressText =
       stats.done === 0
-        ? `To-dos (${stats.total})`
-        : `${stats.done} of ${stats.total} Done`;
+        ? t("tools.sharedTodosHeader", { total: stats.total })
+        : t("tools.sharedTodosProgress", {
+            done: stats.done,
+            total: stats.total,
+          });
 
     return {
       text: progressText,
       icon: <ListTodo className="text-foreground" aria-hidden="true" />,
       showViewAll: stats.total > 1 && stats.done > 0,
     };
-  }, [todoData, isExpanded]);
+  }, [todoData, isExpanded, t]);
 
   const handleToggleExpanded = () => {
     setIsExpanded((prev) => !prev);
@@ -82,7 +87,9 @@ export const SharedTodoBlock = ({ todos }: SharedTodoBlockProps) => {
           variant="ghost"
           onClick={handleToggleExpanded}
           className="flex w-full items-center justify-between px-[10px] py-[6px] h-[36px] hover:bg-muted/40 transition-colors rounded-none"
-          aria-label={isExpanded ? "Collapse todos" : "Expand todos"}
+          aria-label={
+            isExpanded ? t("todoPanel.collapseAria") : t("todoPanel.expandAria")
+          }
         >
           <div className="flex items-center gap-[4px]">
             <div className="w-[21px] inline-flex items-center flex-shrink-0 text-foreground [&>svg]:h-4 [&>svg]:w-4">
@@ -99,7 +106,7 @@ export const SharedTodoBlock = ({ todos }: SharedTodoBlockProps) => {
                 onClick={handleToggleViewAll}
                 className="text-[12px] text-muted-foreground/70 hover:text-muted-foreground transition-colors cursor-pointer p-1 ml-2 bg-transparent border-none"
               >
-                {showAllTodos ? "Hide" : "View All"}
+                {t(showAllTodos ? "tools.hide" : "tools.viewAll")}
               </button>
             )}
           </div>

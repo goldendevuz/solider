@@ -5,8 +5,9 @@ import {
   getSafeToolErrorText,
   getToolDisplayName,
   isToolInputValidationError,
-  SAFE_TOOL_INPUT_ERROR_TEXT,
 } from "../tool-error-display";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 describe("tool error display", () => {
   it.each([
@@ -33,13 +34,13 @@ describe("tool error display", () => {
     });
 
     expect(getSafeToolErrorText(rawError, "Fallback")).toBe(
-      SAFE_TOOL_INPUT_ERROR_TEXT,
+      translate(DEFAULT_LOCALE, "tools.safeInputError"),
     );
     expect(content).toMatchObject({
       kind: "tool-error",
       errorKind: "validation",
-      toolName: "Terminal",
-      action: "Tool input needs attention",
+      toolName: translate(DEFAULT_LOCALE, "tools.toolNameTerminal"),
+      action: translate(DEFAULT_LOCALE, "tools.toolInputNeedsAttention"),
       toolCallId: "call-1",
     });
     expect(JSON.stringify(content)).not.toMatch(/private command|Value:/);
@@ -50,10 +51,13 @@ describe("tool error display", () => {
       'Invalid input for tool create_vulnerability_report: Type validation failed: Value: {"cve":"private-value","code_locations":[{"file":"private.ts"}]}. Error message: [{"code":"invalid_format","path":["cve"],"message":"private-value is invalid"},{"code":"too_small","path":["code_locations",0,"file"],"message":"private.ts is too short"}]';
 
     expect(extractSafeToolValidationIssues(rawError)).toEqual([
-      { field: "CVE", problem: "Invalid format" },
       {
-        field: "Code locations · #1 · File",
-        problem: "Missing or too short",
+        field: "CVE",
+        problem: translate(DEFAULT_LOCALE, "tools.valInvalidFormat"),
+      },
+      {
+        field: `${translate(DEFAULT_LOCALE, "tools.fieldCodeLocations")} · #1 · File`,
+        problem: translate(DEFAULT_LOCALE, "tools.valTooSmall"),
       },
     ]);
 
@@ -69,7 +73,7 @@ describe("tool error display", () => {
 
   it("uses friendly names for known and unknown tools", () => {
     expect(getToolDisplayName("tool-create_vulnerability_report")).toBe(
-      "Vulnerability report",
+      translate(DEFAULT_LOCALE, "tools.toolNameVulnerabilityReport"),
     );
     expect(getToolDisplayName("tool-custom_scanner")).toBe("Custom scanner");
   });
@@ -85,7 +89,9 @@ describe("tool error display", () => {
       toolCallId: "finding-call",
       reason,
     });
-    expect(content.toolName).toBe("Vulnerability report");
+    expect(content.toolName).toBe(
+      translate(DEFAULT_LOCALE, "tools.toolNameVulnerabilityReport"),
+    );
     expect(content.title).toBeTruthy();
     expect(content.summary).toBeTruthy();
     expect(content.nextStep).toBeTruthy();
@@ -96,8 +102,12 @@ describe("tool error display", () => {
       toolCallId: "finding-call",
       reason: "evidence",
     });
-    expect(content.summary).toContain("missing or inaccessible");
-    expect(content.nextStep).toContain("restore any missing captures");
+    expect(content.summary).toBe(
+      translate(DEFAULT_LOCALE, "tools.findingEvidenceSummary"),
+    );
+    expect(content.nextStep).toBe(
+      translate(DEFAULT_LOCALE, "tools.findingEvidenceNextStep"),
+    );
     expect(content.summary).not.toContain("required format");
     expect(content.errorKind).toBe("validation");
   });

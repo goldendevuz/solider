@@ -6,6 +6,7 @@ import type { ChatStatus, SidebarTerminal } from "@/types/chat";
 import { isSidebarTerminal } from "@/types/chat";
 import { useToolSidebar } from "../../hooks/useToolSidebar";
 import { isUserStoppedToolError } from "@/lib/chat/tool-abort-utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface HttpRequestToolHandlerProps {
   message: UIMessage;
@@ -18,6 +19,7 @@ export const HttpRequestToolHandler = ({
   part,
   status,
 }: HttpRequestToolHandlerProps) => {
+  const { t } = useI18n();
   const { toolCallId, state, input, output, errorText } = part;
   const isStoppedByUser = isUserStoppedToolError(errorText);
 
@@ -91,10 +93,10 @@ export const HttpRequestToolHandler = ({
 
   // Determine action text based on state
   const getActionText = (): string => {
-    if (state === "input-streaming") return "Preparing request";
-    if (isExecuting) return "Requesting";
-    if (httpOutput?.error) return "Request failed";
-    return "Requested";
+    if (state === "input-streaming") return t("tools.preparingRequest");
+    if (isExecuting) return t("tools.requesting");
+    if (httpOutput?.error) return t("tools.requestFailed");
+    return t("tools.requested");
   };
 
   switch (state) {
@@ -137,7 +139,9 @@ export const HttpRequestToolHandler = ({
         <ToolBlock
           key={toolCallId}
           icon={<Globe />}
-          action={isStoppedByUser ? "Stopped request" : "Request failed"}
+          action={t(
+            isStoppedByUser ? "tools.stoppedRequest" : "tools.requestFailed",
+          )}
           target={displayCommand}
           isClickable={true}
           onClick={handleOpenInSidebar}

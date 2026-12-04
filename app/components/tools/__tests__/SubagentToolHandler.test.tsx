@@ -5,6 +5,9 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
 
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const openSidebar = jest.fn();
 jest.mock("@/app/contexts/GlobalState", () => ({
   useGlobalState: () => ({
@@ -49,8 +52,13 @@ describe("continuous subagent waiting status", () => {
   it("renders one status and updates it when the next wait starts and times out", () => {
     const first = wait("one");
     const second = wait("two");
+    const stillWorking = translate(
+      DEFAULT_LOCALE,
+      "tools.subagentsStillWorking",
+    );
+    const waitingAll = translate(DEFAULT_LOCALE, "tools.waitingForSubagents");
     const { rerender } = render(renderWaits([first, second], "streaming"));
-    expect(screen.getAllByText("Subagents still working")).toHaveLength(1);
+    expect(screen.getAllByText(stillWorking)).toHaveLength(1);
 
     rerender(
       renderWaits(
@@ -58,14 +66,12 @@ describe("continuous subagent waiting status", () => {
         "streaming",
       ),
     );
-    expect(screen.getAllByText("Waiting for subagents")).toHaveLength(1);
-    expect(
-      screen.queryByText("Subagents still working"),
-    ).not.toBeInTheDocument();
+    expect(screen.getAllByText(waitingAll)).toHaveLength(1);
+    expect(screen.queryByText(stillWorking)).not.toBeInTheDocument();
 
     rerender(renderWaits([first, second, wait("three")], "ready"));
-    expect(screen.getAllByText("Subagents still working")).toHaveLength(1);
-    expect(screen.queryByText("Waiting for subagents")).not.toBeInTheDocument();
+    expect(screen.getAllByText(stillWorking)).toHaveLength(1);
+    expect(screen.queryByText(waitingAll)).not.toBeInTheDocument();
   });
 
   it("retains intermediate reasoning behind an expandable status", () => {
@@ -76,7 +82,7 @@ describe("continuous subagent waiting status", () => {
     ];
     render(renderWaits(parts, "ready"));
     const summary = screen
-      .getByText("Subagents still working")
+      .getByText(translate(DEFAULT_LOCALE, "tools.subagentsStillWorking"))
       .closest("summary")!;
     const details = summary.closest("details")!;
     expect(details).not.toHaveAttribute("open");
@@ -92,8 +98,14 @@ describe("continuous subagent waiting status", () => {
 
   it("does not show completion when a grouped wait is interrupted", () => {
     render(renderWaits([wait("one"), wait("two", "input-available")], "ready"));
-    expect(screen.getByText("Subagent wait interrupted")).toBeVisible();
-    expect(screen.queryByText(/finished/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.subagentWaitInterrupted"),
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(translate(DEFAULT_LOCALE, "tools.subagentFinished")),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps a failed wait visibly distinct from completion", () => {
@@ -107,8 +119,12 @@ describe("continuous subagent waiting status", () => {
         status="ready"
       />,
     );
-    expect(screen.getByText("Could not wait for subagents")).toBeVisible();
-    expect(screen.queryByText(/finished/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.couldNotWaitSubagents")),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(translate(DEFAULT_LOCALE, "tools.subagentFinished")),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -138,7 +154,11 @@ describe("SubagentToolHandler", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Open Stored XSS in sidebar" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Stored XSS",
+        }),
+      }),
     );
     expect(openSidebar).toHaveBeenCalledWith({
       kind: "subagents",
@@ -171,10 +191,18 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("group", { name: /Stored XSS failed/i }));
+    fireEvent.click(
+      screen.getByRole("group", {
+        name: `Stored XSS ${translate(DEFAULT_LOCALE, "tools.subagentFailed")}`,
+      }),
+    );
     expect(openSidebar).not.toHaveBeenCalled();
     expect(
-      screen.queryByRole("button", { name: "Open Stored XSS in sidebar" }),
+      screen.queryByRole("button", {
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Stored XSS",
+        }),
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -200,7 +228,7 @@ describe("SubagentToolHandler", () => {
 
     expect(
       screen.getByRole("group", {
-        name: "Stored XSS validator started working",
+        name: `Stored XSS validator ${translate(DEFAULT_LOCALE, "tools.subagentStarted")}`,
       }),
     ).toBeInTheDocument();
   });
@@ -366,11 +394,15 @@ describe("SubagentToolHandler", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Open Stored XSS validator in sidebar",
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Stored XSS validator",
+        }),
       }),
     );
     expect(
-      screen.getByRole("group", { name: "Stored XSS validator updated" }),
+      screen.getByRole("group", {
+        name: `Stored XSS validator ${translate(DEFAULT_LOCALE, "tools.subagentUpdated")}`,
+      }),
     ).toBeInTheDocument();
     expect(openSidebar).toHaveBeenCalledWith({
       kind: "subagents",
@@ -419,7 +451,9 @@ describe("SubagentToolHandler", () => {
     );
 
     expect(
-      screen.getByRole("group", { name: "Stored XSS validator finished" }),
+      screen.getByRole("group", {
+        name: `Stored XSS validator ${translate(DEFAULT_LOCALE, "tools.subagentFinished")}`,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -455,7 +489,11 @@ describe("SubagentToolHandler", () => {
     );
 
     expect(
-      screen.getByText("Waiting for invoice-idor-handler-review"),
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.waitingForNamedSubagent", {
+          name: "invoice-idor-handler-review",
+        }),
+      ),
     ).toBeVisible();
   });
 
@@ -473,7 +511,9 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Waiting for subagent")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.waitingForSubagent")),
+    ).toBeVisible();
   });
 
   it("keeps plural wording for multiple or unspecified targets", () => {
@@ -490,7 +530,9 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Waiting for subagents")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.waitingForSubagents")),
+    ).toBeVisible();
 
     rerender(
       <SubagentToolHandler
@@ -505,7 +547,9 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Waiting for subagents")).toBeVisible();
+    expect(
+      screen.getByText(translate(DEFAULT_LOCALE, "tools.waitingForSubagents")),
+    ).toBeVisible();
   });
 
   it("opens the run-level sidebar from list_agents", () => {
@@ -529,9 +573,20 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("2 total · 0 active")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.subagentCountSummary", {
+          total: 2,
+          active: 0,
+        }),
+      ),
+    ).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: "Open Subagents in sidebar" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: translate(DEFAULT_LOCALE, "tools.subagentsDefault"),
+        }),
+      }),
     );
     expect(openSidebar).toHaveBeenCalledWith({
       kind: "subagents",
@@ -561,7 +616,14 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    expect(screen.getByText("2 total · 1 active")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "tools.subagentCountSummary", {
+          total: 2,
+          active: 1,
+        }),
+      ),
+    ).toBeInTheDocument();
   });
 
   it("names the exact child canceled by the parent", () => {
@@ -585,7 +647,9 @@ describe("SubagentToolHandler", () => {
     );
 
     expect(
-      screen.getByRole("group", { name: "Authorization mapper canceled" }),
+      screen.getByRole("group", {
+        name: `Authorization mapper ${translate(DEFAULT_LOCALE, "tools.subagentCanceled")}`,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -609,7 +673,9 @@ describe("SubagentToolHandler", () => {
     );
 
     expect(
-      screen.getByRole("group", { name: "sa_mapper cancel failed" }),
+      screen.getByRole("group", {
+        name: `sa_mapper ${translate(DEFAULT_LOCALE, "tools.subagentCancelFailed")}`,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -661,16 +727,24 @@ describe("SubagentToolHandler", () => {
       />,
     );
 
-    expect(screen.getAllByText("started working")).toHaveLength(1);
+    expect(
+      screen.getAllByText(translate(DEFAULT_LOCALE, "tools.subagentStarted")),
+    ).toHaveLength(1);
     const buttons = [
       screen.getByRole("button", {
-        name: "Open Collect vercel in sidebar",
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Collect vercel",
+        }),
       }),
       screen.getByRole("button", {
-        name: "Open Collect posthog in sidebar",
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Collect posthog",
+        }),
       }),
       screen.getByRole("button", {
-        name: "Open Collect trigger in sidebar",
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Collect trigger",
+        }),
       }),
     ];
     expect(
@@ -709,9 +783,19 @@ describe("SubagentToolHandler", () => {
     );
 
     expect(
-      screen.getAllByRole("button", { name: /Open Validator \d in sidebar/ }),
+      screen.getAllByRole("button", {
+        name: new RegExp(
+          escapeRegExp(
+            translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+              target: "__NUM__",
+            }),
+          ).replace("__NUM__", "Validator \\d"),
+        ),
+      }),
     ).toHaveLength(7);
-    expect(screen.getAllByText("started working")).toHaveLength(1);
+    expect(
+      screen.getAllByText(translate(DEFAULT_LOCALE, "tools.subagentStarted")),
+    ).toHaveLength(1);
   });
 
   it("opens completed delegation without model-visible runtime identifiers", () => {
@@ -738,7 +822,11 @@ describe("SubagentToolHandler", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Open Stored XSS in sidebar" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Stored XSS",
+        }),
+      }),
     );
     expect(openSidebar).toHaveBeenCalledWith({
       kind: "subagents",
@@ -771,7 +859,11 @@ describe("SubagentToolHandler", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: "Open Stored XSS in sidebar" }),
+      screen.queryByRole("button", {
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Stored XSS",
+        }),
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -807,7 +899,11 @@ describe("SubagentToolHandler", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Open Stored XSS in sidebar" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "ui.openInSidebarAria", {
+          target: "Stored XSS",
+        }),
+      }),
     );
     expect(openSidebar).toHaveBeenCalledWith({
       kind: "subagents",

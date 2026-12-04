@@ -2,6 +2,7 @@
 
 import { ImageIcon, FileIcon } from "lucide-react";
 import { SharedMessagePartHandler } from "./components/SharedMessagePartHandler";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export interface SharedMessagePart {
   type: string;
@@ -28,12 +29,11 @@ interface SharedMessagesProps {
 }
 
 export function SharedMessages({ messages, shareDate }: SharedMessagesProps) {
+  const { t } = useI18n();
   if (messages.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
-        <p className="text-muted-foreground">
-          No messages in this conversation
-        </p>
+        <p className="text-muted-foreground">{t("tools.sharedEmpty")}</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function SharedMessages({ messages, shareDate }: SharedMessagesProps) {
         className="text-center text-[12px] font-normal"
         style={{ color: "rgb(155, 155, 155)" }}
       >
-        This is a copy of a conversation between Solider & Anonymous.
+        {t("tools.sharedNotice")}
       </div>
 
       {/* Messages */}
@@ -93,7 +93,11 @@ export function SharedMessages({ messages, shareDate }: SharedMessagesProps) {
                           <FileIcon className="w-5 h-5" aria-hidden="true" />
                         )}
                         <span>
-                          {isImage ? "Uploaded an image" : "Uploaded a file"}
+                          {t(
+                            isImage
+                              ? "tools.uploadedImage"
+                              : "tools.uploadedFile",
+                          )}
                         </span>
                       </div>
                     );
