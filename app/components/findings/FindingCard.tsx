@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldAlert } from "lucide-react";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { cn } from "@/lib/utils";
 import type { FindingSeverity } from "@/types/finding";
 
@@ -41,6 +42,15 @@ export function FindingCard({
   onClick?: () => void;
   className?: string;
 }) {
+  const { t } = useI18n();
+  const severityLabel = {
+    critical: t("findings.severities.critical"),
+    high: t("findings.severities.high"),
+    medium: t("findings.severities.medium"),
+    low: t("findings.severities.low"),
+    info: t("findings.severities.info"),
+  }[severity];
+
   const content = (
     <>
       <div
@@ -65,7 +75,7 @@ export function FindingCard({
           severityClasses[severity],
         )}
       >
-        {severity} · {cvssScore.toFixed(1)}
+        {severityLabel} · {cvssScore.toFixed(1)}
       </div>
     </>
   );
@@ -82,7 +92,7 @@ export function FindingCard({
       type="button"
       className={classes}
       onClick={onClick}
-      aria-label={`Open finding: ${title}`}
+      aria-label={t("findings.openFindingAria", { title })}
     >
       {content}
     </button>

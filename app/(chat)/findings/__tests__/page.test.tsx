@@ -1,6 +1,11 @@
 import "@testing-library/jest-dom";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const t = (key: string, params?: Record<string, string | number>) =>
+  translate(DEFAULT_LOCALE, key, params);
 
 const mockUsePaginatedQuery = jest.fn();
 const mockUseQuery = jest.fn((_ref: unknown, args: any) =>
@@ -118,38 +123,54 @@ describe("FindingsPage", () => {
 
   it("lists metadata and searches without a source-chat filter", async () => {
     render(<Page />);
-    expect(screen.getByRole("heading", { name: "Findings" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Open navigation" })).toHaveClass(
-      "md:hidden",
-    );
+    expect(
+      screen.getByRole("heading", { name: t("findings.pageTitle") }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: t("findings.openNavigationAria") }),
+    ).toHaveClass("md:hidden");
     expect(screen.getByText("Confirmed IDOR")).toBeVisible();
     expect(screen.queryByText("/api/invoices/other")).toBeNull();
     expect(screen.getByText("7.1")).toBeVisible();
     expect(screen.getByTestId("finding-severity-dot-finding-1")).toHaveClass(
       "bg-orange-500",
     );
-    expect(screen.getByText("Current Results")).toBeVisible();
+    expect(screen.getByText(t("findings.currentResults"))).toBeVisible();
     expect(screen.queryByText("Validation Standard")).toBeNull();
     expect(screen.queryByText("Evidence + working PoC")).toBeNull();
     expect(screen.queryByText("Endpoint")).toBeNull();
     expect(screen.queryByText("Source Chat")).toBeNull();
-    expect(screen.getAllByText("Category").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Status").length).toBeGreaterThan(0);
-    expect(screen.getByText("Access Control / IDOR")).toBeVisible();
-    expect(screen.getAllByText("Active").length).toBeGreaterThan(0);
-    expect(screen.getByRole("list", { name: "Findings" })).toBeVisible();
-    expect(screen.getByLabelText("Filter by category")).toBeVisible();
-    expect(screen.getByLabelText("Filter by status")).toBeVisible();
-    expect(screen.getByLabelText("Filter by severity")).toBeVisible();
+    expect(
+      screen.getAllByText(t("findings.categoryLabel")).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(t("findings.statusLabel")).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByText(t("findings.categories.access_control")),
+    ).toBeVisible();
+    expect(screen.getAllByText(t("findings.active")).length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("list", { name: t("findings.listAria") }),
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText(t("findings.filterByCategoryAria")),
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText(t("findings.filterByStatusAria")),
+    ).toBeVisible();
+    expect(
+      screen.getByLabelText(t("findings.filterBySeverityAria")),
+    ).toBeVisible();
     expect(screen.queryByLabelText("Filter by source chat")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Export findings as CSV" }),
+      screen.getByRole("button", { name: t("findings.exportCsvAria") }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Start new scan" }),
+      screen.getByRole("button", { name: t("findings.startNewScanAria") }),
     ).toBeVisible();
 
-    fireEvent.change(screen.getByLabelText("Search findings"), {
+    fireEvent.change(screen.getByLabelText(t("findings.searchAria")), {
       target: { value: "CWE-639" },
     });
     await waitFor(() => {
@@ -159,10 +180,12 @@ describe("FindingsPage", () => {
         { initialNumItems: 25 },
       );
     });
-    expect(screen.getByText("Best matches for “CWE-639”")).toBeVisible();
+    expect(
+      screen.getByText(t("findings.bestMatchesFor", { query: "CWE-639" })),
+    ).toBeVisible();
     expect(window.location.search).toBe("?q=CWE-639");
 
-    fireEvent.change(screen.getByLabelText("Search findings"), {
+    fireEvent.change(screen.getByLabelText(t("findings.searchAria")), {
       target: { value: "" },
     });
     await waitFor(() => {
@@ -174,8 +197,10 @@ describe("FindingsPage", () => {
   it("filters by category and lifecycle status", async () => {
     render(<Page />);
 
-    fireEvent.click(screen.getByLabelText("Filter by category"));
-    fireEvent.click(screen.getByRole("option", { name: "Injection" }));
+    fireEvent.click(screen.getByLabelText(t("findings.filterByCategoryAria")));
+    fireEvent.click(
+      screen.getByRole("option", { name: t("findings.categories.injection") }),
+    );
     await waitFor(() => {
       expect(mockUsePaginatedQuery).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -184,8 +209,10 @@ describe("FindingsPage", () => {
       );
     });
 
-    fireEvent.click(screen.getByLabelText("Filter by status"));
-    fireEvent.click(screen.getByRole("option", { name: "Closed" }));
+    fireEvent.click(screen.getByLabelText(t("findings.filterByStatusAria")));
+    fireEvent.click(
+      screen.getByRole("option", { name: t("findings.closed") }),
+    );
     await waitFor(() => {
       expect(mockUsePaginatedQuery).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -204,7 +231,7 @@ describe("FindingsPage", () => {
     render(<Page />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Export findings as CSV" }),
+      screen.getByRole("button", { name: t("findings.exportCsvAria") }),
     );
 
     await waitFor(() => {
@@ -238,7 +265,7 @@ describe("FindingsPage", () => {
     render(<Page />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Export findings as CSV" }),
+      screen.getByRole("button", { name: t("findings.exportCsvAria") }),
     );
 
     await waitFor(() => {
@@ -276,13 +303,13 @@ describe("FindingsPage", () => {
 
     render(<Page />);
 
-    expect(screen.getByText("No findings yet")).toBeVisible();
+    expect(screen.getByText(t("findings.noFindingsTitle"))).toBeVisible();
     expect(
-      screen.getByText(/Once it confirms a vulnerability with solid evidence/i),
+      screen.getByText(t("findings.noFindingsDesc")),
     ).toBeVisible();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Start your first scan" }),
+      screen.getByRole("button", { name: t("findings.startFirstScan") }),
     );
 
     expect(mockCloseSidebar).toHaveBeenCalled();
@@ -299,16 +326,20 @@ describe("FindingsPage", () => {
     });
 
     render(<Page />);
-    fireEvent.change(screen.getByLabelText("Search findings"), {
+    fireEvent.change(screen.getByLabelText(t("findings.searchAria")), {
       target: { value: "missing target" },
     });
 
-    expect(await screen.findByText("No matching findings")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(
+      await screen.findByText(t("findings.noMatchingTitle")),
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.clearFilters") }),
+    );
 
-    expect(screen.getByLabelText("Search findings")).toHaveValue("");
+    expect(screen.getByLabelText(t("findings.searchAria"))).toHaveValue("");
     await waitFor(() => {
-      expect(screen.getByText("No findings yet")).toBeVisible();
+      expect(screen.getByText(t("findings.noFindingsTitle"))).toBeVisible();
       expect(window.location.search).toBe("");
     });
   });
@@ -321,7 +352,7 @@ describe("FindingsPage", () => {
     expect(findingRow).toHaveAttribute("href", "/findings?finding=finding-1");
     fireEvent.click(findingRow);
     const dialog = screen.getByRole("dialog", {
-      name: "Vulnerability Report",
+      name: t("findings.reportDialogTitle"),
     });
     expect(dialog).toBeVisible();
     expect(dialog).toHaveClass("sm:max-w-6xl", "sm:rounded-2xl");
@@ -332,7 +363,9 @@ describe("FindingsPage", () => {
     expect(screen.getByText(mockFinding.description)).toBeVisible();
     expect(
       screen.getByRole("link", {
-        name: "Open source message in Invoice test",
+        name: t("findings.openSourceMessageAria", {
+          chatTitle: mockFinding.chat_title,
+        }),
       }),
     ).toHaveAttribute("href", "/c/chat-1#message=message-1");
     expect(mockCapture).toHaveBeenCalledWith("finding_viewed", {
@@ -340,7 +373,7 @@ describe("FindingsPage", () => {
     });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Close vulnerability report" }),
+      screen.getByRole("button", { name: t("findings.closeReportAria") }),
     );
     await waitFor(() => {
       expect(screen.queryByText(mockFinding.description)).toBeNull();
@@ -358,14 +391,16 @@ describe("FindingsPage", () => {
 
     expect(screen.getByText(mockFinding.description)).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Close vulnerability report" }),
+      screen.getByRole("button", { name: t("findings.closeReportAria") }),
     ).toBeVisible();
-    expect(screen.getByRole("button", { name: "Close Finding" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: t("findings.closeFindingButton") }),
+    ).toBeVisible();
     expect(mockCapture).toHaveBeenCalledWith("finding_viewed", {
       surface: "findings_page",
     });
     fireEvent.click(
-      screen.getByRole("button", { name: "Close vulnerability report" }),
+      screen.getByRole("button", { name: t("findings.closeReportAria") }),
     );
     await waitFor(() =>
       expect(
@@ -384,11 +419,14 @@ describe("FindingsPage", () => {
     });
     render(<Page />);
     fireEvent.click(
-      screen.getByRole("button", { name: "Close vulnerability report" }),
+      screen.getByRole("button", { name: t("findings.closeReportAria") }),
     );
     await waitFor(() =>
       expect(
-        screen.getByRole("heading", { name: "Findings", exact: true }),
+        screen.getByRole("heading", {
+          name: t("findings.pageTitle"),
+          exact: true,
+        }),
       ).toHaveFocus(),
     );
   });
@@ -402,17 +440,21 @@ describe("FindingsPage", () => {
     fireEvent.click(findingRow);
 
     expect(
-      screen.getByRole("dialog", { name: "Vulnerability Report" }),
+      screen.getByRole("dialog", { name: t("findings.reportDialogTitle") }),
     ).toHaveClass("h-dvh", "w-screen");
     expect(
-      screen.getByRole("button", { name: "Back to Findings" }),
+      screen.getByRole("button", { name: t("findings.backToFindings") }),
     ).toBeVisible();
     expect(screen.getByText(mockFinding.description)).toBeVisible();
 
-    fireEvent.click(screen.getByRole("button", { name: "Back to Findings" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.backToFindings") }),
+    );
     await waitFor(() => {
       expect(
-        screen.queryByRole("dialog", { name: "Vulnerability Report" }),
+        screen.queryByRole("dialog", {
+          name: t("findings.reportDialogTitle"),
+        }),
       ).toBeNull();
       expect(findingRow).toHaveFocus();
     });

@@ -14,6 +14,11 @@ import {
 } from "convex/react";
 import { toast } from "sonner";
 import type { FindingDetailRecord } from "@/types/finding";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const t = (key: string, params?: Record<string, string | number>) =>
+  translate(DEFAULT_LOCALE, key, params);
 
 jest.mock("@/lib/utils/file-download", () => ({
   downloadFile: jest.fn<any>().mockResolvedValue({ outcome: "success" }),
@@ -122,7 +127,7 @@ describe("FindingDetail", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Useful and reproducible" }),
+      screen.getByRole("button", { name: t("findings.feedbackUseful") }),
     ).toHaveAttribute("aria-pressed", "true");
     rerender(
       <FindingDetail
@@ -151,12 +156,14 @@ describe("FindingDetail", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: "Useful and reproducible" }),
+      screen.getByRole("button", { name: t("findings.feedbackUseful") }),
     ).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(screen.getByText("Correction history (1)"));
+    fireEvent.click(
+      screen.getByText(t("findings.historySummary", { count: 1 })),
+    );
     expect(screen.getByText("Narrow the supported impact")).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "View correction message" }),
+      screen.getByRole("link", { name: t("findings.viewCorrectionMessage") }),
     ).toHaveAttribute("href", expect.stringContaining("correction-message"));
   });
 
@@ -165,7 +172,9 @@ describe("FindingDetail", () => {
     mutate.mockResolvedValue({ success: false, error: "conflict" });
     const feedbackErrorToast = jest.spyOn(toast, "error");
     render(<FindingDetail finding={finding} />);
-    fireEvent.click(screen.getByRole("button", { name: "Needs correction" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.feedbackNeedsCorrection") }),
+    );
     await waitFor(() =>
       expect(mutate).toHaveBeenCalledWith({
         findingId: "finding-1",
@@ -175,11 +184,11 @@ describe("FindingDetail", () => {
     );
     await waitFor(() =>
       expect(feedbackErrorToast).toHaveBeenCalledWith(
-        "This report changed. Review the latest version before rating it.",
+        t("findings.feedbackConflict"),
       ),
     );
     expect(
-      screen.getByRole("button", { name: "Needs correction" }),
+      screen.getByRole("button", { name: t("findings.feedbackNeedsCorrection") }),
     ).toHaveAttribute("aria-pressed", "false");
     feedbackErrorToast.mockRestore();
   });
@@ -187,37 +196,59 @@ describe("FindingDetail", () => {
   it("renders the complete report and source chat link", () => {
     render(<FindingDetail finding={finding} surface="findings_page" />);
     expect(screen.getByRole("heading", { name: finding.title })).toBeVisible();
-    expect(screen.getByText("Vulnerability finding")).toBeVisible();
-    expect(screen.getByText("Access Control / IDOR")).toBeVisible();
-    expect(screen.getByText("Active")).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Summary" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Impact" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Root Cause" })).toBeVisible();
-    expect(screen.getByRole("heading", { name: "Validation" })).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Observed Evidence" }),
+      screen.getByText(t("findings.vulnerabilityFinding")),
     ).toBeVisible();
-    expect(screen.getByText("Fix Effort")).toBeVisible();
+    expect(
+      screen.getByText(t("findings.categories.access_control")),
+    ).toBeVisible();
+    expect(screen.getByText(t("findings.active"))).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: t("findings.summaryHeading") }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: t("findings.impactHeading") }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: t("findings.rootCauseHeading") }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: t("findings.validationHeading") }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("heading", {
+        name: t("findings.observedEvidenceHeading"),
+      }),
+    ).toBeVisible();
+    expect(screen.getByText(t("findings.fixEffortLabel"))).toBeVisible();
     expect(screen.getByText("CWE-639")).toBeVisible();
     expect(screen.getByText(finding.poc_script_code)).toBeVisible();
     expect(screen.getByText(finding.evidence)).toBeVisible();
     expect(
       screen.getAllByText("app/api/invoices/route.ts:20-22")[0],
     ).toBeVisible();
-    expect(screen.getByText("Source Reference")).toBeVisible();
-    expect(screen.getByText("Read-only Guidance")).toBeVisible();
-    expect(screen.getByText("Current Code")).toBeVisible();
-    expect(screen.getByText("Suggested Change")).toBeVisible();
+    expect(screen.getByText(t("findings.sourceReference"))).toBeVisible();
+    expect(screen.getByText(t("findings.readOnlyGuidance"))).toBeVisible();
+    expect(screen.getByText(t("findings.currentCode"))).toBeVisible();
+    expect(screen.getByText(t("findings.suggestedChange"))).toBeVisible();
     expect(
-      screen.getByRole("heading", { name: "Assessment Details" }),
+      screen.getByRole("heading", {
+        name: t("findings.assessmentDetailsHeading"),
+      }),
     ).toBeVisible();
-    expect(screen.getByText("Network")).toBeVisible();
     expect(
-      screen.getByRole("button", { name: /Why this severity\?/ }),
+      screen.getByText(t("findings.cvssValues.attack_vector.N")),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", {
+        name: new RegExp(t("findings.whySeverityTitle")),
+      }),
     ).toHaveAttribute("aria-expanded", "false");
     expect(
       screen.getByRole("link", {
-        name: "Open source message in Invoice test",
+        name: t("findings.openSourceMessageAria", {
+          chatTitle: finding.chat_title,
+        }),
       }),
     ).toHaveAttribute("href", "/c/chat-1#message=message-1");
   });
@@ -225,23 +256,27 @@ describe("FindingDetail", () => {
   it("explains the CVSS metrics in plain language on request", () => {
     render(<FindingDetail finding={finding} />);
 
-    expect(screen.queryByText("Reachable over a network")).toBeNull();
+    expect(
+      screen.queryByText(t("findings.cvssExplanations.attack_vector.N")),
+    ).toBeNull();
 
     const trigger = screen.getByRole("button", {
-      name: /Why this severity\?/,
+      name: new RegExp(t("findings.whySeverityTitle")),
     });
     fireEvent.click(trigger);
 
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("Reachable over a network")).toBeVisible();
-    expect(screen.getByText("Requires basic user privileges")).toBeVisible();
     expect(
-      screen.getByText(
-        "Broad or critical confidential information can be exposed",
-      ),
+      screen.getByText(t("findings.cvssExplanations.attack_vector.N")),
     ).toBeVisible();
     expect(
-      screen.getByText("No integrity impact was demonstrated"),
+      screen.getByText(t("findings.cvssExplanations.privileges_required.L")),
+    ).toBeVisible();
+    expect(
+      screen.getByText(t("findings.cvssExplanations.confidentiality.H")),
+    ).toBeVisible();
+    expect(
+      screen.getByText(t("findings.cvssExplanations.integrity.N")),
     ).toBeVisible();
   });
 
@@ -250,18 +285,26 @@ describe("FindingDetail", () => {
 
     expect(
       screen.queryByRole("link", {
-        name: "Open source message in Invoice test",
+        name: t("findings.openSourceMessageAria", {
+          chatTitle: finding.chat_title,
+        }),
       }),
     ).toBeNull();
     expect(screen.queryByText("Invoice test")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Close Finding" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: t("findings.closeFindingButton") }),
+    ).toBeNull();
   });
 
   it("copies the PoC and CVSS vector", async () => {
     render(<FindingDetail finding={finding} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy PoC" }));
-    fireEvent.click(screen.getByRole("button", { name: "Copy CVSS vector" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.copyPocAria") }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.copyCvssVectorAria") }),
+    );
 
     await waitFor(() => {
       expect(writeText).toHaveBeenNthCalledWith(1, finding.poc_script_code);
@@ -275,7 +318,7 @@ describe("FindingDetail", () => {
     const saved = { ...finding, evidence };
     render(<FindingDetail finding={saved} />);
     const section = screen.getByRole("region", {
-      name: "Observed Evidence",
+      name: t("findings.observedEvidenceHeading"),
       exact: true,
     });
     expect(section.querySelector("pre code")?.textContent).toBe(evidence);
@@ -292,21 +335,32 @@ describe("FindingDetail", () => {
     mutation.mockResolvedValue({ closed: true, closed_at: 2 });
     render(<FindingDetail finding={finding} surface="findings_page" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Close Finding" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.closeFindingButton") }),
+    );
     expect(
-      screen.getByRole("heading", { name: "Close finding" }),
+      screen.getByRole("heading", { name: t("findings.closeDialogTitle") }),
     ).toBeVisible();
-    expect(screen.getByLabelText("Already fixed")).toBeChecked();
+    expect(
+      screen.getByLabelText(t("findings.closureReasons.already_fixed")),
+    ).toBeChecked();
     expect(screen.queryByText("The issue is fixed and retested.")).toBeNull();
     expect(screen.queryByText("The risk is accepted for now.")).toBeNull();
     expect(
       screen.queryByText("The issue is not valid or reproducible."),
     ).toBeNull();
-    fireEvent.click(screen.getByLabelText("False positive"));
-    fireEvent.change(screen.getByLabelText(/Closure note/), {
-      target: { value: "Could not reproduce after validating tenant scope." },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Close finding" }));
+    fireEvent.click(
+      screen.getByLabelText(t("findings.closureReasons.false_positive")),
+    );
+    fireEvent.change(
+      screen.getByLabelText(new RegExp(t("findings.closureNoteLabel"))),
+      {
+        target: { value: "Could not reproduce after validating tenant scope." },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.closeFindingSubmit") }),
+    );
 
     await waitFor(() => {
       expect(mutation).toHaveBeenCalledWith({
@@ -316,13 +370,19 @@ describe("FindingDetail", () => {
       });
     });
     await waitFor(() =>
-      expect(screen.getAllByText("Closed").length).toBeGreaterThan(0),
+      expect(screen.getAllByText(t("findings.closed")).length).toBeGreaterThan(
+        0,
+      ),
     );
-    expect(screen.getByText("False positive")).toBeVisible();
+    expect(
+      screen.getByText(t("findings.closureReasons.false_positive")),
+    ).toBeVisible();
     expect(
       screen.getByText("Could not reproduce after validating tenant scope."),
     ).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Close Finding" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: t("findings.closeFindingButton") }),
+    ).toBeNull();
   });
 
   it("sends a copy to an existing user and explains an unknown email", async () => {
@@ -341,25 +401,33 @@ describe("FindingDetail", () => {
     const errorToast = jest.spyOn(toast, "error");
     const successToast = jest.spyOn(toast, "success");
     render(<FindingDetail finding={finding} surface="findings_page" />);
-    fireEvent.click(screen.getByRole("button", { name: "Share copy" }));
-    fireEvent.change(screen.getByLabelText("Recipient email"), {
-      target: { value: "ghost@example.com" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Send copy" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.shareCopy") }),
+    );
+    fireEvent.change(
+      screen.getByLabelText(t("findings.recipientEmailAria")),
+      {
+        target: { value: "ghost@example.com" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.sendCopy") }),
+    );
     await waitFor(() =>
-      expect(errorToast).toHaveBeenCalledWith(
-        "No Solider account uses this email.",
-      ),
+      expect(errorToast).toHaveBeenCalledWith(t("findings.shareUserNotFound")),
     );
     // The dialog stays open so the email can be corrected.
-    fireEvent.change(screen.getByLabelText("Recipient email"), {
-      target: { value: "real@example.com" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Send copy" }));
+    fireEvent.change(
+      screen.getByLabelText(t("findings.recipientEmailAria")),
+      {
+        target: { value: "real@example.com" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.sendCopy") }),
+    );
     await waitFor(() =>
-      expect(successToast).toHaveBeenCalledWith(
-        "Copy sent. It now appears in their Findings.",
-      ),
+      expect(successToast).toHaveBeenCalledWith(t("findings.copySent")),
     );
     expect(fetchMock).toHaveBeenLastCalledWith(
       `/api/findings/${finding.finding_id}/share`,
@@ -384,9 +452,13 @@ describe("FindingDetail", () => {
         surface="findings_page"
       />,
     );
-    expect(screen.getByText("Shared by Ada Lovelace")).toBeVisible();
     expect(
-      screen.queryByRole("link", { name: /Open source message/ }),
+      screen.getByText(t("findings.sharedBy", { name: "Ada Lovelace" })),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("link", {
+        name: t("findings.openSourceMessage"),
+      }),
     ).toBeNull();
   });
 
@@ -395,30 +467,41 @@ describe("FindingDetail", () => {
     mutation.mockResolvedValue({ closed: false, not_found: true });
     const errorToast = jest.spyOn(toast, "error");
     render(<FindingDetail finding={finding} surface="findings_page" />);
-    fireEvent.click(screen.getByRole("button", { name: "Close Finding" }));
-    fireEvent.change(screen.getByLabelText(/Closure note/), {
-      target: { value: "Retest complete." },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Close finding" }));
-    await waitFor(() =>
-      expect(errorToast).toHaveBeenCalledWith("This finding no longer exists."),
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.closeFindingButton") }),
     );
-    expect(screen.queryByRole("heading", { name: "Close finding" })).toBeNull();
-    expect(screen.queryByText("Closed")).toBeNull();
+    fireEvent.change(
+      screen.getByLabelText(new RegExp(t("findings.closureNoteLabel"))),
+      {
+        target: { value: "Retest complete." },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.closeFindingSubmit") }),
+    );
+    await waitFor(() =>
+      expect(errorToast).toHaveBeenCalledWith(t("findings.shareNotFound")),
+    );
+    expect(
+      screen.queryByRole("heading", { name: t("findings.closeDialogTitle") }),
+    ).toBeNull();
+    expect(screen.queryByText(t("findings.closed"))).toBeNull();
     errorToast.mockRestore();
   });
 
   it("renders loading and deleted states", () => {
     const { rerender } = render(<FindingDetail finding={undefined as any} />);
-    expect(screen.getByText("Loading finding…")).toBeVisible();
+    expect(screen.getByText(t("findings.loadingFinding"))).toBeVisible();
     rerender(<FindingDetail finding={null} />);
-    expect(screen.getByText("Finding deleted")).toBeVisible();
+    expect(screen.getByText(t("findings.deletedTitle"))).toBeVisible();
   });
 });
 
 it("downloads the saved report in the sidebar without another investigation", async () => {
   render(<FindingDetail finding={finding} surface="computer_sidebar" />);
-  fireEvent.click(screen.getByRole("button", { name: "Download report" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: t("findings.downloadReport") }),
+  );
   // Goes straight to Downloads (no File System Access save-location picker),
   // matching the PDF button — see downloadBlobDirect in file-download.ts.
   expect(downloadBlobDirect).toHaveBeenCalledWith(
@@ -466,7 +549,9 @@ it("shows and exports saved verification gaps without calling them checked", () 
     },
   };
   render(<FindingDetail finding={saved} />);
-  expect(screen.getByText("Evidence verification incomplete")).toBeVisible();
+  expect(
+    screen.getByText(t("findings.verificationIncomplete")),
+  ).toBeVisible();
   expect(screen.getByText(warning)).toBeVisible();
   expect(renderFindingMarkdown(saved)).toContain(warning);
   expect(renderFindingMarkdown(saved)).toContain("/tmp/exploit.http");
@@ -482,8 +567,12 @@ it("shows assessment limits and includes them in the downloaded report", async (
   render(<FindingDetail finding={saved} />);
   expect(screen.getByText(saved.counterevidence)).toBeVisible();
   expect(screen.getByText(saved.severity_change_conditions)).toBeVisible();
-  expect(screen.getByText("medium", { exact: true })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Download report" }));
+  expect(
+    screen.getByText(t("findings.confidence.medium"), { exact: true }),
+  ).toBeVisible();
+  fireEvent.click(
+    screen.getByRole("button", { name: t("findings.downloadReport") }),
+  );
   const calls = (downloadBlobDirect as jest.Mock).mock.calls;
   const [, blob] = calls[calls.length - 1];
   await expect(readBlobAsText(blob)).resolves.toContain(saved.counterevidence);
@@ -491,7 +580,7 @@ it("shows assessment limits and includes them in the downloaded report", async (
 
 it("does not infer confidence for an older saved report", () => {
   render(<FindingDetail finding={finding} />);
-  expect(screen.getByText("Not recorded")).toBeVisible();
+  expect(screen.getByText(t("findings.notRecorded"))).toBeVisible();
   expect(renderFindingMarkdown(finding)).toContain(
     "Assessment confidence: Not recorded",
   );
@@ -511,11 +600,15 @@ describe("finding query recovery", () => {
     );
     expect(screen.getByText("Completed chat remains visible")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "Could not load finding",
+      t("findings.couldNotLoadTitle"),
     );
-    expect(screen.queryByText("Finding deleted")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reload report" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Back to chat" }));
+    expect(screen.queryByText(t("findings.deletedTitle"))).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: t("findings.reloadReport") }),
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("button", { name: t("findings.backToChat") }),
+    );
     expect(onRequestClose).toHaveBeenCalledTimes(1);
 
     setMockQueryResult(finding);

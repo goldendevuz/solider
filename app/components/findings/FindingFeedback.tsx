@@ -4,25 +4,28 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { captureFindingEvent } from "@/lib/findings/client-telemetry";
 import type { FindingDetailRecord } from "@/types/finding";
 
-const answers = {
-  useful: "Useful and reproducible",
-  needs_correction: "Needs correction",
-  not_checked: "Haven’t checked",
-} as const;
+type FeedbackAnswer = "useful" | "needs_correction" | "not_checked";
 
 /** Voluntary inline feedback; no popup, recurring prompt, or report content capture. */
 export function FindingFeedback({ finding }: { finding: FindingDetailRecord }) {
+  const { t } = useI18n();
   const submit = useMutation(api.findings.submitFindingFeedback);
   const [pending, setPending] = useState(false);
-  const [answer, setAnswer] = useState<keyof typeof answers | undefined>(
+  const [answer, setAnswer] = useState<FeedbackAnswer | undefined>(
     finding.usefulness_feedback?.report_updated_at === finding.updated_at
       ? finding.usefulness_feedback.answer
       : undefined,
   );
-  const save = async (value: keyof typeof answers) => {
+  const answers: Record<FeedbackAnswer, string> = {
+    useful: t("findings.feedbackUseful"),
+    needs_correction: t("findings.feedbackNeedsCorrection"),
+    not_checked: t("findings.feedbackNotChecked"),
+  };
+  const save = async (value: FeedbackAnswer) => {
     setPending(true);
     try {
       const result = await submit({
@@ -38,8 +41,8 @@ export function FindingFeedback({ finding }: { finding: FindingDetailRecord }) {
         });
         toast.error(
           result.error === "conflict"
-            ? "This report changed. Review the latest version before rating it."
-            : "This finding is no longer available.",
+            ? t("findings.feedbackConflict")
+            : t("findings.feedbackUnavailable"),
         );
         return;
       }
@@ -52,16 +55,14 @@ export function FindingFeedback({ finding }: { finding: FindingDetailRecord }) {
           finding_id: finding.finding_id,
           report_updated_at: finding.updated_at,
         });
-      toast.success("Feedback saved");
+      toast.success(t("findings.feedbackSaved"));
     } catch {
       captureFindingEvent({
         operation: "feedback",
         outcome: "uncertain",
         reason: "general",
       });
-      toast.error(
-        "Could not confirm feedback. Reload to check before trying again.",
-      );
+      toast.error(t("findings.feedbackError"));
     } finally {
       setPending(false);
     }
@@ -69,17 +70,14 @@ export function FindingFeedback({ finding }: { finding: FindingDetailRecord }) {
   return (
     <section
       className="space-y-3 rounded-lg border border-border p-4"
-      aria-label="Finding feedback"
+      aria-label={t("findings.feedbackSectionAria")}
     >
-      <h4 className="text-sm font-semibold">
-        Was this finding useful and reproducible?
-      </h4>
+      <h4 className="text-sm font-semibold">{t("findings.feedbackPrompt")}</h4>
       <p className="text-xs text-muted-foreground">
-        Your feedback applies to this version. It does not change the report or
-        its status.
+        {t("findings.feedbackSubtext")}
       </p>
       <div className="flex flex-wrap gap-2">
-        {(Object.keys(answers) as Array<keyof typeof answers>).map((value) => (
+        {(Object.keys(answers) as FeedbackAnswer[]).map((value) => (
           <Button
             key={value}
             variant={answer === value ? "default" : "outline"}

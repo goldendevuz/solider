@@ -73,7 +73,11 @@ it.each(["get_report", "update_vulnerability_report"])(
     );
     expect(screen.queryByText("private proof")).toBeNull();
     fireEvent.click(
-      screen.getByRole("button", { name: "Open finding: Corrected report" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "findings.openFindingAria", {
+          title: "Corrected report",
+        }),
+      }),
     );
     expect(mockOpen).toHaveBeenCalledTimes(1);
   },

@@ -38,6 +38,7 @@ import {
 } from "@/app/components/findings/FindingCard";
 import { FindingRelativeTime } from "@/app/components/findings/FindingTime";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { navigateToAuth } from "@/app/hooks/useTauri";
 import { captureAuthenticatedEvent } from "@/lib/analytics/client";
 import {
@@ -118,9 +119,34 @@ const updateFindingsHistory = (
 };
 
 function FindingsPageContent() {
+  const { t } = useI18n();
   const router = useRouter();
   const convex = useConvex();
   const searchParams = useSearchParams();
+  const severityLabels: Record<FindingSeverity, string> = {
+    critical: t("findings.severities.critical"),
+    high: t("findings.severities.high"),
+    medium: t("findings.severities.medium"),
+    low: t("findings.severities.low"),
+    info: t("findings.severities.info"),
+  };
+  const categoryLabels: Record<FindingCategory, string> = {
+    access_control: t("findings.categories.access_control"),
+    authentication_session: t("findings.categories.authentication_session"),
+    injection: t("findings.categories.injection"),
+    cross_site_scripting: t("findings.categories.cross_site_scripting"),
+    request_forgery: t("findings.categories.request_forgery"),
+    file_path_access: t("findings.categories.file_path_access"),
+    data_exposure: t("findings.categories.data_exposure"),
+    cryptography_secrets: t("findings.categories.cryptography_secrets"),
+    parsing_deserialization: t("findings.categories.parsing_deserialization"),
+    security_misconfiguration: t(
+      "findings.categories.security_misconfiguration",
+    ),
+    denial_of_service: t("findings.categories.denial_of_service"),
+    business_logic: t("findings.categories.business_logic"),
+    other: t("findings.categories.other"),
+  };
   const { isLoading, isAuthenticated } = useConvexAuth();
   const { setChatSidebarOpen, closeSidebar, initializeNewChat, setChatMode } =
     useGlobalState();
@@ -364,7 +390,7 @@ function FindingsPageContent() {
         !isDone &&
         (result.outcome === "success" || result.outcome === "initiated")
       ) {
-        toast.warning("Exported the first 5,000 matching findings.");
+        toast.warning(t("findings.exportTruncatedWarning"));
       }
     } catch {
       captureFindingEvent({
@@ -373,7 +399,7 @@ function FindingsPageContent() {
         format: "csv",
         reason: "general",
       });
-      toast.error("Could not export findings. Try again.");
+      toast.error(t("findings.exportError"));
     } finally {
       setIsExporting(false);
     }
@@ -382,7 +408,7 @@ function FindingsPageContent() {
   if (isLoading || !isAuthenticated) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        Loading findings…
+        {t("findings.loadingFindings")}
       </div>
     );
   }
@@ -396,7 +422,7 @@ function FindingsPageContent() {
             size="icon"
             className="md:hidden"
             onClick={() => setChatSidebarOpen(true)}
-            aria-label="Open navigation"
+            aria-label={t("findings.openNavigationAria")}
           >
             <PanelLeft className="size-5" aria-hidden="true" />
           </Button>
@@ -409,10 +435,10 @@ function FindingsPageContent() {
               tabIndex={-1}
               className="text-lg font-semibold text-foreground"
             >
-              Findings
+              {t("findings.pageTitle")}
             </h1>
             <p className="hidden text-xs text-muted-foreground sm:block">
-              Vulnerability assessments, evidence, and remediation guidance
+              {t("findings.pageSubtitle")}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -422,22 +448,26 @@ function FindingsPageContent() {
               size="sm"
               disabled={isExporting || findings.length === 0}
               onClick={() => void handleExport()}
-              aria-label="Export findings as CSV"
+              aria-label={t("findings.exportCsvAria")}
             >
               <Download className="size-4" aria-hidden="true" />
               <span className="hidden sm:inline">
-                {isExporting ? "Exporting…" : "Export"}
+                {isExporting
+                  ? t("findings.exporting")
+                  : t("findings.exportButton")}
               </span>
             </Button>
             <Button
               type="button"
               size="sm"
               onClick={startNewScan}
-              aria-label="Start new scan"
+              aria-label={t("findings.startNewScanAria")}
             >
               <Play className="size-4" aria-hidden="true" />
-              <span className="sm:hidden">New scan</span>
-              <span className="hidden sm:inline">Start new scan</span>
+              <span className="sm:hidden">{t("findings.newScanShort")}</span>
+              <span className="hidden sm:inline">
+                {t("findings.startNewScan")}
+              </span>
             </Button>
           </div>
         </header>
@@ -446,13 +476,13 @@ function FindingsPageContent() {
           <div className="mx-auto w-full max-w-[1440px]">
             {findings.length > 0 ? (
               <section
-                aria-label="Findings overview"
+                aria-label={t("findings.overviewAria")}
                 className="border-b border-border px-4 py-5 sm:px-6"
               >
                 <dl className="grid grid-cols-2 gap-5 xl:grid-cols-[0.7fr_0.7fr_0.7fr_1.6fr] xl:gap-8">
                   <div>
                     <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Current Results
+                      {t("findings.currentResults")}
                     </dt>
                     <dd className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                       {visibleFindingCount}
@@ -460,7 +490,7 @@ function FindingsPageContent() {
                   </div>
                   <div>
                     <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      By Severity
+                      {t("findings.bySeverity")}
                     </dt>
                     <dd className="mt-1.5 flex flex-wrap gap-1.5">
                       {SEVERITIES.filter(
@@ -473,7 +503,7 @@ function FindingsPageContent() {
                             getFindingSeverityClasses(value),
                           )}
                         >
-                          <span>{value[0].toUpperCase() + value.slice(1)}</span>
+                          <span>{severityLabels[value]}</span>
                           <span className="tabular-nums">
                             {visibleSeverityCounts[value]}
                           </span>
@@ -483,7 +513,7 @@ function FindingsPageContent() {
                   </div>
                   <div>
                     <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Active
+                      {t("findings.active")}
                     </dt>
                     <dd className="mt-1 flex items-center gap-2 text-xl font-semibold tabular-nums text-foreground">
                       <span
@@ -495,7 +525,7 @@ function FindingsPageContent() {
                   </div>
                   <div>
                     <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      Closed
+                      {t("findings.closed")}
                     </dt>
                     <dd className="mt-1 flex items-center gap-2 text-xl font-semibold tabular-nums text-foreground">
                       <span
@@ -521,7 +551,7 @@ function FindingsPageContent() {
                       className="flex items-center gap-2 text-sm font-semibold text-foreground"
                     >
                       <Filter className="size-4" aria-hidden="true" />
-                      Filters
+                      {t("findings.filtersHeading")}
                     </h2>
                     {hasActiveFilters ? (
                       <Button
@@ -531,7 +561,7 @@ function FindingsPageContent() {
                         className="h-7 px-2 text-xs text-muted-foreground"
                         onClick={clearFilters}
                       >
-                        Clear
+                        {t("findings.clear")}
                       </Button>
                     ) : null}
                   </div>
@@ -542,7 +572,7 @@ function FindingsPageContent() {
                         htmlFor="finding-search"
                         className="text-xs font-medium text-muted-foreground"
                       >
-                        Search
+                        {t("findings.searchLabel")}
                       </label>
                       <div className="relative">
                         <Search
@@ -555,16 +585,16 @@ function FindingsPageContent() {
                           onChange={(event) => setSearch(event.target.value)}
                           name="finding-search"
                           autoComplete="off"
-                          placeholder="Search findings…"
+                          placeholder={t("findings.searchPlaceholder")}
                           className="pl-9"
-                          aria-label="Search findings"
+                          aria-label={t("findings.searchAria")}
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <span className="text-xs font-medium text-muted-foreground">
-                        Category
+                        {t("findings.categoryLabel")}
                       </span>
                       <Select
                         value={category}
@@ -584,15 +614,19 @@ function FindingsPageContent() {
                       >
                         <SelectTrigger
                           className="w-full"
-                          aria-label="Filter by category"
+                          aria-label={t("findings.filterByCategoryAria")}
                         >
-                          <SelectValue placeholder="All categories" />
+                          <SelectValue
+                            placeholder={t("findings.allCategories")}
+                          />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All categories</SelectItem>
+                          <SelectItem value="all">
+                            {t("findings.allCategories")}
+                          </SelectItem>
                           {FINDING_CATEGORIES.map((value) => (
                             <SelectItem key={value} value={value}>
-                              {FINDING_CATEGORY_LABELS[value]}
+                              {categoryLabels[value]}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -601,7 +635,7 @@ function FindingsPageContent() {
 
                     <div className="space-y-1.5">
                       <span className="text-xs font-medium text-muted-foreground">
-                        Status
+                        {t("findings.statusLabel")}
                       </span>
                       <Select
                         value={status}
@@ -621,21 +655,29 @@ function FindingsPageContent() {
                       >
                         <SelectTrigger
                           className="w-full"
-                          aria-label="Filter by status"
+                          aria-label={t("findings.filterByStatusAria")}
                         >
-                          <SelectValue placeholder="All statuses" />
+                          <SelectValue
+                            placeholder={t("findings.allStatuses")}
+                          />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All statuses</SelectItem>
-                          <SelectItem value="active">Active</SelectItem>
-                          <SelectItem value="closed">Closed</SelectItem>
+                          <SelectItem value="all">
+                            {t("findings.allStatuses")}
+                          </SelectItem>
+                          <SelectItem value="active">
+                            {t("findings.active")}
+                          </SelectItem>
+                          <SelectItem value="closed">
+                            {t("findings.closed")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-1.5">
                       <span className="text-xs font-medium text-muted-foreground">
-                        Severity
+                        {t("findings.severityLabel")}
                       </span>
                       <Select
                         value={severity}
@@ -655,15 +697,19 @@ function FindingsPageContent() {
                       >
                         <SelectTrigger
                           className="w-full"
-                          aria-label="Filter by severity"
+                          aria-label={t("findings.filterBySeverityAria")}
                         >
-                          <SelectValue placeholder="All severities" />
+                          <SelectValue
+                            placeholder={t("findings.allSeverities")}
+                          />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">All severities</SelectItem>
+                          <SelectItem value="all">
+                            {t("findings.allSeverities")}
+                          </SelectItem>
                           {SEVERITIES.map((value) => (
                             <SelectItem key={value} value={value}>
-                              {value[0].toUpperCase() + value.slice(1)}
+                              {severityLabels[value]}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -684,25 +730,31 @@ function FindingsPageContent() {
                       className="text-base font-semibold text-foreground"
                     >
                       {findingsQuery.status === "LoadingFirstPage"
-                        ? "Findings"
-                        : `${visibleFindingCount} ${
-                            findings.length === 1 ? "finding" : "findings"
-                          }`}
+                        ? t("findings.pageTitle")
+                        : findings.length === 1
+                          ? t("findings.countOne", {
+                              count: visibleFindingCount,
+                            })
+                          : t("findings.countMany", {
+                              count: visibleFindingCount,
+                            })}
                     </h2>
                     <p
                       className="mt-0.5 break-words text-xs text-muted-foreground"
                       aria-live="polite"
                     >
                       {deferredSearch
-                        ? `Best matches for “${deferredSearch}”`
-                        : "Newest findings first"}
+                        ? t("findings.bestMatchesFor", {
+                            query: deferredSearch,
+                          })
+                        : t("findings.newestFirst")}
                     </p>
                   </div>
                 </div>
 
                 {findingsQuery.status === "LoadingFirstPage" ? (
                   <div className="flex min-h-64 items-center justify-center rounded-xl border border-border text-sm text-muted-foreground">
-                    Loading findings…
+                    {t("findings.loadingFindings")}
                   </div>
                 ) : findings.length === 0 ? (
                   <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border p-8 text-center">
@@ -715,22 +767,22 @@ function FindingsPageContent() {
                     <div>
                       <p className="font-medium text-foreground">
                         {hasActiveFilters
-                          ? "No matching findings"
-                          : "No findings yet"}
+                          ? t("findings.noMatchingTitle")
+                          : t("findings.noFindingsTitle")}
                       </p>
                       <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                         {hasActiveFilters
-                          ? "Try a different search or clear your filters to see all findings."
-                          : "Use Agent to test a target. Once it confirms a vulnerability with solid evidence and a working proof of concept, you’ll find it here."}
+                          ? t("findings.noMatchingDesc")
+                          : t("findings.noFindingsDesc")}
                       </p>
                     </div>
                     {hasActiveFilters ? (
                       <Button variant="outline" onClick={clearFilters}>
-                        Clear filters
+                        {t("findings.clearFilters")}
                       </Button>
                     ) : (
                       <Button onClick={startNewScan}>
-                        Start your first scan
+                        {t("findings.startFirstScan")}
                       </Button>
                     )}
                   </div>
@@ -740,14 +792,17 @@ function FindingsPageContent() {
                       className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_120px_100px_90px_20px] items-center gap-4 px-4 pb-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground @min-[58rem]:grid"
                       aria-hidden="true"
                     >
-                      <div>Finding</div>
-                      <div>Category</div>
-                      <div>Severity</div>
-                      <div>Status</div>
-                      <div className="text-right">Found</div>
+                      <div>{t("findings.colFinding")}</div>
+                      <div>{t("findings.colCategory")}</div>
+                      <div>{t("findings.colSeverity")}</div>
+                      <div>{t("findings.colStatus")}</div>
+                      <div className="text-right">{t("findings.colFound")}</div>
                       <div />
                     </div>
-                    <ul className="space-y-2" aria-label="Findings">
+                    <ul
+                      className="space-y-2"
+                      aria-label={t("findings.listAria")}
+                    >
                       {findings.map((finding) => (
                         <li key={finding.finding_id}>
                           <Link
@@ -813,7 +868,7 @@ function FindingsPageContent() {
                             </div>
 
                             <div className="mt-3 min-w-0 break-words text-xs text-muted-foreground @min-[58rem]:mt-0">
-                              {FINDING_CATEGORY_LABELS[finding.category]}
+                              {categoryLabels[finding.category]}
                             </div>
 
                             <div className="mt-3 flex items-center justify-between gap-3 @min-[58rem]:mt-0 @min-[58rem]:block">
@@ -828,7 +883,7 @@ function FindingsPageContent() {
                                   aria-hidden="true"
                                   data-testid={`finding-severity-dot-${finding.finding_id}`}
                                 />
-                                {finding.severity}
+                                {severityLabels[finding.severity]}
                                 <span className="tabular-nums text-muted-foreground">
                                   {finding.cvss_score.toFixed(1)}
                                 </span>
@@ -852,8 +907,8 @@ function FindingsPageContent() {
                                   aria-hidden="true"
                                 />
                                 {finding.status === "active"
-                                  ? "Active"
-                                  : "Closed"}
+                                  ? t("findings.active")
+                                  : t("findings.closed")}
                               </span>
                             </div>
 
@@ -880,13 +935,13 @@ function FindingsPageContent() {
                       variant="outline"
                       onClick={() => findingsQuery.loadMore(25)}
                     >
-                      Load more
+                      {t("findings.loadMore")}
                     </Button>
                   </div>
                 )}
                 {findingsQuery.status === "LoadingMore" && (
                   <div className="p-4 text-center text-sm text-muted-foreground">
-                    Loading more…
+                    {t("findings.loadingMore")}
                   </div>
                 )}
               </section>
@@ -917,12 +972,14 @@ function FindingsPageContent() {
             }}
             className="inset-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 p-0 shadow-none sm:inset-auto sm:top-1/2 sm:left-1/2 sm:h-[calc(100dvh-3rem)] sm:w-[calc(100vw-3rem)] sm:max-w-6xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border sm:shadow-2xl"
           >
-            <DialogTitle className="sr-only">Vulnerability Report</DialogTitle>
+            <DialogTitle className="sr-only">
+              {t("findings.reportDialogTitle")}
+            </DialogTitle>
             <DialogClose asChild>
               <Button
                 variant="outline"
                 size="icon"
-                aria-label="Close vulnerability report"
+                aria-label={t("findings.closeReportAria")}
                 className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-20 size-9 bg-background/90 shadow-sm backdrop-blur-sm sm:top-4 sm:right-4"
               >
                 <X className="size-4" aria-hidden="true" />
@@ -942,15 +999,18 @@ function FindingsPageContent() {
   );
 }
 
+function FindingsLoadingFallback() {
+  const { t } = useI18n();
+  return (
+    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+      {t("findings.loadingFindings")}
+    </div>
+  );
+}
+
 export default function FindingsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-          Loading findings…
-        </div>
-      }
-    >
+    <Suspense fallback={<FindingsLoadingFallback />}>
       <FindingsPageContent />
     </Suspense>
   );
