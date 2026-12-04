@@ -12,6 +12,7 @@ import {
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { isAgentMode } from "@/lib/utils/mode-helpers";
+import { DESKTOP_DOWNLOAD_AVAILABLE } from "@/lib/desktop-availability";
 import { FreeAskComputerActivation } from "./FreeAskComputerActivation";
 
 export interface ChatInputToolbarProps extends SubmitStopButtonProps {
@@ -39,6 +40,7 @@ export function ChatInputToolbar({
   } = useGlobalState();
   const { user } = useAuth();
   const showFreeAskComputerActivation = Boolean(
+    DESKTOP_DOWNLOAD_AVAILABLE &&
     chatModeAccessResolved &&
     user &&
     subscription === "free" &&

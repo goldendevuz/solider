@@ -149,28 +149,10 @@ describe("ChatInputToolbar", () => {
     expect(screen.getByTestId("model-selector")).toBeInTheDocument();
   });
 
-  it("shows computer activation only for logged-in free Ask users without a local sandbox", () => {
+  it("hides computer activation when desktop releases are unavailable", () => {
     mockAuthUser({ id: "user_123" });
 
-    const { rerender } = render(<ChatInputToolbar {...defaultProps} />);
-    expect(
-      screen.getByTestId("free-ask-computer-activation"),
-    ).toBeInTheDocument();
-
-    mockHasLocalSandbox = true;
-    rerender(<ChatInputToolbar {...defaultProps} />);
-    expect(
-      screen.queryByTestId("free-ask-computer-activation"),
-    ).not.toBeInTheDocument();
-
-    mockHasLocalSandbox = false;
-    rerender(<ChatInputToolbar {...defaultProps} chatMode="agent" />);
-    expect(
-      screen.queryByTestId("free-ask-computer-activation"),
-    ).not.toBeInTheDocument();
-
-    mockSubscription = "pro";
-    rerender(<ChatInputToolbar {...defaultProps} />);
+    render(<ChatInputToolbar {...defaultProps} />);
     expect(
       screen.queryByTestId("free-ask-computer-activation"),
     ).not.toBeInTheDocument();
