@@ -85,10 +85,21 @@ describe("FindingToolHandler", () => {
     );
     expect(screen.getByText("Confirmed IDOR")).toBeVisible();
     expect(screen.getByText("/api/invoices/other")).toBeVisible();
-    expect(screen.getByText(/high · 7\.1/i)).toBeVisible();
+    expect(
+      screen.getByText(
+        new RegExp(
+          `${translate(DEFAULT_LOCALE, "findings.severities.high")} · 7\\.1`,
+          "i",
+        ),
+      ),
+    ).toBeVisible();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Open finding: Confirmed IDOR" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "findings.openFindingAria", {
+          title: "Confirmed IDOR",
+        }),
+      }),
     );
     expect(mockOpenInSidebar).toHaveBeenCalledTimes(1);
     expect(mockCapture).toHaveBeenCalledWith("finding_viewed", {
@@ -271,7 +282,11 @@ describe("FindingToolHandler", () => {
       screen.getByText(translate(DEFAULT_LOCALE, "tools.findingDeleted")),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: /Open finding/i }),
+      screen.queryByRole("button", {
+        name: translate(DEFAULT_LOCALE, "findings.openFindingAria", {
+          title: "Confirmed IDOR",
+        }),
+      }),
     ).not.toBeInTheDocument();
   });
 });

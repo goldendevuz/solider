@@ -38,16 +38,17 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MemoizedMarkdown } from "@/app/components/MemoizedMarkdown";
-import { FINDING_CATEGORY_LABELS } from "@/lib/findings/category";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   FINDING_CLOSURE_CONTEXT_MAX,
-  FINDING_CLOSURE_REASON_LABELS,
   FINDING_CLOSURE_REASONS,
 } from "@/lib/findings/lifecycle";
 import type {
   Cvss31Breakdown,
+  FindingCategory,
   FindingClosureReason,
   FindingDetailRecord,
+  FindingSeverity,
 } from "@/types/finding";
 import { cn } from "@/lib/utils";
 import { downloadFile, downloadBlobDirect } from "@/lib/utils/file-download";
@@ -65,85 +66,16 @@ import { captureFindingEvent } from "@/lib/findings/client-telemetry";
 import { FindingFeedback } from "./FindingFeedback";
 import { FindingHistory } from "./FindingHistory";
 
-const CVSS_METRICS: Array<{
-  key: keyof Cvss31Breakdown;
-  label: string;
-}> = [
-  { key: "attack_vector", label: "Attack Vector" },
-  { key: "attack_complexity", label: "Attack Complexity" },
-  { key: "privileges_required", label: "Privileges Required" },
-  { key: "user_interaction", label: "User Interaction" },
-  { key: "scope", label: "Scope" },
-  { key: "confidentiality", label: "Confidentiality" },
-  { key: "integrity", label: "Integrity" },
-  { key: "availability", label: "Availability" },
+const CVSS_METRIC_KEYS: Array<keyof Cvss31Breakdown> = [
+  "attack_vector",
+  "attack_complexity",
+  "privileges_required",
+  "user_interaction",
+  "scope",
+  "confidentiality",
+  "integrity",
+  "availability",
 ];
-
-const CVSS_VALUE_LABELS: Record<
-  keyof Cvss31Breakdown,
-  Record<string, string>
-> = {
-  attack_vector: {
-    N: "Network",
-    A: "Adjacent",
-    L: "Local",
-    P: "Physical",
-  },
-  attack_complexity: { L: "Low", H: "High" },
-  privileges_required: { N: "None", L: "Low", H: "High" },
-  user_interaction: { N: "None", R: "Required" },
-  scope: { U: "Unchanged", C: "Changed" },
-  confidentiality: { N: "None", L: "Low", H: "High" },
-  integrity: { N: "None", L: "Low", H: "High" },
-  availability: { N: "None", L: "Low", H: "High" },
-};
-
-const CVSS_VALUE_EXPLANATIONS: Record<
-  keyof Cvss31Breakdown,
-  Record<string, string>
-> = {
-  attack_vector: {
-    N: "Reachable over a network",
-    A: "Requires access to an adjacent network",
-    L: "Requires local system access",
-    P: "Requires physical access",
-  },
-  attack_complexity: {
-    L: "No special conditions are required",
-    H: "Requires conditions beyond the attacker's control",
-  },
-  privileges_required: {
-    N: "No existing account or privileges are required",
-    L: "Requires basic user privileges",
-    H: "Requires elevated privileges",
-  },
-  user_interaction: {
-    N: "No separate user action is required",
-    R: "A separate user must take an action",
-  },
-  scope: {
-    U: "Impact stays within the vulnerable component's security boundary",
-    C: "Impact crosses into another component's security boundary",
-  },
-  confidentiality: {
-    N: "No confidentiality impact was demonstrated",
-    L: "Limited confidential information can be exposed",
-    H: "Broad or critical confidential information can be exposed",
-  },
-  integrity: {
-    N: "No integrity impact was demonstrated",
-    L: "Limited data or behavior can be modified",
-    H: "Broad or critical data or behavior can be modified",
-  },
-  availability: {
-    N: "No availability impact was demonstrated",
-    L: "Availability can be partially reduced",
-    H: "Availability can be severely disrupted",
-  },
-};
-
-const formatLabel = (value: string) =>
-  value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");
 
 const CopyTextButton = ({
   value,
@@ -154,12 +86,13 @@ const CopyTextButton = ({
   label: string;
   successMessage: string;
 }) => {
+  const { t } = useI18n();
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       toast.success(successMessage);
     } catch {
-      toast.error("Could not copy. Try again.");
+      toast.error(t("findings.copyError"));
     }
   };
 
@@ -229,6 +162,7 @@ export function FindingDetail({
   className?: string;
   onRequestClose?: () => void;
 }) {
+  const { t } = useI18n();
   // Keep the subscription request stable; useQueries returns failures as values.
   const skipQuery = suppliedFinding !== undefined || !findingId;
   const queries = useMemo<RequestForQueries>(
@@ -296,14 +230,16 @@ export function FindingDetail({
         role="alert"
         className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center"
       >
-        <p className="font-medium">Could not load finding</p>
+        <p className="font-medium">{t("findings.couldNotLoadTitle")}</p>
         <p className="text-sm text-muted-foreground">
-          Your saved report has not changed. Reload to try again.
+          {t("findings.couldNotLoadDesc")}
         </p>
-        <Button onClick={() => window.location.reload()}>Reload report</Button>
+        <Button onClick={() => window.location.reload()}>
+          {t("findings.reloadReport")}
+        </Button>
         {onRequestClose && (
           <Button variant="ghost" onClick={onRequestClose}>
-            Back to chat
+            {t("findings.backToChat")}
           </Button>
         )}
       </div>
@@ -313,7 +249,7 @@ export function FindingDetail({
   if (persistedFinding === undefined) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-sm text-muted-foreground">
-        Loading finding…
+        {t("findings.loadingFinding")}
       </div>
     );
   }
@@ -326,9 +262,11 @@ export function FindingDetail({
           aria-hidden="true"
         />
         <div>
-          <p className="font-medium text-foreground">Finding deleted</p>
+          <p className="font-medium text-foreground">
+            {t("findings.deletedTitle")}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            This structured finding is no longer available.
+            {t("findings.deletedDesc")}
           </p>
         </div>
       </div>
@@ -347,8 +285,8 @@ export function FindingDetail({
     // here would silently write a corrupt file, so this stays web-only
     // until that bridge gains binary support.
     if (isTauriEnvironment()) {
-      toast.info("PDF export isn't available in the Desktop app yet.", {
-        description: "Use Download report (Markdown) on Desktop for now.",
+      toast.info(t("findings.pdfDesktopUnavailable"), {
+        description: t("findings.pdfDesktopUnavailableDesc"),
       });
       return;
     }
@@ -366,9 +304,9 @@ export function FindingDetail({
         report_updated_at: finding.updated_at,
       });
     } catch (error) {
-      toast.error("Failed to generate PDF", {
+      toast.error(t("findings.pdfErrorTitle"), {
         description:
-          error instanceof Error ? error.message : "Unknown error occurred",
+          error instanceof Error ? error.message : t("findings.unknownError"),
       });
     }
   };
@@ -436,8 +374,8 @@ export function FindingDetail({
         setShareEmail("");
         toast.success(
           body.already_shared
-            ? "This user already has a copy."
-            : "Copy sent. It now appears in their Findings.",
+            ? t("findings.alreadyShared")
+            : t("findings.copySent"),
         );
         return;
       }
@@ -457,11 +395,11 @@ export function FindingDetail({
       });
       toast.error(
         {
-          user_not_found: "No Solider account uses this email.",
-          self_share: "This finding is already yours.",
-          recipient_unavailable: "This user can't receive findings right now.",
-          not_found: "This finding no longer exists.",
-          general: "Could not share the finding. Try again.",
+          user_not_found: t("findings.shareUserNotFound"),
+          self_share: t("findings.shareSelfShare"),
+          recipient_unavailable: t("findings.shareRecipientUnavailable"),
+          not_found: t("findings.shareNotFound"),
+          general: t("findings.shareFailed"),
         }[reason],
       );
     } catch {
@@ -471,7 +409,7 @@ export function FindingDetail({
         finding_id: finding.finding_id,
         reason: "general",
       });
-      toast.error("Could not share the finding. Try again.");
+      toast.error(t("findings.shareFailed"));
     } finally {
       setIsSharing(false);
     }
@@ -503,13 +441,13 @@ export function FindingDetail({
         });
         setIsCloseDialogOpen(false);
         setClosureContext("");
-        toast.success("Finding closed");
+        toast.success(t("findings.findingClosedToast"));
       } else if (result.already_closed) {
         setIsCloseDialogOpen(false);
-        toast.info("This finding is already closed.");
+        toast.info(t("findings.alreadyClosedToast"));
       } else if (result.not_found) {
         setIsCloseDialogOpen(false);
-        toast.error("This finding no longer exists.");
+        toast.error(t("findings.shareNotFound"));
       }
     } catch {
       captureFindingEvent({
@@ -517,10 +455,147 @@ export function FindingDetail({
         outcome: "uncertain",
         reason: "general",
       });
-      toast.error("Could not close finding. Try again.");
+      toast.error(t("findings.closeFailedToast"));
     } finally {
       setIsClosing(false);
     }
+  };
+
+  const severityLabels: Record<FindingSeverity, string> = {
+    critical: t("findings.severities.critical"),
+    high: t("findings.severities.high"),
+    medium: t("findings.severities.medium"),
+    low: t("findings.severities.low"),
+    info: t("findings.severities.info"),
+  };
+  const categoryLabels: Record<FindingCategory, string> = {
+    access_control: t("findings.categories.access_control"),
+    authentication_session: t("findings.categories.authentication_session"),
+    injection: t("findings.categories.injection"),
+    cross_site_scripting: t("findings.categories.cross_site_scripting"),
+    request_forgery: t("findings.categories.request_forgery"),
+    file_path_access: t("findings.categories.file_path_access"),
+    data_exposure: t("findings.categories.data_exposure"),
+    cryptography_secrets: t("findings.categories.cryptography_secrets"),
+    parsing_deserialization: t("findings.categories.parsing_deserialization"),
+    security_misconfiguration: t(
+      "findings.categories.security_misconfiguration",
+    ),
+    denial_of_service: t("findings.categories.denial_of_service"),
+    business_logic: t("findings.categories.business_logic"),
+    other: t("findings.categories.other"),
+  };
+  const closureReasonLabels: Record<FindingClosureReason, string> = {
+    already_fixed: t("findings.closureReasons.already_fixed"),
+    wont_fix: t("findings.closureReasons.wont_fix"),
+    false_positive: t("findings.closureReasons.false_positive"),
+  };
+  const fixEffortLabels: Record<FindingDetailRecord["fix_effort"], string> = {
+    trivial: t("findings.fixEffort.trivial"),
+    low: t("findings.fixEffort.low"),
+    medium: t("findings.fixEffort.medium"),
+    high: t("findings.fixEffort.high"),
+  };
+  const confidenceLabels: Record<
+    NonNullable<FindingDetailRecord["confidence"]>,
+    string
+  > = {
+    low: t("findings.confidence.low"),
+    medium: t("findings.confidence.medium"),
+    high: t("findings.confidence.high"),
+  };
+  const cvssMetricLabels: Record<keyof Cvss31Breakdown, string> = {
+    attack_vector: t("findings.cvssMetrics.attack_vector"),
+    attack_complexity: t("findings.cvssMetrics.attack_complexity"),
+    privileges_required: t("findings.cvssMetrics.privileges_required"),
+    user_interaction: t("findings.cvssMetrics.user_interaction"),
+    scope: t("findings.cvssMetrics.scope"),
+    confidentiality: t("findings.cvssMetrics.confidentiality"),
+    integrity: t("findings.cvssMetrics.integrity"),
+    availability: t("findings.cvssMetrics.availability"),
+  };
+  const cvssValueLabels: Record<keyof Cvss31Breakdown, Record<string, string>> = {
+    attack_vector: {
+      N: t("findings.cvssValues.attack_vector.N"),
+      A: t("findings.cvssValues.attack_vector.A"),
+      L: t("findings.cvssValues.attack_vector.L"),
+      P: t("findings.cvssValues.attack_vector.P"),
+    },
+    attack_complexity: {
+      L: t("findings.cvssValues.attack_complexity.L"),
+      H: t("findings.cvssValues.attack_complexity.H"),
+    },
+    privileges_required: {
+      N: t("findings.cvssValues.privileges_required.N"),
+      L: t("findings.cvssValues.privileges_required.L"),
+      H: t("findings.cvssValues.privileges_required.H"),
+    },
+    user_interaction: {
+      N: t("findings.cvssValues.user_interaction.N"),
+      R: t("findings.cvssValues.user_interaction.R"),
+    },
+    scope: {
+      U: t("findings.cvssValues.scope.U"),
+      C: t("findings.cvssValues.scope.C"),
+    },
+    confidentiality: {
+      N: t("findings.cvssValues.confidentiality.N"),
+      L: t("findings.cvssValues.confidentiality.L"),
+      H: t("findings.cvssValues.confidentiality.H"),
+    },
+    integrity: {
+      N: t("findings.cvssValues.integrity.N"),
+      L: t("findings.cvssValues.integrity.L"),
+      H: t("findings.cvssValues.integrity.H"),
+    },
+    availability: {
+      N: t("findings.cvssValues.availability.N"),
+      L: t("findings.cvssValues.availability.L"),
+      H: t("findings.cvssValues.availability.H"),
+    },
+  };
+  const cvssValueExplanations: Record<
+    keyof Cvss31Breakdown,
+    Record<string, string>
+  > = {
+    attack_vector: {
+      N: t("findings.cvssExplanations.attack_vector.N"),
+      A: t("findings.cvssExplanations.attack_vector.A"),
+      L: t("findings.cvssExplanations.attack_vector.L"),
+      P: t("findings.cvssExplanations.attack_vector.P"),
+    },
+    attack_complexity: {
+      L: t("findings.cvssExplanations.attack_complexity.L"),
+      H: t("findings.cvssExplanations.attack_complexity.H"),
+    },
+    privileges_required: {
+      N: t("findings.cvssExplanations.privileges_required.N"),
+      L: t("findings.cvssExplanations.privileges_required.L"),
+      H: t("findings.cvssExplanations.privileges_required.H"),
+    },
+    user_interaction: {
+      N: t("findings.cvssExplanations.user_interaction.N"),
+      R: t("findings.cvssExplanations.user_interaction.R"),
+    },
+    scope: {
+      U: t("findings.cvssExplanations.scope.U"),
+      C: t("findings.cvssExplanations.scope.C"),
+    },
+    confidentiality: {
+      N: t("findings.cvssExplanations.confidentiality.N"),
+      L: t("findings.cvssExplanations.confidentiality.L"),
+      H: t("findings.cvssExplanations.confidentiality.H"),
+    },
+    integrity: {
+      N: t("findings.cvssExplanations.integrity.N"),
+      L: t("findings.cvssExplanations.integrity.L"),
+      H: t("findings.cvssExplanations.integrity.H"),
+    },
+    availability: {
+      N: t("findings.cvssExplanations.availability.N"),
+      L: t("findings.cvssExplanations.availability.L"),
+      H: t("findings.cvssExplanations.availability.H"),
+    },
   };
 
   const sectionId = (section: string) => `${finding.finding_id}-${section}`;
@@ -543,7 +618,7 @@ export function FindingDetail({
               onClick={onRequestClose}
             >
               <ArrowLeft className="size-4" aria-hidden="true" />
-              Back to Findings
+              {t("findings.backToFindings")}
             </Button>
           ) : null}
 
@@ -552,7 +627,7 @@ export function FindingDetail({
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                   <ShieldCheck className="size-4" aria-hidden="true" />
-                  Vulnerability finding
+                  {t("findings.vulnerabilityFinding")}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1.5">
@@ -565,7 +640,9 @@ export function FindingDetail({
                     )}
                     aria-hidden="true"
                   />
-                  {finding.status === "active" ? "Active" : "Closed"}
+                  {finding.status === "active"
+                    ? t("findings.active")
+                    : t("findings.closed")}
                 </span>
               </div>
 
@@ -591,13 +668,15 @@ export function FindingDetail({
                           surface,
                         })
                       }
-                      aria-label={`Open source message in ${finding.chat_title}`}
+                      aria-label={t("findings.openSourceMessageAria", {
+                        chatTitle: finding.chat_title,
+                      })}
                     >
                       <MessageSquareText
                         className="size-4"
                         aria-hidden="true"
                       />
-                      Open Source Message
+                      {t("findings.openSourceMessage")}
                     </Link>
                   </Button>
                 )}
@@ -607,7 +686,7 @@ export function FindingDetail({
                   onClick={() => setIsShareDialogOpen(true)}
                 >
                   <Send className="size-4" aria-hidden="true" />
-                  Share copy
+                  {t("findings.shareCopy")}
                 </Button>
                 {finding.status === "active" ? (
                   <Button
@@ -616,13 +695,17 @@ export function FindingDetail({
                     onClick={() => setIsCloseDialogOpen(true)}
                   >
                     <LockKeyhole className="size-4" aria-hidden="true" />
-                    Close Finding
+                    {t("findings.closeFindingButton")}
                   </Button>
                 ) : null}
                 <span className="min-w-0 truncate text-xs text-muted-foreground @min-[520px]:w-full @min-[760px]:text-right">
                   {finding.shared_from
-                    ? `Shared by ${finding.shared_from.sender_name ?? "another user"}`
-                    : `From ${finding.chat_title}`}
+                    ? t("findings.sharedBy", {
+                        name:
+                          finding.shared_from.sender_name ??
+                          t("findings.anotherUser"),
+                      })
+                    : t("findings.fromChat", { chatTitle: finding.chat_title })}
                 </span>
               </div>
             ) : null}
@@ -635,7 +718,7 @@ export function FindingDetail({
               onClick={() => void handleDownloadMarkdown()}
             >
               <Download className="size-4" aria-hidden="true" />
-              Download report
+              {t("findings.downloadReport")}
             </Button>
             <Button
               variant="outline"
@@ -643,14 +726,14 @@ export function FindingDetail({
               onClick={() => void handleDownloadPdf()}
             >
               <FileDown className="size-4" aria-hidden="true" />
-              Download PDF
+              {t("findings.downloadPdf")}
             </Button>
           </div>
 
           <dl className="grid gap-x-8 gap-y-6 border-t border-border pt-6 @min-[520px]:grid-cols-2 @min-[880px]:grid-cols-4">
             <div className="min-w-0">
               <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Severity
+                {t("findings.colSeverity")}
               </dt>
               <dd className="mt-2 flex items-center gap-2 text-sm font-medium text-foreground">
                 <span
@@ -660,7 +743,7 @@ export function FindingDetail({
                   )}
                   aria-hidden="true"
                 />
-                {formatLabel(finding.severity)}
+                {severityLabels[finding.severity]}
               </dd>
               <dd className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
                 CVSS 3.1 · {finding.cvss_score.toFixed(1)}
@@ -669,10 +752,10 @@ export function FindingDetail({
 
             <div className="min-w-0">
               <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Category
+                {t("findings.colCategory")}
               </dt>
               <dd className="mt-2 text-sm font-medium text-foreground">
-                {FINDING_CATEGORY_LABELS[finding.category]}
+                {categoryLabels[finding.category]}
               </dd>
               {finding.cwe || finding.cve ? (
                 <dd
@@ -687,7 +770,7 @@ export function FindingDetail({
             <div className="min-w-0">
               <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                 <Target className="size-3.5" aria-hidden="true" />
-                Affected Target
+                {t("findings.affectedTarget")}
               </dt>
               <dd
                 className="mt-2 break-all font-mono text-xs leading-5 text-foreground"
@@ -712,17 +795,18 @@ export function FindingDetail({
 
             <div className="min-w-0">
               <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Fix Effort
+                {t("findings.fixEffortLabel")}
               </dt>
               <dd className="mt-2 text-sm font-medium text-foreground">
-                {formatLabel(finding.fix_effort)}
+                {fixEffortLabels[finding.fix_effort] ?? finding.fix_effort}
               </dd>
               <dd className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
                 <Clock3
                   className="mt-0.5 size-3.5 shrink-0"
                   aria-hidden="true"
                 />
-                Found <FindingDiscoveredAt timestamp={finding.created_at} />
+                {t("findings.foundLabel")}{" "}
+                <FindingDiscoveredAt timestamp={finding.created_at} />
               </dd>
             </div>
           </dl>
@@ -743,15 +827,15 @@ export function FindingDetail({
                     className="size-4 text-muted-foreground"
                     aria-hidden="true"
                   />
-                  Closure Context
+                  {t("findings.closureContextHeading")}
                 </h3>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span className="rounded-md border border-border bg-background px-2 py-1 font-medium text-foreground">
-                    {FINDING_CLOSURE_REASON_LABELS[finding.closure_reason]}
+                    {closureReasonLabels[finding.closure_reason]}
                   </span>
                   {finding.closed_at ? (
                     <span>
-                      Closed{" "}
+                      {t("findings.closedLabel")}{" "}
                       <FindingDiscoveredAt timestamp={finding.closed_at} />
                     </span>
                   ) : null}
@@ -775,7 +859,7 @@ export function FindingDetail({
                 id={`${sectionId("overview")}-heading`}
                 className="text-pretty text-lg font-semibold text-foreground"
               >
-                Summary
+                {t("findings.summaryHeading")}
               </h3>
               <div className="min-w-0 break-words text-sm leading-7 text-foreground">
                 <MemoizedMarkdown content={finding.description} />
@@ -794,7 +878,7 @@ export function FindingDetail({
                 className="flex items-center gap-2 text-lg font-semibold"
               >
                 <ShieldAlert className="size-4" aria-hidden="true" />
-                Impact
+                {t("findings.impactHeading")}
               </h3>
               <div className="min-w-0 break-words text-sm leading-7 text-foreground">
                 <MemoizedMarkdown content={finding.impact} />
@@ -810,7 +894,7 @@ export function FindingDetail({
                 id={`${sectionId("technical")}-heading`}
                 className="text-pretty text-lg font-semibold text-foreground"
               >
-                Root Cause
+                {t("findings.rootCauseHeading")}
               </h3>
               <div className="min-w-0 break-words text-sm leading-7 text-foreground">
                 <MemoizedMarkdown content={finding.technical_analysis} />
@@ -827,11 +911,10 @@ export function FindingDetail({
                   id={`${sectionId("evidence")}-heading`}
                   className="text-pretty text-lg font-semibold text-foreground"
                 >
-                  Validation
+                  {t("findings.validationHeading")}
                 </h3>
                 <p className="text-sm leading-6 text-muted-foreground">
-                  Reproduction steps, observed evidence, and affected locations
-                  used to confirm this vulnerability.
+                  {t("findings.validationDesc")}
                 </p>
               </div>
 
@@ -841,7 +924,7 @@ export function FindingDetail({
                   className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-4 text-sm"
                 >
                   <p className="font-medium">
-                    Evidence verification incomplete
+                    {t("findings.verificationIncomplete")}
                   </p>
                   <p className="mt-2">
                     {finding.evidence_verification.warning}
@@ -859,7 +942,9 @@ export function FindingDetail({
               )}
               {(finding.evidence_refs?.length ?? 0) > 0 && (
                 <div className="text-sm">
-                  <p className="font-medium">Evidence references</p>
+                  <p className="font-medium">
+                    {t("findings.evidenceReferencesHeading")}
+                  </p>
                   <ul className="mt-2 space-y-1">
                     {finding.evidence_refs!.map((ref) => (
                       <li key={ref} className="break-all font-mono text-xs">
@@ -867,8 +952,8 @@ export function FindingDetail({
                         {finding.evidence_verification?.checked_refs.includes(
                           ref,
                         )
-                          ? " — file available at submission"
-                          : " — not checked"}
+                          ? t("findings.evidenceAvailableAtSubmission")
+                          : t("findings.evidenceNotChecked")}
                       </li>
                     ))}
                   </ul>
@@ -884,7 +969,7 @@ export function FindingDetail({
                   className="flex items-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"
                 >
                   <CheckCircle2 className="size-4" aria-hidden="true" />
-                  Observed Evidence
+                  {t("findings.observedEvidenceHeading")}
                 </h4>
                 <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-muted/30 p-4 text-xs leading-relaxed text-foreground">
                   <code translate="no">{finding.evidence}</code>
@@ -893,7 +978,7 @@ export function FindingDetail({
 
               <MarkdownSection
                 id={sectionId("reproduce")}
-                title="Reproduction"
+                title={t("findings.reproductionHeading")}
                 value={finding.poc_description}
               />
 
@@ -906,12 +991,12 @@ export function FindingDetail({
                     id={`${sectionId("reproduce")}-payload-heading`}
                     className="text-sm font-semibold text-foreground"
                   >
-                    PoC Script or Payload
+                    {t("findings.pocHeading")}
                   </h4>
                   <CopyTextButton
                     value={finding.poc_script_code}
-                    label="Copy PoC"
-                    successMessage="PoC copied"
+                    label={t("findings.copyPocAria")}
+                    successMessage={t("findings.pocCopied")}
                   />
                 </div>
                 <pre className="max-w-full overflow-x-auto p-4 text-xs leading-relaxed">
@@ -920,7 +1005,7 @@ export function FindingDetail({
               </section>
 
               {finding.code_locations && finding.code_locations.length > 0 ? (
-                <DetailSection title="Affected Locations">
+                <DetailSection title={t("findings.affectedLocationsHeading")}>
                   <div className="space-y-4">
                     {finding.code_locations.map((location, index) => (
                       <section
@@ -947,7 +1032,7 @@ export function FindingDetail({
                             </div>
                           </div>
                           <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                            Source Reference
+                            {t("findings.sourceReference")}
                           </span>
                         </div>
                         {location.snippet ? (
@@ -956,7 +1041,7 @@ export function FindingDetail({
                           </pre>
                         ) : (
                           <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
-                            No source snippet was included with this report.
+                            {t("findings.noSourceSnippet")}
                           </p>
                         )}
                       </section>
@@ -976,11 +1061,10 @@ export function FindingDetail({
                   id={`${sectionId("remediation")}-heading`}
                   className="text-pretty text-lg font-semibold text-foreground"
                 >
-                  Remediation
+                  {t("findings.remediationHeading")}
                 </h3>
                 <p className="text-sm leading-6 text-muted-foreground">
-                  Recommended changes to remove the root cause and prevent
-                  regression.
+                  {t("findings.remediationDesc")}
                 </p>
               </div>
 
@@ -991,7 +1075,7 @@ export function FindingDetail({
               {finding.code_locations?.some(
                 (location) => location.fix_before && location.fix_after,
               ) ? (
-                <DetailSection title="Suggested Code Changes">
+                <DetailSection title={t("findings.suggestedChangesHeading")}>
                   <div className="space-y-4">
                     {finding.code_locations
                       ?.filter(
@@ -1011,13 +1095,13 @@ export function FindingDetail({
                               {location.end_line}
                             </div>
                             <span className="rounded-md border border-border px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                              Read-only Guidance
+                              {t("findings.readOnlyGuidance")}
                             </span>
                           </div>
                           <div className="mt-4 grid gap-4 @min-[620px]:grid-cols-2">
                             <div className="min-w-0">
                               <div className="mb-1.5 text-[11px] font-medium uppercase text-muted-foreground">
-                                Current Code
+                                {t("findings.currentCode")}
                               </div>
                               <pre className="max-w-full overflow-x-auto rounded-md border border-red-500/20 bg-red-500/5 p-3 text-xs">
                                 <code translate="no">
@@ -1027,7 +1111,7 @@ export function FindingDetail({
                             </div>
                             <div className="min-w-0">
                               <div className="mb-1.5 text-[11px] font-medium uppercase text-muted-foreground">
-                                Suggested Change
+                                {t("findings.suggestedChange")}
                               </div>
                               <pre className="max-w-full overflow-x-auto rounded-md border border-green-500/20 bg-green-500/5 p-3 text-xs">
                                 <code translate="no">{location.fix_after}</code>
@@ -1050,33 +1134,34 @@ export function FindingDetail({
                   id={`${sectionId("assessment")}-heading`}
                   className="text-pretty text-lg font-semibold text-foreground"
                 >
-                  Assessment Details
+                  {t("findings.assessmentDetailsHeading")}
                 </h3>
                 <p className="text-sm leading-6 text-muted-foreground">
-                  Confidence, assessment limits, and the server-calculated CVSS
-                  3.1 score.
+                  {t("findings.assessmentDetailsDesc")}
                 </p>
               </div>
 
               <MarkdownSection
-                title="Assumptions"
+                title={t("findings.assumptionsHeading")}
                 value={finding.assumptions}
               />
 
               <div className="rounded-xl border border-border bg-muted/10 p-4">
-                <h4 className="text-sm font-semibold">Assessment confidence</h4>
+                <h4 className="text-sm font-semibold">
+                  {t("findings.assessmentConfidenceHeading")}
+                </h4>
                 <p className="mt-2 text-sm capitalize">
-                  {finding.confidence ?? "Not recorded"}
+                  {finding.confidence
+                    ? confidenceLabels[finding.confidence]
+                    : t("findings.notRecorded")}
                 </p>
               </div>
               <p className="text-xs text-muted-foreground">
-                Assessment confidence reflects the report’s evidence and
-                limitations. Saved file availability does not independently
-                validate a vulnerability.
+                {t("findings.assessmentConfidenceNote")}
               </p>
               {finding.confidence_rationale && (
                 <MarkdownSection
-                  title="Confidence rationale"
+                  title={t("findings.confidenceRationaleHeading")}
                   value={finding.confidence_rationale}
                 />
               )}
@@ -1087,13 +1172,13 @@ export function FindingDetail({
               />
               {finding.counterevidence && (
                 <MarkdownSection
-                  title="Counterevidence"
+                  title={t("findings.counterevidenceHeading")}
                   value={finding.counterevidence}
                 />
               )}
               {finding.severity_change_conditions && (
                 <MarkdownSection
-                  title="What would change severity"
+                  title={t("findings.whatWouldChangeSeverityHeading")}
                   value={finding.severity_change_conditions}
                 />
               )}
@@ -1102,11 +1187,10 @@ export function FindingDetail({
                 <CollapsibleTrigger className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-foreground">
-                      Why this severity?
+                      {t("findings.whySeverityTitle")}
                     </span>
                     <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
-                      See how exploitability and demonstrated impact produced
-                      this score.
+                      {t("findings.whySeverityDesc")}
                     </span>
                   </span>
                   <ChevronDown
@@ -1116,21 +1200,21 @@ export function FindingDetail({
                 </CollapsibleTrigger>
                 <CollapsibleContent className="border-t border-border">
                   <dl className="grid grid-cols-1 @min-[620px]:grid-cols-2">
-                    {CVSS_METRICS.map((metric) => {
-                      const value = finding.cvss_breakdown[metric.key];
+                    {CVSS_METRIC_KEYS.map((metricKey) => {
+                      const value = finding.cvss_breakdown[metricKey];
                       return (
                         <div
-                          key={metric.key}
+                          key={metricKey}
                           className="border-b border-border px-4 py-3 last:border-b-0 @min-[620px]:odd:border-r @min-[620px]:[&:nth-last-child(-n+2)]:border-b-0"
                         >
                           <dt className="flex items-center justify-between gap-3 text-xs font-medium text-foreground">
-                            <span>{metric.label}</span>
+                            <span>{cvssMetricLabels[metricKey]}</span>
                             <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                              {CVSS_VALUE_LABELS[metric.key][value] ?? value}
+                              {cvssValueLabels[metricKey][value] ?? value}
                             </span>
                           </dt>
                           <dd className="mt-1 text-xs leading-5 text-muted-foreground">
-                            {CVSS_VALUE_EXPLANATIONS[metric.key][value]}
+                            {cvssValueExplanations[metricKey][value]}
                           </dd>
                         </div>
                       );
@@ -1139,21 +1223,21 @@ export function FindingDetail({
                 </CollapsibleContent>
               </Collapsible>
 
-              <DetailSection title="CVSS 3.1 Breakdown">
+              <DetailSection title={t("findings.cvssBreakdownHeading")}>
                 <div className="overflow-hidden rounded-lg border border-border">
                   <dl className="grid grid-cols-1 divide-y divide-border @min-[520px]:grid-cols-2 @min-[520px]:divide-x @min-[520px]:divide-y-0">
-                    {CVSS_METRICS.map((metric) => (
+                    {CVSS_METRIC_KEYS.map((metricKey) => (
                       <div
-                        key={metric.key}
+                        key={metricKey}
                         className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5 last:border-b-0 @min-[520px]:[&:nth-last-child(-n+2)]:border-b-0"
                       >
                         <dt className="text-xs text-muted-foreground">
-                          {metric.label}
+                          {cvssMetricLabels[metricKey]}
                         </dt>
                         <dd className="text-xs font-medium text-foreground">
-                          {CVSS_VALUE_LABELS[metric.key][
-                            finding.cvss_breakdown[metric.key]
-                          ] ?? finding.cvss_breakdown[metric.key]}
+                          {cvssValueLabels[metricKey][
+                            finding.cvss_breakdown[metricKey]
+                          ] ?? finding.cvss_breakdown[metricKey]}
                         </dd>
                       </div>
                     ))}
@@ -1167,8 +1251,8 @@ export function FindingDetail({
                     </div>
                     <CopyTextButton
                       value={finding.cvss_vector}
-                      label="Copy CVSS vector"
-                      successMessage="CVSS vector copied"
+                      label={t("findings.copyCvssVectorAria")}
+                      successMessage={t("findings.cvssVectorCopied")}
                     />
                   </div>
                 </div>
@@ -1198,18 +1282,16 @@ export function FindingDetail({
               }}
             >
               <DialogHeader className="pr-8 text-left">
-                <DialogTitle>Share a copy</DialogTitle>
+                <DialogTitle>{t("findings.shareDialogTitle")}</DialogTitle>
                 <DialogDescription>
-                  Send this report to another Solider user. They get their own
-                  copy to keep or delete; your finding, chat and files stay
-                  private and unchanged. Only existing accounts can receive it.
+                  {t("findings.shareDialogDesc")}
                 </DialogDescription>
               </DialogHeader>
               <Input
                 type="email"
                 autoComplete="off"
-                placeholder="their-account@example.com"
-                aria-label="Recipient email"
+                placeholder={t("findings.shareEmailPlaceholder")}
+                aria-label={t("findings.recipientEmailAria")}
                 value={shareEmail}
                 disabled={isSharing}
                 onChange={(event) => setShareEmail(event.target.value)}
@@ -1221,13 +1303,15 @@ export function FindingDetail({
                   disabled={isSharing}
                   onClick={() => setIsShareDialogOpen(false)}
                 >
-                  Cancel
+                  {t("findings.cancel")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSharing || !shareEmail.trim()}
                 >
-                  {isSharing ? "Sending…" : "Send copy"}
+                  {isSharing
+                    ? t("findings.sending")
+                    : t("findings.sendCopy")}
                 </Button>
               </DialogFooter>
             </form>
@@ -1255,16 +1339,15 @@ export function FindingDetail({
               }}
             >
               <DialogHeader className="pr-8 text-left">
-                <DialogTitle>Close finding</DialogTitle>
+                <DialogTitle>{t("findings.closeDialogTitle")}</DialogTitle>
                 <DialogDescription>
-                  Choose a reason and leave a note for future reference. You can
-                  still view the report and source message.
+                  {t("findings.closeDialogDesc")}
                 </DialogDescription>
               </DialogHeader>
 
               <fieldset className="space-y-3">
                 <legend className="text-sm font-medium text-foreground">
-                  Why are you closing it?
+                  {t("findings.closeReasonLegend")}
                 </legend>
                 <RadioGroup
                   value={closureReason}
@@ -1287,10 +1370,10 @@ export function FindingDetail({
                       <RadioGroupItem
                         id={`finding-closure-${reason}`}
                         value={reason}
-                        aria-label={FINDING_CLOSURE_REASON_LABELS[reason]}
+                        aria-label={closureReasonLabels[reason]}
                       />
                       <span className="min-w-0 text-sm font-medium">
-                        {FINDING_CLOSURE_REASON_LABELS[reason]}
+                        {closureReasonLabels[reason]}
                       </span>
                     </label>
                   ))}
@@ -1302,9 +1385,9 @@ export function FindingDetail({
                   htmlFor="finding-closure-context"
                   className="text-sm font-medium text-foreground"
                 >
-                  Closure note
+                  {t("findings.closureNoteLabel")}
                   <span className="ml-1 font-normal text-muted-foreground">
-                    (required)
+                    {t("findings.requiredSuffix")}
                   </span>
                 </label>
                 <Textarea
@@ -1313,14 +1396,14 @@ export function FindingDetail({
                   autoComplete="off"
                   value={closureContext}
                   onChange={(event) => setClosureContext(event.target.value)}
-                  placeholder="Describe what changed, how it was verified, or why it is being closed…"
+                  placeholder={t("findings.closureNotePlaceholder")}
                   maxLength={FINDING_CLOSURE_CONTEXT_MAX}
                   rows={4}
                   className="min-h-28 resize-y sm:min-h-32"
                   required
                 />
                 <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-                  <span>Add enough detail for your future self.</span>
+                  <span>{t("findings.closureNoteHint")}</span>
                   <span className="tabular-nums">
                     {closureContext.length}/{FINDING_CLOSURE_CONTEXT_MAX}
                   </span>
@@ -1334,13 +1417,15 @@ export function FindingDetail({
                   disabled={isClosing}
                   onClick={() => setIsCloseDialogOpen(false)}
                 >
-                  Cancel
+                  {t("findings.cancel")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isClosing || !closureContext.trim()}
                 >
-                  {isClosing ? "Closing…" : "Close finding"}
+                  {isClosing
+                    ? t("findings.closing")
+                    : t("findings.closeFindingSubmit")}
                 </Button>
               </DialogFooter>
             </form>
