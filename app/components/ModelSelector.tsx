@@ -218,7 +218,10 @@ export function ModelSelector({ value, onChange }: ModelSelectorProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent className="w-[320px] p-1.5 rounded-xl" align="start">
+      <PopoverContent
+        className="w-[320px] max-w-[calc(100vw-24px)] p-1.5 rounded-xl"
+        align="start"
+      >
         {body}
       </PopoverContent>
     </Popover>
