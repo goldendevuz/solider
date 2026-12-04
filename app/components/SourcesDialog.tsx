@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { SourceIcon } from "./SourceIcon";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface Source {
   title?: string;
@@ -19,6 +20,7 @@ export const SourcesDialog = ({
   onOpenChange,
   sources,
 }: SourcesDialogProps) => {
+  const { t } = useI18n();
   const getDomain = (url: string) => {
     try {
       const u = new URL(url);
@@ -37,7 +39,7 @@ export const SourcesDialog = ({
         aria-describedby={undefined}
       >
         <div className="flex w-full flex-row items-center justify-between border-b px-1 pb-3">
-          <DialogTitle>Citations</DialogTitle>
+          <DialogTitle>{t("sourcesDialog.title")}</DialogTitle>
         </div>
         <div className="h-[60vh] max-h-[700px] w-full overflow-y-auto">
           <div className="flex w-full flex-col mt-0">

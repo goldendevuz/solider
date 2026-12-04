@@ -30,6 +30,7 @@ import {
   LocalDesktopFile,
 } from "@/types/file";
 import { PASTED_TEXT_INLINE_RESTORE_MAX_CHARS } from "@/lib/utils/pasted-text-attachments";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const isBrowserFile = (file: File | LocalDesktopFile): file is File =>
   typeof globalThis.File !== "undefined" && file instanceof globalThis.File;
@@ -43,6 +44,7 @@ export const FileUploadPreview = ({
   onShowGeneratedTextInField,
   generatedTextAttachmentsAvailable = true,
 }: FileUploadPreviewProps) => {
+  const { t } = useI18n();
   const [removingFile, setRemovingFile] = useState<
     File | LocalDesktopFile | null
   >(null);
@@ -379,14 +381,18 @@ export const FileUploadPreview = ({
                       ) : isGeneratedPastedText ? (
                         <div
                           className="relative w-72 p-2"
-                          title={`Text · ${formatFileSize(filePreview.file.size)}`}
+                          title={t("fileUpload.textFileSize", {
+                            size: formatFileSize(filePreview.file.size),
+                          })}
                         >
                           <button
                             type="button"
                             className="flex w-full flex-row items-start gap-2 rounded-xl pr-7 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                             onClick={() => openTextEditor(index)}
                             disabled={!canEditGeneratedText}
-                            aria-label={`Open ${filePreview.file.name}`}
+                            aria-label={t("fileUpload.openFileAria", {
+                              name: filePreview.file.name,
+                            })}
                           >
                             <div
                               className={`relative h-10 w-10 shrink-0 overflow-hidden rounded-lg flex items-center justify-center ${
@@ -416,13 +422,13 @@ export const FileUploadPreview = ({
                             }`}
                           >
                             {isUnavailableGeneratedText ? (
-                              "Unavailable on this device"
+                              t("fileUpload.unavailableOnDevice")
                             ) : filePreview.error ? (
-                              "Upload failed"
+                              t("fileUpload.uploadFailed")
                             ) : !generatedTextAttachmentsAvailable ? (
                               <>
                                 <span className="shrink-0">
-                                  Unavailable in Ask
+                                  {t("fileUpload.unavailableInAsk")}
                                 </span>
                                 {canShowGeneratedTextInField && (
                                   <>
@@ -438,7 +444,7 @@ export const FileUploadPreview = ({
                                       }
                                     >
                                       <span className="truncate">
-                                        Show in text field
+                                        {t("fileUpload.showInTextField")}
                                       </span>
                                       <ChevronRight className="size-3.5 shrink-0" />
                                     </button>
@@ -457,16 +463,16 @@ export const FileUploadPreview = ({
                                 }
                               >
                                 <span className="truncate">
-                                  Show in text field
+                                  {t("fileUpload.showInTextField")}
                                 </span>
                                 <ChevronRight className="size-3.5 shrink-0" />
                               </button>
                             ) : canEditGeneratedText ? (
-                              "Click to edit"
+                              t("fileUpload.clickToEdit")
                             ) : (
-                              <>
-                                Text · {formatFileSize(filePreview.file.size)}
-                              </>
+                              t("fileUpload.textFileSize", {
+                                size: formatFileSize(filePreview.file.size),
+                              })
                             )}
                           </div>
                         </div>
@@ -478,7 +484,7 @@ export const FileUploadPreview = ({
                                 <X className="h-5 w-5 text-white" />
                               </div>
                               <span className="text-xs font-semibold text-red-600 dark:text-red-400 text-center">
-                                Upload failed
+                                {t("fileUpload.uploadFailed")}
                               </span>
                             </div>
                           </div>
@@ -493,7 +499,7 @@ export const FileUploadPreview = ({
                                   {filePreview.file.name}
                                 </div>
                                 <div className="text-red-600 dark:text-red-400 font-medium text-xs">
-                                  Upload failed
+                                  {t("fileUpload.uploadFailed")}
                                 </div>
                               </div>
                             </div>
@@ -535,7 +541,9 @@ export const FileUploadPreview = ({
                             )
                           }
                           className="w-80 p-2 text-left transition-colors hover:bg-accent"
-                          aria-label={`View ${filePreview.file.name}`}
+                          aria-label={t("fileUpload.viewFileAria", {
+                            name: filePreview.file.name,
+                          })}
                         >
                           <div className="flex flex-row items-center gap-2">
                             <div
@@ -565,8 +573,8 @@ export const FileUploadPreview = ({
                                 }`}
                               >
                                 {filePreview.error
-                                  ? "Upload failed"
-                                  : `${uploadedFile?.storage === "local-desktop" ? "Local file" : "Document"} • ${formatFileSize(filePreview.file.size)}`}
+                                  ? t("fileUpload.uploadFailed")
+                                  : `${uploadedFile?.storage === "local-desktop" ? t("fileUpload.localFile") : t("fileUpload.document")} • ${formatFileSize(filePreview.file.size)}`}
                               </div>
                             </div>
                           </div>
@@ -584,13 +592,15 @@ export const FileUploadPreview = ({
                         variant="outline"
                         size="sm"
                         className="mt-1 w-full text-foreground"
-                        aria-label={`Retry upload of ${filePreview.file.name}`}
+                        aria-label={t("fileUpload.retryAria", {
+                          name: filePreview.file.name,
+                        })}
                         disabled={
                           uploadedFile.uploading || removingFile !== null
                         }
                         onClick={() => onRetryFile(index)}
                       >
-                        Retry
+                        {t("fileUpload.retry")}
                       </Button>
                     )}
                   <div className="absolute end-1.5 top-1.5 inline-flex gap-1">
@@ -603,8 +613,8 @@ export const FileUploadPreview = ({
                       disabled={removingFile !== null}
                       aria-label={
                         removingFile === filePreview.file
-                          ? "Removing file"
-                          : "Remove file"
+                          ? t("fileUpload.removingFileAria")
+                          : t("fileUpload.removeFileAria")
                       }
                       data-testid="remove-file"
                     >
@@ -652,10 +662,10 @@ export const FileUploadPreview = ({
                 </DialogTitle>
                 <DialogDescription className="truncate text-xs">
                   {hasPendingTextSave || activeTextFile?.uploading
-                    ? "Saving changes..."
+                    ? t("fileUpload.savingChanges")
                     : activeTextFile?.error
-                      ? "Upload failed. Edit the text to retry."
-                      : "Changes save automatically as you edit"}
+                      ? t("fileUpload.uploadFailedEditRetry")
+                      : t("fileUpload.changesSaveAuto")}
                 </DialogDescription>
               </div>
             </div>
@@ -683,7 +693,7 @@ export const FileUploadPreview = ({
                       }
                     }}
                   >
-                    Show in text field
+                    {t("fileUpload.showInTextField")}
                     <ChevronRight className="size-3.5" />
                   </Button>
                 )}
@@ -693,7 +703,7 @@ export const FileUploadPreview = ({
                   variant="ghost"
                   size="icon"
                   className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-white/10 hover:text-foreground"
-                  aria-label="Close pasted text editor"
+                  aria-label={t("fileUpload.closeEditorAria")}
                 >
                   <X className="size-4" />
                 </Button>
@@ -706,7 +716,7 @@ export const FileUploadPreview = ({
               value={draftTextContent}
               onChange={(event) => handleDraftTextChange(event.target.value)}
               className="h-full min-h-0 flex-1 resize-none rounded-none border-0 bg-transparent p-5 font-mono text-sm leading-6 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-              aria-label="Pasted text content"
+              aria-label={t("fileUpload.pastedTextAria")}
               spellCheck={false}
             />
           </div>

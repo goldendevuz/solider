@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { MessageNavigator } from "../MessageNavigator";
 import type { MessageNavigatorItem } from "../message-navigator";
 
@@ -56,7 +58,9 @@ describe("MessageNavigator", () => {
     );
 
     const button = screen.getByRole("button", {
-      name: "Jump to message: User message",
+      name: translate(DEFAULT_LOCALE, "messages.jumpToMessage", {
+        text: translate(DEFAULT_LOCALE, "messages.userMessage"),
+      }),
     });
     fireEvent.focus(button);
 
@@ -90,7 +94,9 @@ describe("MessageNavigator", () => {
     );
 
     const button = screen.getByRole("button", {
-      name: "Jump to message: User message",
+      name: translate(DEFAULT_LOCALE, "messages.jumpToMessage", {
+        text: translate(DEFAULT_LOCALE, "messages.userMessage"),
+      }),
     });
     button.getBoundingClientRect = () =>
       ({

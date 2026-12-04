@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ScrollToBottomButtonProps {
   onClick: () => void;
@@ -12,6 +13,7 @@ export const ScrollToBottomButton = ({
   hasMessages,
   isAtBottom,
 }: ScrollToBottomButtonProps) => {
+  const { t } = useI18n();
   const { isTodoPanelExpanded } = useGlobalState();
 
   const shouldShowScrollButton =
@@ -24,7 +26,7 @@ export const ScrollToBottomButton = ({
       <button
         onClick={onClick}
         className="bg-background border border-border rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 flex items-center justify-center"
-        aria-label="Scroll to bottom"
+        aria-label={t("messages.scrollToBottom")}
         tabIndex={0}
       >
         <ChevronDown className="w-4 h-4 text-muted-foreground" />

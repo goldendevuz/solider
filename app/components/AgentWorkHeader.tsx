@@ -9,6 +9,7 @@ import type {
 } from "react";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { formatDuration } from "@/components/ai-elements/worked-for";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type AgentWorkHeaderProps = {
   canToggle: boolean;
@@ -31,6 +32,7 @@ export const AgentWorkHeader = memo(function AgentWorkHeader({
   onToggle,
   startedAt,
 }: AgentWorkHeaderProps) {
+  const { t } = useI18n();
   const [elapsedMs, setElapsedMs] = useState(() =>
     typeof startedAt === "number" ? Math.max(0, Date.now() - startedAt) : 0,
   );
@@ -52,10 +54,10 @@ export const AgentWorkHeader = memo(function AgentWorkHeader({
   }, [isTiming, startedAt]);
 
   const label = isTiming
-    ? `Working for ${formatDuration(elapsedMs)}`
+    ? t("workedFor.workingFor", { duration: formatDuration(elapsedMs) })
     : typeof durationMs === "number" && durationMs > 0
-      ? `Worked for ${formatDuration(durationMs)}`
-      : "Worked";
+      ? t("workedFor.workedFor", { duration: formatDuration(durationMs) })
+      : t("workedFor.worked");
   const handlePointerDown: PointerEventHandler<HTMLButtonElement> = (event) => {
     if (canToggle && !event.defaultPrevented) {
       onCaptureScroll(event.currentTarget);

@@ -7,6 +7,8 @@ import { isPdfFile, isTextViewableFile } from "@/lib/utils/file-utils";
 import { LocalDesktopFile } from "@/types/file";
 import { useFileUrlCacheContext } from "../contexts/FileUrlCacheContext";
 import { readLocalPreviewFile } from "../hooks/useTauri";
+import { useI18n } from "@/app/contexts/I18nContext";
+import type { MessageKey } from "@/lib/i18n/translate";
 
 const isBrowserFile = (file: File | LocalDesktopFile): file is File =>
   typeof globalThis.File !== "undefined" && file instanceof globalThis.File;
@@ -42,12 +44,13 @@ export const FileContentViewer = ({
   fileId,
   localPath,
 }: FileContentViewerProps) => {
+  const { t } = useI18n();
   const getFileUrlAction = useAction(api.s3Actions.getFileUrlAction);
   const fileUrlCache = useFileUrlCacheContext();
   const [content, setContent] = useState<string>("");
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [truncated, setTruncated] = useState<boolean>(false);
 
   const resolveFileUrl = useCallback(
@@ -71,7 +74,7 @@ export const FileContentViewer = ({
 
     const loadContent = async () => {
       setIsLoading(true);
-      setError(null);
+      setErrorKey(null);
       setTruncated(false);
       setPdfUrl(null);
       setContent("");
@@ -90,7 +93,7 @@ export const FileContentViewer = ({
         (!isBrowserFile(file) && !fileId && !localPath)
       ) {
         if (!cancelled) {
-          setError("Preview isn't available for this file type.");
+          setErrorKey("fileViewer.unsupportedType");
           setIsLoading(false);
         }
         return;
@@ -165,15 +168,15 @@ export const FileContentViewer = ({
         }
       } catch (cause) {
         if (!cancelled)
-          setError(
+          setErrorKey(
             String(cause).includes("preview limit")
-              ? "This file is too large to preview (10 MB maximum)."
+              ? "fileViewer.tooLargePreview"
               : /read_local_preview_file/i.test(String(cause)) &&
                   /not found|not allowed/i.test(String(cause))
-                ? "Update HackerAI Desktop to preview local files."
+                ? "fileViewer.updateDesktop"
                 : localPath
-                  ? "Couldn't preview this file. Check that it still exists and is a valid document, then reopen it."
-                  : "Failed to read file content.",
+                  ? "fileViewer.localPreviewFailed"
+                  : "fileViewer.readFailed",
           );
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -235,7 +238,7 @@ export const FileContentViewer = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Preview of ${fileName}`}
+        aria-label={t("fileViewer.previewAria", { fileName })}
         className="pointer-events-auto flex h-[calc(100vh-32px)] w-[calc(100vw-32px)] max-w-[1200px] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-[0px_0px_8px_0px_rgba(0,0,0,0.02)] md:h-[calc(100vh-80px)] md:w-[calc(100vw-80px)]"
       >
         <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border px-4 py-3">
@@ -256,7 +259,7 @@ export const FileContentViewer = ({
               <button
                 type="button"
                 onClick={handleDownload}
-                aria-label="Download file"
+                aria-label={t("fileViewer.downloadFile")}
                 className="flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-accent"
               >
                 <Download
@@ -268,7 +271,7 @@ export const FileContentViewer = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close file preview"
+              aria-label={t("fileViewer.closePreview")}
               className="flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-accent"
             >
               <X
@@ -284,13 +287,13 @@ export const FileContentViewer = ({
             <div className="flex h-full w-full items-center justify-center">
               <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
-          ) : error ? (
+          ) : errorKey ? (
             <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center">
               <FileText
                 className="size-10 text-muted-foreground"
                 aria-hidden="true"
               />
-              <p className="text-sm text-muted-foreground">{error}</p>
+              <p className="text-sm text-muted-foreground">{t(errorKey)}</p>
               {canDownload && (
                 <button
                   type="button"
@@ -298,7 +301,7 @@ export const FileContentViewer = ({
                   className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-accent"
                 >
                   <Download className="size-4" aria-hidden="true" />
-                  Download
+                  {t("fileViewer.download")}
                 </button>
               )}
             </div>
@@ -307,7 +310,7 @@ export const FileContentViewer = ({
             // path is gated above by MIME type and magic bytes before blob URL creation.
             <iframe
               src={pdfUrl}
-              title={`Preview of ${fileName}`}
+              title={t("fileViewer.previewAria", { fileName })}
               className="h-full w-full border-0"
             />
           ) : (
@@ -322,8 +325,7 @@ export const FileContentViewer = ({
               <pre className="max-w-full whitespace-pre-wrap">{content}</pre>
               {truncated && (
                 <p className="mt-4 text-xs italic text-muted-foreground">
-                  Preview truncated. Open the original file to view its full
-                  contents.
+                  {t("fileViewer.truncated")}
                 </p>
               )}
             </div>

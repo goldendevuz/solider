@@ -7,6 +7,7 @@ import {
   serializeSpreadsheetCsv,
   serializeSpreadsheetTsv,
 } from "@/lib/utils/spreadsheet-export";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 function extractTableData(tableEl: HTMLTableElement): string[][] {
   const rows: string[][] = [];
@@ -45,6 +46,7 @@ export function MarkdownTable({
   node: _node,
   ...props
 }: MarkdownTableProps) {
+  const { t } = useI18n();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -107,7 +109,7 @@ export function MarkdownTable({
         <button
           className="cursor-pointer p-1 text-muted-foreground transition-all hover:text-foreground"
           onClick={handleDownload}
-          title="Download as CSV"
+          title={t("markdownTable.downloadCsv")}
           type="button"
         >
           <Download size={14} />
@@ -115,7 +117,9 @@ export function MarkdownTable({
         <button
           className="cursor-pointer p-1 text-muted-foreground transition-all hover:text-foreground"
           onClick={handleCopy}
-          title={copied ? "Copied!" : "Copy table"}
+          title={
+            copied ? t("markdownTable.copied") : t("markdownTable.copyTable")
+          }
           type="button"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}

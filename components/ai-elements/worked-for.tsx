@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export function formatDuration(ms: number): string {
   if (!Number.isFinite(ms) || ms <= 0) return "1s";
@@ -282,6 +283,7 @@ export function WorkedForTrigger({
   onTouchStart,
   ...props
 }: WorkedForTriggerProps) {
+  const { t } = useI18n();
   const { isOpen, hasWork, captureScrollPosition } = useWorkedFor();
   const timingStartedAtRef = useRef<number | null>(null);
   const getElapsedMs = useCallback(() => {
@@ -317,10 +319,10 @@ export function WorkedForTrigger({
   const text =
     label ??
     (isTiming
-      ? `Working for ${formatDuration(elapsedMs)}`
+      ? t("workedFor.workingFor", { duration: formatDuration(elapsedMs) })
       : typeof durationMs === "number" && durationMs > 0
-        ? `Worked for ${formatDuration(durationMs)}`
-        : "Worked");
+        ? t("workedFor.workedFor", { duration: formatDuration(durationMs) })
+        : t("workedFor.worked"));
   const canToggle = hasWork && !isTiming;
   const handlePointerDown: WorkedForTriggerProps["onPointerDown"] = (event) => {
     onPointerDown?.(event);

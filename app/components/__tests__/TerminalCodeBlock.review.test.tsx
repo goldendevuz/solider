@@ -7,6 +7,8 @@ jest.mock("next/dynamic", () => ({
 }));
 
 import { TerminalCodeBlock } from "../TerminalCodeBlock";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 describe("TerminalCodeBlock automatic review preview", () => {
   it("shows the exact command before execution starts", () => {
@@ -21,7 +23,15 @@ describe("TerminalCodeBlock automatic review preview", () => {
     );
 
     expect(screen.getByText("$ wafw00f https://hackerone.com")).toBeVisible();
-    expect(screen.getByText("Reviewing before execution…")).toBeVisible();
-    expect(screen.queryByText("Executing command")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "terminalBlock.reviewingBeforeExecution"),
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByText(
+        translate(DEFAULT_LOCALE, "terminalBlock.executingCommand"),
+      ),
+    ).not.toBeInTheDocument();
   });
 });

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import TextareaAutosize from "react-textarea-autosize";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface FeedbackInputProps {
   onSend: (details: string) => Promise<void>;
@@ -8,6 +9,7 @@ interface FeedbackInputProps {
 }
 
 export const FeedbackInput = ({ onSend, onCancel }: FeedbackInputProps) => {
+  const { t } = useI18n();
   const [details, setDetails] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,7 +51,7 @@ export const FeedbackInput = ({ onSend, onCancel }: FeedbackInputProps) => {
             value={details}
             onChange={(e) => setDetails(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={"What went wrong?"}
+            placeholder={t("feedbackInput.placeholder")}
             className="flex rounded-md border-input focus-visible:outline-none focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 overflow-hidden flex-1 bg-transparent p-2 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 w-full placeholder:text-muted-foreground text-base shadow-none resize-none min-h-[36px]"
             rows={2}
             maxRows={6}
@@ -65,7 +67,7 @@ export const FeedbackInput = ({ onSend, onCancel }: FeedbackInputProps) => {
             disabled={isSubmitting}
             className="shrink-0"
           >
-            Cancel
+            {t("feedbackInput.cancel")}
           </Button>
           <Button
             size="sm"
@@ -73,7 +75,7 @@ export const FeedbackInput = ({ onSend, onCancel }: FeedbackInputProps) => {
             disabled={!details.trim() || isSubmitting}
             className="shrink-0"
           >
-            Send
+            {t("feedbackInput.send")}
           </Button>
         </div>
       </div>

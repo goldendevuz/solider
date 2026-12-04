@@ -1,6 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { MessageItem } from "../MessageItem";
 import type { ChatMessage, ChatMode, ChatStatus } from "@/types";
+
+const t = (
+  key: Parameters<typeof translate>[1],
+  params?: Record<string, string | number>,
+) => translate(DEFAULT_LOCALE, key, params);
 
 jest.mock("../MessagePartHandler", () => ({
   MessagePartHandler: ({
@@ -268,7 +275,7 @@ describe("MessageItem WorkedFor rendering", () => {
     renderMessageItem({ mode: "ask" });
 
     expect(
-      screen.getByRole("button", { name: /worked for 2s/i }),
+      screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "2s" }) }),
     ).toBeInTheDocument();
     expect(screen.queryByText("ran command")).not.toBeInTheDocument();
     expect(screen.getByText("final answer")).toBeInTheDocument();
@@ -361,7 +368,7 @@ describe("MessageItem WorkedFor rendering", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /worked for 2s/i }),
+      screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "2s" }) }),
     ).toBeInTheDocument();
     expect(screen.queryByText("ran command")).not.toBeInTheDocument();
     expect(screen.getByText("regenerated final answer")).toBeInTheDocument();
@@ -474,7 +481,7 @@ describe("MessageItem WorkedFor rendering", () => {
       } as unknown as ChatMessage,
     });
 
-    const trigger = screen.getByRole("button", { name: /worked for 3s/i });
+    const trigger = screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "3s" }) });
 
     expect(trigger).toBeDisabled();
     expect(trigger.querySelector("svg")).not.toBeInTheDocument();
@@ -510,7 +517,7 @@ describe("MessageItem WorkedFor rendering", () => {
       } as unknown as ChatMessage,
     });
 
-    const trigger = screen.getByRole("button", { name: /worked for 3s/i });
+    const trigger = screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "3s" }) });
 
     expect(trigger).toBeDisabled();
     expect(trigger.querySelector("svg")).not.toBeInTheDocument();
@@ -521,7 +528,7 @@ describe("MessageItem WorkedFor rendering", () => {
     const { rerender } = renderMessageItem({ mode: "ask" });
 
     expect(
-      screen.getByRole("button", { name: /worked for 2s/i }),
+      screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "2s" }) }),
     ).toBeInTheDocument();
 
     rerender(
@@ -552,7 +559,7 @@ describe("MessageItem WorkedFor rendering", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: /worked for 2s/i }),
+      screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "2s" }) }),
     ).toBeInTheDocument();
     expect(screen.queryByText("ran command")).not.toBeInTheDocument();
     expect(screen.getByText("final answer")).toBeInTheDocument();
@@ -588,7 +595,7 @@ describe("MessageItem user message collapse", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /show fulll message/i }),
+      screen.getByRole("button", { name: t("messages.showFullMessage") }),
     ).toBeInTheDocument();
     const ellipsis = screen.getByText("...");
     expect(ellipsis).toBeInTheDocument();
@@ -608,12 +615,12 @@ describe("MessageItem user message collapse", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /show fulll message/i }),
+      screen.getByRole("button", { name: t("messages.showFullMessage") }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/hidden-tail/)).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /show fulll message/i }),
+      screen.getByRole("button", { name: t("messages.showFullMessage") }),
     );
 
     expect(screen.getByText(/hidden-tail/)).toBeInTheDocument();
@@ -631,22 +638,22 @@ describe("MessageItem user message collapse", () => {
     });
 
     fireEvent.click(
-      screen.getByRole("button", { name: /show fulll message/i }),
+      screen.getByRole("button", { name: t("messages.showFullMessage") }),
     );
 
     expect(
-      screen.queryByRole("button", { name: /show fulll message/i }),
+      screen.queryByRole("button", { name: t("messages.showFullMessage") }),
     ).not.toBeInTheDocument();
     expect(screen.getByText(/line 24/)).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /show less/i }),
+      screen.getByRole("button", { name: t("messages.showLess") }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /show less/i }));
+    fireEvent.click(screen.getByRole("button", { name: t("messages.showLess") }));
 
     expect(screen.queryByText(/line 24/)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /show fulll message/i }),
+      screen.getByRole("button", { name: t("messages.showFullMessage") }),
     ).toBeInTheDocument();
   });
 
@@ -658,7 +665,7 @@ describe("MessageItem user message collapse", () => {
 
     expect(screen.getByText("short message")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: /show fulll message/i }),
+      screen.queryByRole("button", { name: t("messages.showFullMessage") }),
     ).not.toBeInTheDocument();
   });
 });

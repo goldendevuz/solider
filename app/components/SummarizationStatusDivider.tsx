@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CircleAlert, LoaderCircle, NotebookText } from "lucide-react";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type SummarizationStatus = "started" | "completed" | string | undefined;
 
@@ -14,11 +15,9 @@ interface SummarizationStatusDividerProps {
   className?: string;
 }
 
-const DEFAULT_STARTED_LABEL = "Preparing to continue…";
-const DEFAULT_COMPLETED_LABEL = "Context automatically compacted";
-
 const normalizeSummarizationLabel = (
   status: SummarizationStatus,
+  t: ReturnType<typeof useI18n>["t"],
   message?: string,
 ) => {
   if (status === "started") {
@@ -26,12 +25,12 @@ const normalizeSummarizationLabel = (
       message === "Summarizing chat context" ||
       message === "Compacting context" ||
       message === "Automatically compacting context"
-      ? DEFAULT_STARTED_LABEL
+      ? t("summarization.startedDefault")
       : message;
   }
 
   return !message || message === "Chat context summarized"
-    ? DEFAULT_COMPLETED_LABEL
+    ? t("summarization.completedDefault")
     : message;
 };
 
@@ -41,12 +40,12 @@ export function SummarizationStatusDivider({
   startedAt,
   className,
 }: SummarizationStatusDividerProps) {
+  const { t } = useI18n();
   const isStarted = status === "started";
   const isFailed = status === "failed";
   const label = isFailed
-    ? message ||
-      "Couldn’t summarize earlier messages. Your existing context is unchanged."
-    : normalizeSummarizationLabel(status, message);
+    ? message || t("summarization.failedDefault")
+    : normalizeSummarizationLabel(status, t, message);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const isSlow = isStarted && elapsedSeconds >= 30;
 
@@ -89,7 +88,7 @@ export function SummarizationStatusDivider({
       )}
       {isSlow ? (
         <span className="min-w-0 break-words">
-          Compacting context · This can take a few minutes
+          {t("summarization.slowLabel")}
         </span>
       ) : isStarted ? (
         <div className="min-w-0">
@@ -104,17 +103,14 @@ export function SummarizationStatusDivider({
               <span
                 className="text-xs tabular-nums"
                 aria-live="off"
-                aria-label="Time spent preparing"
+                aria-label={t("summarization.timeSpentAria")}
               >
-                {elapsedSeconds}s
+                {t("summarization.secondsShort", { seconds: elapsedSeconds })}
               </span>
             )}
           </div>
           {elapsedSeconds >= 5 && (
-            <p className="text-xs leading-5">
-              Summarizing earlier messages to make room. Your task will resume
-              automatically.
-            </p>
+            <p className="text-xs leading-5">{t("summarization.slowHint")}</p>
           )}
         </div>
       ) : (

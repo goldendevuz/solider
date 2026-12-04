@@ -1,6 +1,13 @@
 import "@testing-library/jest-dom";
 import { act, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { SummarizationStatusDivider } from "../SummarizationStatusDivider";
+
+const t = (
+  key: Parameters<typeof translate>[1],
+  params?: Record<string, string | number>,
+) => translate(DEFAULT_LOCALE, key, params);
 
 describe("SummarizationStatusDivider", () => {
   afterEach(() => jest.useRealTimers());
@@ -10,37 +17,37 @@ describe("SummarizationStatusDivider", () => {
     render(
       <SummarizationStatusDivider status="started" startedAt={Date.now()} />,
     );
-    expect(screen.getByText("Preparing to continue…")).toBeVisible();
+    expect(screen.getByText(t("summarization.startedDefault"))).toBeVisible();
     expect(
-      screen.queryByLabelText("Time spent preparing"),
+      screen.queryByLabelText(t("summarization.timeSpentAria")),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/Summarizing earlier messages/),
+      screen.queryByText(t("summarization.slowHint")),
     ).not.toBeInTheDocument();
     act(() => jest.advanceTimersByTime(4999));
     expect(
-      screen.queryByLabelText("Time spent preparing"),
+      screen.queryByLabelText(t("summarization.timeSpentAria")),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/Summarizing earlier messages/),
+      screen.queryByText(t("summarization.slowHint")),
     ).not.toBeInTheDocument();
     act(() => jest.advanceTimersByTime(1));
-    expect(screen.getByText("5s")).toBeVisible();
-    expect(screen.getByText(/Summarizing earlier messages/)).toBeVisible();
+    expect(
+      screen.getByText(t("summarization.secondsShort", { seconds: 5 })),
+    ).toBeVisible();
+    expect(screen.getByText(t("summarization.slowHint"))).toBeVisible();
     act(() => jest.advanceTimersByTime(24_000));
     expect(
-      screen.queryByText("Compacting context · This can take a few minutes"),
+      screen.queryByText(t("summarization.slowLabel")),
     ).not.toBeInTheDocument();
     act(() => jest.advanceTimersByTime(1000));
-    expect(
-      screen.getByText("Compacting context · This can take a few minutes"),
-    ).toBeVisible();
+    expect(screen.getByText(t("summarization.slowLabel"))).toBeVisible();
     expect(screen.queryByText(/stop the task/)).not.toBeInTheDocument();
     expect(
-      screen.queryByLabelText("Time spent preparing"),
+      screen.queryByLabelText(t("summarization.timeSpentAria")),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/Summarizing earlier messages/),
+      screen.queryByText(t("summarization.slowHint")),
     ).not.toBeInTheDocument();
   });
 
@@ -52,12 +59,12 @@ describe("SummarizationStatusDivider", () => {
     act(() => jest.advanceTimersByTime(3000));
     rerender(<SummarizationStatusDivider status="completed" />);
     act(() => jest.advanceTimersByTime(30_000));
-    expect(screen.getByText("Context automatically compacted")).toBeVisible();
+    expect(screen.getByText(t("summarization.completedDefault"))).toBeVisible();
     expect(
-      screen.queryByLabelText("Time spent preparing"),
+      screen.queryByLabelText(t("summarization.timeSpentAria")),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/Summarizing earlier messages/),
+      screen.queryByText(t("summarization.slowHint")),
     ).not.toBeInTheDocument();
     expect(jest.getTimerCount()).toBe(0);
   });
@@ -69,7 +76,9 @@ describe("SummarizationStatusDivider", () => {
       <SummarizationStatusDivider status="started" startedAt={startedAt} />,
     );
     act(() => jest.advanceTimersByTime(29_000));
-    expect(screen.getByText("29s")).toBeVisible();
+    expect(
+      screen.getByText(t("summarization.secondsShort", { seconds: 29 })),
+    ).toBeVisible();
     rerender(
       <SummarizationStatusDivider
         status="started"
@@ -79,12 +88,10 @@ describe("SummarizationStatusDivider", () => {
     );
     expect(screen.getByText("Retrying preparation…")).toBeVisible();
     act(() => jest.advanceTimersByTime(1000));
-    expect(
-      screen.getByText("Compacting context · This can take a few minutes"),
-    ).toBeVisible();
+    expect(screen.getByText(t("summarization.slowLabel"))).toBeVisible();
     rerender(<SummarizationStatusDivider status="completed" />);
     expect(
-      screen.queryByText("Compacting context · This can take a few minutes"),
+      screen.queryByText(t("summarization.slowLabel")),
     ).not.toBeInTheDocument();
     expect(jest.getTimerCount()).toBe(0);
   });
@@ -97,17 +104,15 @@ describe("SummarizationStatusDivider", () => {
         startedAt={Date.now() - 45_000}
       />,
     );
-    expect(
-      screen.getByText("Compacting context · This can take a few minutes"),
-    ).toBeVisible();
+    expect(screen.getByText(t("summarization.slowLabel"))).toBeVisible();
     rerender(
       <SummarizationStatusDivider status="started" startedAt={Date.now()} />,
     );
     expect(
-      screen.queryByLabelText("Time spent preparing"),
+      screen.queryByLabelText(t("summarization.timeSpentAria")),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/Summarizing earlier messages/),
+      screen.queryByText(t("summarization.slowHint")),
     ).not.toBeInTheDocument();
     unmount();
     expect(jest.getTimerCount()).toBe(0);
@@ -120,16 +125,16 @@ describe("SummarizationStatusDivider", () => {
     );
     act(() => jest.advanceTimersByTime(5000));
     rerender(<SummarizationStatusDivider status="failed" />);
-    expect(screen.getByText(/Couldn’t summarize/)).toBeVisible();
+    expect(screen.getByText(t("summarization.failedDefault"))).toBeVisible();
     expect(screen.getByTestId("summarization-status")).toHaveAttribute(
       "aria-live",
       "polite",
     );
     expect(
-      screen.queryByLabelText("Time spent preparing"),
+      screen.queryByLabelText(t("summarization.timeSpentAria")),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText("Context automatically compacted"),
+      screen.queryByText(t("summarization.completedDefault")),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("summarization-status-icon"),
@@ -147,7 +152,7 @@ describe("SummarizationStatusDivider", () => {
     expect(status).not.toHaveClass("justify-center");
     expect(status.querySelector(".bg-border")).not.toBeInTheDocument();
     expect(icon).toHaveClass("lucide-notebook-text");
-    expect(screen.getByText("Context automatically compacted")).toBeVisible();
+    expect(screen.getByText(t("summarization.completedDefault"))).toBeVisible();
   });
 
   it("keeps the active compaction message left-aligned and live", () => {
@@ -156,7 +161,7 @@ describe("SummarizationStatusDivider", () => {
     const status = screen.getByTestId("summarization-status");
 
     expect(status).toHaveAttribute("aria-live", "polite");
-    expect(screen.getByText("Preparing to continue…")).toBeVisible();
+    expect(screen.getByText(t("summarization.startedDefault"))).toBeVisible();
     expect(
       screen.queryByTestId("summarization-status-icon"),
     ).not.toBeInTheDocument();

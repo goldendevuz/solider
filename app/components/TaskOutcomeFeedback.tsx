@@ -10,12 +10,31 @@ import { captureQueuedAuthenticatedEvent } from "@/lib/analytics/client";
 import { taskOutcomeProperties } from "@/lib/analytics/task-outcome";
 import { AGENT_CONTEXT_FEEDBACK_CLIENT_VERSION } from "@/lib/feedback/agent-context";
 import {
-  PAID_TASK_OUTCOME_ANSWERS,
-  TASK_OUTCOME_REASONS,
   reasonsForAnswer,
   type TaskOutcomeAnswer,
   type TaskOutcomeReason,
 } from "@/lib/feedback/task-outcome";
+import { useI18n } from "@/app/contexts/I18nContext";
+import type { MessageKey } from "@/lib/i18n/translate";
+
+const ANSWER_KEYS: Record<TaskOutcomeAnswer, MessageKey> = {
+  solved: "taskOutcome.answers.solved",
+  helpful: "taskOutcome.answers.helpful",
+  no: "taskOutcome.answers.no",
+  not_checked: "taskOutcome.answers.not_checked",
+};
+
+const REASON_KEYS: Record<TaskOutcomeReason, MessageKey> = {
+  useful_next_step: "taskOutcome.reasons.useful_next_step",
+  clear_explanation: "taskOutcome.reasons.clear_explanation",
+  incorrect: "taskOutcome.reasons.incorrect",
+  did_not_work: "taskOutcome.reasons.did_not_work",
+  missed_request: "taskOutcome.reasons.missed_request",
+  incomplete: "taskOutcome.reasons.incomplete",
+  refusal: "taskOutcome.reasons.refusal",
+  tool_problem: "taskOutcome.reasons.tool_problem",
+  other: "taskOutcome.reasons.other",
+};
 
 type Survey = Doc<"task_outcome_surveys">;
 function captureSurvey(event: string, row: Survey) {
@@ -85,6 +104,7 @@ export function TaskOutcomeFeedbackPrompt({
     reason?: TaskOutcomeReason;
   }) => Promise<Survey | null>;
 }) {
+  const { t } = useI18n();
   const anchor = useRef<HTMLDivElement>(null);
   const question = useRef<HTMLDivElement>(null);
   const claimed = useRef(false);
@@ -247,7 +267,7 @@ export function TaskOutcomeFeedbackPrompt({
       ref={question}
       className={`relative mb-3 mt-2 flex w-full max-w-full flex-wrap items-center gap-x-4 gap-y-2 pr-11 text-sm sm:pr-9 ${answer ? "sm:max-w-sm" : "sm:w-fit"}`}
       role="group"
-      aria-label="Task feedback"
+      aria-label={t("taskOutcome.groupAria")}
     >
       <div className="flex min-h-[44px] items-center sm:min-h-8">
         <p
@@ -255,19 +275,19 @@ export function TaskOutcomeFeedbackPrompt({
           role={done ? "status" : undefined}
         >
           {done
-            ? "Thanks for your feedback"
+            ? t("taskOutcome.thanks")
             : answer
               ? answer === "helpful"
-                ? "What helped?"
-                : "What could be better?"
-              : "Did this help?"}
+                ? t("taskOutcome.whatHelped")
+                : t("taskOutcome.whatCouldBeBetter")
+              : t("taskOutcome.didThisHelp")}
         </p>
         <Button
           type="button"
           variant="ghost"
           size="icon"
           className="absolute right-0 top-0 size-[44px] rounded-full text-muted-foreground/70 hover:text-foreground sm:size-8"
-          aria-label="Dismiss task feedback"
+          aria-label={t("taskOutcome.dismissAria")}
           onClick={dismiss}
           disabled={busy}
         >
@@ -288,7 +308,7 @@ export function TaskOutcomeFeedbackPrompt({
                   disabled={busy}
                   onClick={() => void saveReason(reason)}
                 >
-                  {TASK_OUTCOME_REASONS[reason]}
+                  {t(REASON_KEYS[reason])}
                 </Button>
               ))}
               <Button
@@ -299,7 +319,7 @@ export function TaskOutcomeFeedbackPrompt({
                 onClick={() => setDone(true)}
                 disabled={busy}
               >
-                Skip
+                {t("taskOutcome.skip")}
               </Button>
             </div>
           ) : (
@@ -326,7 +346,7 @@ export function TaskOutcomeFeedbackPrompt({
                         className="size-3.5 text-muted-foreground"
                         aria-hidden="true"
                       />
-                      {PAID_TASK_OUTCOME_ANSWERS[value]}
+                      {t(ANSWER_KEYS[value])}
                     </Button>
                   );
                 },
@@ -338,7 +358,7 @@ export function TaskOutcomeFeedbackPrompt({
               className="basis-full text-xs text-muted-foreground"
               role="status"
             >
-              Couldn’t save. Try again when you’re ready.
+              {t("taskOutcome.saveError")}
             </p>
           )}
         </>

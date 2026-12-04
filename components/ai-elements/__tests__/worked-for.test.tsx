@@ -1,10 +1,17 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import {
   WorkedFor,
   WorkedForContent,
   WorkedForTrigger,
   formatDuration,
 } from "../worked-for";
+
+const t = (
+  key: Parameters<typeof translate>[1],
+  params?: Record<string, string | number>,
+) => translate(DEFAULT_LOCALE, key, params);
 import { STICKY_BOTTOM_ESCAPE_EVENT } from "@/lib/utils/scroll-events";
 
 function renderScrollableWorkedFor({
@@ -43,7 +50,7 @@ function renderScrollableWorkedFor({
     writable: true,
     value: 0,
   });
-  const trigger = screen.getByRole("button", { name: /worked for 1s/i });
+  const trigger = screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "1s" }) });
   const getComputedStyleSpy = jest
     .spyOn(window, "getComputedStyle")
     .mockReturnValue({ overflowY: "auto" } as CSSStyleDeclaration);
@@ -93,7 +100,7 @@ describe("WorkedFor", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: /working for 1s/i }),
+      screen.getByRole("button", { name: t("workedFor.workingFor", { duration: "1s" }) }),
     ).toBeInTheDocument();
 
     act(() => {
@@ -102,7 +109,7 @@ describe("WorkedFor", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /working for 23s/i }),
+      screen.getByRole("button", { name: t("workedFor.workingFor", { duration: "23s" }) }),
     ).toBeInTheDocument();
 
     dateNowSpy.mockRestore();
@@ -122,7 +129,7 @@ describe("WorkedFor", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: /working for 25s/i }),
+      screen.getByRole("button", { name: t("workedFor.workingFor", { duration: "25s" }) }),
     ).toBeInTheDocument();
 
     act(() => {
@@ -131,7 +138,7 @@ describe("WorkedFor", () => {
     });
 
     expect(
-      screen.getByRole("button", { name: /working for 37s/i }),
+      screen.getByRole("button", { name: t("workedFor.workingFor", { duration: "37s" }) }),
     ).toBeInTheDocument();
 
     dateNowSpy.mockRestore();
@@ -146,7 +153,7 @@ describe("WorkedFor", () => {
       </WorkedFor>,
     );
 
-    const trigger = screen.getByRole("button", { name: /working for 1s/i });
+    const trigger = screen.getByRole("button", { name: t("workedFor.workingFor", { duration: "1s" }) });
 
     expect(trigger).toBeDisabled();
     expect(container.querySelector("svg")).not.toBeInTheDocument();
@@ -167,7 +174,7 @@ describe("WorkedFor", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: /working for 1s/i }),
+      screen.getByRole("button", { name: t("workedFor.workingFor", { duration: "1s" }) }),
     ).toBeDisabled();
     expect(screen.getByText("Hidden work")).toBeVisible();
 
@@ -179,7 +186,7 @@ describe("WorkedFor", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: /worked for 1s/i }),
+      screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "1s" }) }),
     ).not.toBeDisabled();
 
     expect(screen.getByText("Hidden work")).toBeVisible();
@@ -210,7 +217,7 @@ describe("WorkedFor", () => {
     expect(renderContent).not.toHaveBeenCalled();
     expect(screen.queryByText("Hidden work")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /worked for 1s/i }));
+    fireEvent.click(screen.getByRole("button", { name: t("workedFor.workedFor", { duration: "1s" }) }));
 
     expect(renderContent).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Hidden work")).toBeVisible();

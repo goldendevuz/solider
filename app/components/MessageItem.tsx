@@ -28,6 +28,7 @@ import {
 import type { ChatStatus, ChatMessage, ChatMode, SelectedModel } from "@/types";
 import type { RateLimitWarningData } from "./RateLimitWarning";
 import type { FileDetails } from "@/types/file";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const USER_MESSAGE_PREVIEW_LINE_LIMIT = 20;
 const USER_MESSAGE_PREVIEW_CHAR_LIMIT = 1_200;
@@ -202,6 +203,7 @@ export const MessageItem = memo(function MessageItem({
   summarizationStatus,
   agentRunSpendCapWarning,
 }: MessageItemProps) {
+  const { t } = useI18n();
   const [isHovered, setIsHovered] = useState(false);
   const [isUserMessageExpanded, setIsUserMessageExpanded] = useState(false);
   const isUser = message.role === "user";
@@ -473,7 +475,7 @@ export const MessageItem = memo(function MessageItem({
                           aria-expanded={false}
                           className="mt-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
                         >
-                          <span>Show fulll message</span>
+                          <span>{t("messages.showFullMessage")}</span>
                           <ChevronDown className="size-4 shrink-0" />
                         </button>
                       </>
@@ -498,7 +500,7 @@ export const MessageItem = memo(function MessageItem({
                             aria-expanded={true}
                             className="mt-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
                           >
-                            <span>Show less</span>
+                            <span>{t("messages.showLess")}</span>
                             <ChevronUp className="size-4 shrink-0" />
                           </button>
                         )}
@@ -635,14 +637,14 @@ export const MessageItem = memo(function MessageItem({
                     }
                     className="h-[55px] ps-4 pe-1.5 w-full max-w-80 min-w-64 flex items-center gap-1.5 rounded-[12px] border-[0.5px] border-border bg-background hover:bg-secondary transition-colors"
                     type="button"
-                    aria-label="View all files"
+                    aria-label={t("messages.viewAllFilesAria")}
                   >
                     <FileSearch
                       className="w-4 h-4 text-muted-foreground"
                       strokeWidth={2}
                     />
                     <span className="text-sm text-muted-foreground">
-                      View all files in this task
+                      {t("messages.viewAllFiles")}
                     </span>
                   </button>
                 </>

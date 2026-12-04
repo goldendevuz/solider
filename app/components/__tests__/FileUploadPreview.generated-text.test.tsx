@@ -1,8 +1,15 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, it, expect, jest, afterEach } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { FileUploadPreview } from "../FileUploadPreview";
 import type { UploadedFileState } from "@/types/file";
+
+const t = (
+  key: Parameters<typeof translate>[1],
+  params?: Record<string, string | number>,
+) => translate(DEFAULT_LOCALE, key, params);
 
 const createGeneratedTextUpload = (
   content: string,
@@ -49,12 +56,12 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Retry upload of report.txt" }),
+      screen.getByRole("button", { name: t("fileUpload.retryAria", { name: "report.txt" }) }),
     );
     expect(onRetryFile).toHaveBeenCalledWith(0);
-    fireEvent.click(screen.getByRole("button", { name: "Remove file" }));
+    fireEvent.click(screen.getByRole("button", { name: t("fileUpload.removeFileAria") }));
     expect(
-      screen.getByRole("button", { name: "Retry upload of report.txt" }),
+      screen.getByRole("button", { name: t("fileUpload.retryAria", { name: "report.txt" }) }),
     ).toBeDisabled();
     await act(async () => finish());
     rerender(
@@ -67,7 +74,7 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
     expect(
-      screen.queryByRole("button", { name: "Retry upload of report.txt" }),
+      screen.queryByRole("button", { name: t("fileUpload.retryAria", { name: "report.txt" }) }),
     ).not.toBeInTheDocument();
   });
 
@@ -106,14 +113,14 @@ describe("FileUploadPreview generated pasted text attachments", () => {
         onRemoveFile={onRemoveFile}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Remove file" }));
+    fireEvent.click(screen.getByRole("button", { name: t("fileUpload.removeFileAria") }));
     expect(
-      screen.getByRole("button", { name: "Removing file" }),
+      screen.getByRole("button", { name: t("fileUpload.removingFileAria") }),
     ).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Removing file" }));
+    fireEvent.click(screen.getByRole("button", { name: t("fileUpload.removingFileAria") }));
     expect(onRemoveFile).toHaveBeenCalledTimes(1);
     await act(async () => finish());
-    expect(screen.getByRole("button", { name: "Remove file" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: t("fileUpload.removeFileAria") })).toBeEnabled();
   });
 
   it("renders a compact Codex-style text-file card", () => {
@@ -132,7 +139,7 @@ describe("FileUploadPreview generated pasted text attachments", () => {
     );
 
     expect(screen.getByText("Pasted text.txt")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Show in text field"));
+    fireEvent.click(screen.getByText(t("fileUpload.showInTextField")));
     expect(onShowGeneratedTextInField).toHaveBeenCalledWith(
       0,
       "First useful characters from the pasted source material.",
@@ -142,7 +149,7 @@ describe("FileUploadPreview generated pasted text attachments", () => {
         "First useful characters from the pasted source material.",
       ),
     ).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Open Pasted text.txt")).toBeInTheDocument();
+    expect(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text.txt" }))).toBeInTheDocument();
   });
 
   it("opens an editor and auto-saves edited content", () => {
@@ -157,15 +164,15 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Open Pasted text.txt"));
-    const editor = screen.getByLabelText("Pasted text content");
+    fireEvent.click(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text.txt" })));
+    const editor = screen.getByLabelText(t("fileUpload.pastedTextAria"));
     expect(editor).toHaveValue("Original pasted content");
     expect(
-      screen.getByText("Changes save automatically as you edit"),
+      screen.getByText(t("fileUpload.changesSaveAuto")),
     ).toBeInTheDocument();
 
     fireEvent.change(editor, { target: { value: "Edited pasted content" } });
-    expect(screen.getByText("Saving changes...")).toBeInTheDocument();
+    expect(screen.getByText(t("fileUpload.savingChanges"))).toBeInTheDocument();
 
     act(() => {
       jest.advanceTimersByTime(600);
@@ -189,7 +196,7 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    expect(screen.queryByText("Unavailable in Ask")).not.toBeInTheDocument();
+    expect(screen.queryByText(t("fileUpload.unavailableInAsk"))).not.toBeInTheDocument();
 
     rerender(
       <FileUploadPreview
@@ -201,8 +208,8 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    expect(screen.getByText("Unavailable in Ask")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Show in text field"));
+    expect(screen.getByText(t("fileUpload.unavailableInAsk"))).toBeInTheDocument();
+    fireEvent.click(screen.getByText(t("fileUpload.showInTextField")));
     expect(onShowGeneratedTextInField).toHaveBeenCalledWith(
       0,
       "Pasted source material",
@@ -223,12 +230,12 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Open Pasted text.txt"));
-    fireEvent.change(screen.getByLabelText("Pasted text content"), {
+    fireEvent.click(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text.txt" })));
+    fireEvent.change(screen.getByLabelText(t("fileUpload.pastedTextAria")), {
       target: { value: "Latest editor content" },
     });
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Show in text field" }).at(-1)!,
+      screen.getAllByRole("button", { name: t("fileUpload.showInTextField") }).at(-1)!,
     );
 
     expect(onShowGeneratedTextInField).toHaveBeenCalledWith(
@@ -237,7 +244,7 @@ describe("FileUploadPreview generated pasted text attachments", () => {
     );
     expect(onUpdateGeneratedTextFile).not.toHaveBeenCalled();
     expect(
-      screen.queryByLabelText("Pasted text content"),
+      screen.queryByLabelText(t("fileUpload.pastedTextAria")),
     ).not.toBeInTheDocument();
   });
 
@@ -251,9 +258,9 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    expect(screen.queryByText("Show in text field")).not.toBeInTheDocument();
-    expect(screen.getByText("Click to edit")).toBeInTheDocument();
-    expect(screen.getByLabelText("Open Pasted text.txt")).not.toBeDisabled();
+    expect(screen.queryByText(t("fileUpload.showInTextField"))).not.toBeInTheDocument();
+    expect(screen.getByText(t("fileUpload.clickToEdit"))).toBeInTheDocument();
+    expect(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text.txt" }))).not.toBeDisabled();
   });
 
   it("flushes pending edits when the editor closes", () => {
@@ -268,12 +275,12 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Open Pasted text.txt"));
-    fireEvent.change(screen.getByLabelText("Pasted text content"), {
+    fireEvent.click(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text.txt" })));
+    fireEvent.change(screen.getByLabelText(t("fileUpload.pastedTextAria")), {
       target: { value: "Closed before debounce" },
     });
 
-    fireEvent.click(screen.getByLabelText("Close pasted text editor"));
+    fireEvent.click(screen.getByLabelText(t("fileUpload.closeEditorAria")));
 
     expect(onUpdateGeneratedTextFile).toHaveBeenCalledWith(
       0,
@@ -293,8 +300,8 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Open Pasted text.txt"));
-    fireEvent.change(screen.getByLabelText("Pasted text content"), {
+    fireEvent.click(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text.txt" })));
+    fireEvent.change(screen.getByLabelText(t("fileUpload.pastedTextAria")), {
       target: { value: "Unmounted before debounce" },
     });
 
@@ -335,8 +342,8 @@ describe("FileUploadPreview generated pasted text attachments", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Open Pasted text 2.txt"));
-    fireEvent.change(screen.getByLabelText("Pasted text content"), {
+    fireEvent.click(screen.getByLabelText(t("fileUpload.openFileAria", { name: "Pasted text 2.txt" })));
+    fireEvent.change(screen.getByLabelText(t("fileUpload.pastedTextAria")), {
       target: { value: "Updated second pasted content" },
     });
 

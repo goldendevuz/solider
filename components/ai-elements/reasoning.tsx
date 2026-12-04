@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { BrainIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import type { ComponentProps, ReactNode } from "react";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type ReasoningContextValue = {
   isOpen: boolean;
@@ -85,17 +86,19 @@ export type ReasoningTriggerProps = ComponentProps<
   getThinkingMessage?: (isActive: boolean) => ReactNode;
 };
 
-const defaultGetThinkingMessage = (isActive: boolean): ReactNode =>
-  isActive ? "Thinking..." : "Reasoning";
-
 export function ReasoningTrigger({
   className,
-  getThinkingMessage = defaultGetThinkingMessage,
+  getThinkingMessage,
   ...props
 }: ReasoningTriggerProps) {
+  const { t } = useI18n();
   const { isOpen, isActive } = useReasoning();
   const ChevronIcon = isOpen ? ChevronDownIcon : ChevronRightIcon;
-  const thinkingMessage = getThinkingMessage(isActive);
+  const thinkingMessage = getThinkingMessage
+    ? getThinkingMessage(isActive)
+    : isActive
+      ? t("messages.thinkingEllipsis")
+      : t("messages.reasoning");
 
   return (
     <CollapsibleTrigger

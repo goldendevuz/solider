@@ -1,7 +1,14 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { QueuedMessagesPanel } from "../QueuedMessagesPanel";
 import type { QueuedMessage } from "@/types/chat";
+
+const t = (
+  key: Parameters<typeof translate>[1],
+  params?: Record<string, string | number>,
+) => translate(DEFAULT_LOCALE, key, params);
 
 const messages: QueuedMessage[] = [
   {
@@ -40,10 +47,10 @@ describe("QueuedMessagesPanel", () => {
       screen.queryByRole("button", { name: "Collapse queued messages" }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Steer" }));
+    fireEvent.click(screen.getByRole("button", { name: t("queuedMessages.steer") }));
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Remove queued message: do ping now",
+        name: t("queuedMessages.removeQueuedMessage", { text: "do ping now" }),
       }),
     );
 
@@ -51,19 +58,19 @@ describe("QueuedMessagesPanel", () => {
     expect(onDelete).toHaveBeenCalledWith("message-1");
     expect(
       screen.getByRole("button", {
-        name: "More options for queued message: do ping now",
+        name: t("queuedMessages.moreOptions", { text: "do ping now" }),
       }),
     ).toBeInTheDocument();
 
     fireEvent.keyDown(
       screen.getByRole("button", {
-        name: "More options for queued message: do ping now",
+        name: t("queuedMessages.moreOptions", { text: "do ping now" }),
       }),
       { key: "Enter" },
     );
     fireEvent.click(
       await screen.findByRole("menuitem", {
-        name: "Turn off queueing",
+        name: t("queuedMessages.turnOffQueueing"),
       }),
     );
 
@@ -84,12 +91,12 @@ describe("QueuedMessagesPanel", () => {
 
     fireEvent.keyDown(
       screen.getByRole("button", {
-        name: "More options for queued message: do ping now",
+        name: t("queuedMessages.moreOptions", { text: "do ping now" }),
       }),
       { key: "Enter" },
     );
     expect(
-      await screen.findByRole("menuitem", { name: "Turn on queueing" }),
+      await screen.findByRole("menuitem", { name: t("queuedMessages.turnOnQueueing") }),
     ).toBeInTheDocument();
   });
 
@@ -109,7 +116,7 @@ describe("QueuedMessagesPanel", () => {
     );
 
     expect(screen.queryByText("2 Queued")).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Steer" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: t("queuedMessages.steer") })).toHaveLength(2);
     expect(screen.getByText("do ping now")).toBeInTheDocument();
     expect(screen.getByText("then check the headers")).toBeInTheDocument();
     expect(
@@ -134,11 +141,11 @@ describe("QueuedMessagesPanel", () => {
       />,
     );
 
-    const steerButton = screen.getByRole("button", { name: "Steer" });
+    const steerButton = screen.getByRole("button", { name: t("queuedMessages.steer") });
     expect(steerButton).toBeEnabled();
     expect(steerButton).toHaveAttribute(
       "title",
-      "Send this queued message now",
+      t("queuedMessages.sendNowTitle"),
     );
 
     fireEvent.click(steerButton);
@@ -162,19 +169,25 @@ describe("QueuedMessagesPanel", () => {
 
     fireEvent.keyDown(
       screen.getByRole("button", {
-        name: "More options for queued message: do ping now",
+        name: t("queuedMessages.moreOptions", { text: "do ping now" }),
       }),
       { key: "Enter" },
     );
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Edit message" }),
+      await screen.findByRole("menuitem", {
+        name: t("queuedMessages.editMessage"),
+      }),
     );
 
     expect(onEditingMessageChange).toHaveBeenCalledWith("message-1");
 
-    const editor = screen.getByRole("textbox", { name: "Edit queued message" });
+    const editor = screen.getByRole("textbox", {
+      name: t("queuedMessages.editQueuedMessage"),
+    });
     fireEvent.change(editor, { target: { value: "do ping carefully" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("queuedMessages.save") }),
+    );
 
     expect(onEdit).toHaveBeenCalledWith("message-1", "do ping carefully");
     expect(onEditingMessageChange).toHaveBeenLastCalledWith(null);
@@ -199,9 +212,11 @@ it("shows a held failure with explicit Retry and disables sends while checking",
     />,
   );
   expect(screen.getByRole("status")).toHaveTextContent(
-    "Delivery not confirmed",
+    t("queuedMessages.deliveryNotConfirmed"),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: t("queuedMessages.retry") }),
+  );
   expect(props.onSendNow).toHaveBeenCalledWith(messages[0].id);
   rerender(
     <QueuedMessagesPanel
@@ -209,5 +224,5 @@ it("shows a held failure with explicit Retry and disables sends while checking",
       messages={[{ ...messages[0], deliveryStatus: "sending" }]}
     />,
   );
-  expect(screen.getByRole("button", { name: "Steer" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: t("queuedMessages.steer") })).toBeDisabled();
 });

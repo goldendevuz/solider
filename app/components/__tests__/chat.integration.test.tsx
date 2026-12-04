@@ -18,6 +18,8 @@ import {
 import { useEffect, useRef } from "react";
 import { ConvexError } from "convex/values";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("uuid", () => ({
   v4: () => "queued-message-id",
@@ -989,8 +991,9 @@ describe("Chat Component Integration", () => {
           <Chat autoResume={false} />
         </TestWrapper>
       );
+      const scrollLabel = translate(DEFAULT_LOCALE, "messages.scrollToBottom");
       const { rerender } = render(view());
-      const button = screen.getByRole("button", { name: "Scroll to bottom" });
+      const button = screen.getByRole("button", { name: scrollLabel });
       expect(
         button.closest("[data-chat-composer-overlay]"),
       ).toBeInTheDocument();
@@ -1000,14 +1003,14 @@ describe("Chat Component Integration", () => {
       mockIsAtBottom = true;
       rerender(view());
       expect(
-        screen.queryByRole("button", { name: "Scroll to bottom" }),
+        screen.queryByRole("button", { name: scrollLabel }),
       ).toBeNull();
 
       mockIsAtBottom = false;
       mockDesktopState = { isTodoPanelExpanded: true };
       rerender(view());
       expect(
-        screen.queryByRole("button", { name: "Scroll to bottom" }),
+        screen.queryByRole("button", { name: scrollLabel }),
       ).toBeNull();
     });
   });

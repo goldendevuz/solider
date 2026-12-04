@@ -31,6 +31,16 @@ import {
   getIdentifiedAnalyticsUserId,
   subscribeAuthenticatedAnalytics,
 } from "@/lib/analytics/client";
+import { useI18n } from "@/app/contexts/I18nContext";
+import type { MessageKey } from "@/lib/i18n/translate";
+
+const USE_CASE_OPTION_KEYS: Record<UseCaseAnswer, MessageKey> = {
+  bug_bounty: "acquisitionSurvey.options.bug_bounty",
+  pentesting: "acquisitionSurvey.options.pentesting",
+  learning: "acquisitionSurvey.options.learning",
+  building: "acquisitionSurvey.options.building",
+  other: "acquisitionSurvey.options.other",
+};
 
 const completedInSession = new Set<string>();
 const storageKey = (userId: string) =>
@@ -141,6 +151,7 @@ export function AcquisitionSurveyPrompt({
   userId: string;
   activationMode: SurveyActivationMode;
 }) {
+  const { t } = useI18n();
   const card = useRef<HTMLElement>(null);
   const shown = useRef(false);
   const completed = useRef(false);
@@ -261,20 +272,21 @@ export function AcquisitionSurveyPrompt({
   if (state === "answered")
     return (
       <p role="status" className="mt-4 text-sm text-muted-foreground">
-        Thanks for sharing.
+        {t("acquisitionSurvey.thanks")}
       </p>
     );
+  const questionText = t("acquisitionSurvey.question");
   return (
     <aside
       ref={card}
-      aria-label="Optional use case survey"
+      aria-label={t("acquisitionSurvey.asideAria")}
       className="mt-4 rounded-xl border border-border/70 bg-muted/20 p-4"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-medium">{USE_CASE_QUESTION}</p>
+          <p className="text-sm font-medium">{questionText}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Optional · Help us make better guides and examples.
+            {t("acquisitionSurvey.subtitle")}
           </p>
         </div>
         <Button
@@ -283,17 +295,17 @@ export function AcquisitionSurveyPrompt({
           size="icon"
           className="size-7 shrink-0"
           onClick={() => finish()}
-          aria-label="Dismiss survey"
+          aria-label={t("acquisitionSurvey.dismissAria")}
         >
           <X className="size-4" />
         </Button>
       </div>
       <div
         role="group"
-        aria-label={USE_CASE_QUESTION}
+        aria-label={questionText}
         className="mt-3 flex flex-wrap gap-2"
       >
-        {displayOptions.map(({ value, label }) => (
+        {displayOptions.map(({ value }) => (
           <Button
             key={value}
             type="button"
@@ -302,13 +314,13 @@ export function AcquisitionSurveyPrompt({
             className="h-auto min-h-9 max-w-full whitespace-normal text-left"
             onClick={() => finish(value)}
           >
-            {label}
+            {t(USE_CASE_OPTION_KEYS[value])}
           </Button>
         ))}
       </div>
       {captureFailed && (
         <p role="status" className="mt-2 text-xs text-muted-foreground">
-          Couldn’t record your response. Please try again.
+          {t("acquisitionSurvey.captureError")}
         </p>
       )}
     </aside>

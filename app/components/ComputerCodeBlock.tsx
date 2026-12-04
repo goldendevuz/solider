@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { downloadFile } from "@/lib/utils/file-download";
 import { getCodeDownloadFilename } from "@/lib/utils/code-download-filename";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ComputerCodeBlockProps {
   children: ReactNode;
@@ -27,6 +28,7 @@ export const ComputerCodeBlock = ({
   wrap = true,
   showButtons = true,
 }: ComputerCodeBlockProps) => {
+  const { t } = useI18n();
   const codeContent = String(children);
   const [copied, setCopied] = useState(false);
   const [isWrapped, setIsWrapped] = useState(wrap);
@@ -68,12 +70,12 @@ export const ComputerCodeBlock = ({
                 <button
                   onClick={handleDownload}
                   className="inline-flex items-center justify-center rounded-md px-3 py-1 text-xs transition-colors text-muted-foreground hover:bg-background hover:text-foreground"
-                  aria-label="Download"
+                  aria-label={t("codeBlock.download")}
                 >
                   <Download size={12} />
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Download</TooltipContent>
+              <TooltipContent>{t("codeBlock.download")}</TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -86,14 +88,18 @@ export const ComputerCodeBlock = ({
                       : "text-muted-foreground hover:bg-background hover:text-foreground"
                   }`}
                   aria-label={
-                    isWrapped ? "Disable text wrapping" : "Enable text wrapping"
+                    isWrapped
+                      ? t("codeBlock.disableWrap")
+                      : t("codeBlock.enableWrap")
                   }
                 >
                   <WrapText size={12} />
                 </button>
               </TooltipTrigger>
               <TooltipContent>
-                {isWrapped ? "Disable text wrapping" : "Enable text wrapping"}
+                {isWrapped
+                  ? t("codeBlock.disableWrap")
+                  : t("codeBlock.enableWrap")}
               </TooltipContent>
             </Tooltip>
 
@@ -102,12 +108,16 @@ export const ComputerCodeBlock = ({
                 <button
                   onClick={handleCopy}
                   className="inline-flex items-center justify-center rounded-md px-3 py-1 text-xs transition-colors text-muted-foreground hover:bg-background hover:text-foreground"
-                  aria-label={copied ? "Copied!" : "Copy"}
+                  aria-label={
+                    copied ? t("codeBlock.copied") : t("codeBlock.copy")
+                  }
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
                 </button>
               </TooltipTrigger>
-              <TooltipContent>{copied ? "Copied!" : "Copy"}</TooltipContent>
+              <TooltipContent>
+                {copied ? t("codeBlock.copied") : t("codeBlock.copy")}
+              </TooltipContent>
             </Tooltip>
           </div>
         </div>

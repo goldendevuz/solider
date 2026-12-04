@@ -17,6 +17,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { ReactNode, useEffect, useState } from "react";
 import {
   CHAT_MODE_STORAGE_KEY,
@@ -652,8 +654,16 @@ describe("ChatInput - Integration Tests", () => {
 
       fireEvent.click(screen.getByText("Attach paste"));
 
-      expect(await screen.findByText("Unavailable in Ask")).toBeInTheDocument();
-      fireEvent.click(screen.getByText("Show in text field"));
+      expect(
+        await screen.findByText(
+          translate(DEFAULT_LOCALE, "fileUpload.unavailableInAsk"),
+        ),
+      ).toBeInTheDocument();
+      fireEvent.click(
+        screen.getByText(
+          translate(DEFAULT_LOCALE, "fileUpload.showInTextField"),
+        ),
+      );
 
       await waitFor(() =>
         expect(
@@ -1678,18 +1688,30 @@ describe("ChatInput - Integration Tests", () => {
       expect(await screen.findByText("pasted-text.txt")).toBeInTheDocument();
       await waitFor(() =>
         expect(
-          screen.getByLabelText("Open pasted-text.txt"),
+          screen.getByLabelText(translate(DEFAULT_LOCALE, "fileUpload.openFileAria", {
+            name: "pasted-text.txt",
+          })),
         ).not.toBeDisabled(),
       );
 
-      fireEvent.click(screen.getByLabelText("Open pasted-text.txt"));
-      expect(screen.getByLabelText("Pasted text content")).toHaveValue(
-        pastedContent,
-      );
+      fireEvent.click(screen.getByLabelText(translate(DEFAULT_LOCALE, "fileUpload.openFileAria", {
+            name: "pasted-text.txt",
+          })));
       expect(
-        screen.getByText("Changes save automatically as you edit"),
+        screen.getByLabelText(
+          translate(DEFAULT_LOCALE, "fileUpload.pastedTextAria"),
+        ),
+      ).toHaveValue(pastedContent);
+      expect(
+        screen.getByText(
+          translate(DEFAULT_LOCALE, "fileUpload.changesSaveAuto"),
+        ),
       ).toBeInTheDocument();
-      expect(screen.getByLabelText("Pasted text content")).not.toBeDisabled();
+      expect(
+        screen.getByLabelText(
+          translate(DEFAULT_LOCALE, "fileUpload.pastedTextAria"),
+        ),
+      ).not.toBeDisabled();
       expect(
         window.localStorage.getItem(CONVERSATION_DRAFTS_STORAGE_KEY),
       ).not.toContain(pastedContent);
@@ -1754,14 +1776,20 @@ describe("ChatInput - Integration Tests", () => {
       );
       await waitFor(() =>
         expect(
-          screen.getByLabelText("Open pasted_content.txt"),
+          screen.getByLabelText(translate(DEFAULT_LOCALE, "fileUpload.openFileAria", {
+            name: "pasted_content.txt",
+          })),
         ).not.toBeDisabled(),
       );
 
-      fireEvent.click(screen.getByLabelText("Open pasted_content.txt"));
-      expect(screen.getByLabelText("Pasted text content")).toHaveValue(
-        pastedContent,
-      );
+      fireEvent.click(screen.getByLabelText(translate(DEFAULT_LOCALE, "fileUpload.openFileAria", {
+            name: "pasted_content.txt",
+          })));
+      expect(
+        screen.getByLabelText(
+          translate(DEFAULT_LOCALE, "fileUpload.pastedTextAria"),
+        ),
+      ).toHaveValue(pastedContent);
       const storedDraft = window.localStorage.getItem(
         CONVERSATION_DRAFTS_STORAGE_KEY,
       );
@@ -1808,9 +1836,11 @@ describe("ChatInput - Integration Tests", () => {
       );
 
       expect(
-        await screen.findByText("Unavailable on this device"),
+        await screen.findByText(translate(DEFAULT_LOCALE, "fileUpload.unavailableOnDevice")),
       ).toBeInTheDocument();
-      expect(screen.getByLabelText("Open pasted_content.txt")).toBeDisabled();
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "fileUpload.openFileAria", {
+            name: "pasted_content.txt",
+          }))).toBeDisabled();
       await waitFor(() =>
         expect(
           window.localStorage.getItem(CONVERSATION_DRAFTS_STORAGE_KEY),

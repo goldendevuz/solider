@@ -8,6 +8,7 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import { isInteractiveShellAction } from "@/app/components/tools/shell-tool-utils";
 import { isWebAssemblyAvailable } from "@/lib/utils/shiki";
 import type { SidebarTerminal } from "@/types/chat";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const XtermRenderer = dynamic(
   () => import("./XtermRenderer").then((m) => m.XtermRenderer),
@@ -242,6 +243,7 @@ export const TerminalCodeBlock = ({
   rawBytes,
   executionPhase,
 }: TerminalCodeBlockProps) => {
+  const { t } = useI18n();
   const [isWrapped, setIsWrapped] = useState(wrap);
 
   // Update wrapping state when prop changes
@@ -284,7 +286,7 @@ export const TerminalCodeBlock = ({
         {/* Background process indicator */}
         {isBackground && (
           <div className="px-4 py-3 text-muted-foreground border-b border-border">
-            Running in background
+            {t("terminalBlock.runningInBackground")}
           </div>
         )}
 
@@ -295,8 +297,8 @@ export const TerminalCodeBlock = ({
               <div className="px-4 py-4 text-muted-foreground">
                 <Shimmer>
                   {isInteractiveAction
-                    ? "Waiting for output"
-                    : "Executing command"}
+                    ? t("terminalBlock.waitingForOutput")
+                    : t("terminalBlock.executingCommand")}
                 </Shimmer>
               </div>
             ) : (
@@ -321,9 +323,9 @@ export const TerminalCodeBlock = ({
   const useXterm = rawBytes !== undefined;
   const preExecutionLabel =
     executionPhase === "reviewing"
-      ? "Reviewing before execution…"
+      ? t("terminalBlock.reviewingBeforeExecution")
       : executionPhase === "awaiting_approval"
-        ? "Awaiting approval…"
+        ? t("terminalBlock.awaitingApproval")
         : undefined;
 
   return (
@@ -351,7 +353,7 @@ export const TerminalCodeBlock = ({
         ) : isExecuting && !output && status === "streaming" ? (
           isInteractiveAction ? (
             <div className="px-4 py-4 text-muted-foreground h-full flex items-start">
-              <Shimmer>Waiting for output</Shimmer>
+              <Shimmer>{t("terminalBlock.waitingForOutput")}</Shimmer>
             </div>
           ) : (
             <div className="h-full w-full overflow-auto px-[1em] py-[1em] text-sm font-[450] text-card-foreground">
@@ -365,7 +367,7 @@ export const TerminalCodeBlock = ({
                 <code>{`${commandPrefix} ${command}`}</code>
               </pre>
               <div className="mt-3 text-muted-foreground">
-                <Shimmer>Executing command</Shimmer>
+                <Shimmer>{t("terminalBlock.executingCommand")}</Shimmer>
               </div>
             </div>
           )

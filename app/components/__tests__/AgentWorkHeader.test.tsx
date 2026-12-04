@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { AgentWorkHeader } from "../AgentWorkHeader";
 
 describe("AgentWorkHeader", () => {
@@ -18,7 +20,11 @@ describe("AgentWorkHeader", () => {
       />,
     );
 
-    const trigger = screen.getByRole("button", { name: /worked for 34s/i });
+    const trigger = screen.getByRole("button", {
+      name: translate(DEFAULT_LOCALE, "workedFor.workedFor", {
+        duration: "34s",
+      }),
+    });
 
     fireEvent.pointerDown(trigger);
 

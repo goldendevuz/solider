@@ -1,7 +1,12 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { UIMessage } from "@ai-sdk/react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { ReasoningHandler } from "../ReasoningHandler";
+
+const t = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
 
 const StreamingReasoningParts = ({ message }: { message: UIMessage }) => (
   <>
@@ -48,7 +53,7 @@ describe("ReasoningHandler", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: "Thinking..." }),
+      screen.queryByRole("button", { name: t("messages.thinkingEllipsis") }),
     ).not.toBeInTheDocument();
 
     const firstDeltaMessage = {
@@ -70,7 +75,7 @@ describe("ReasoningHandler", () => {
       />,
     );
 
-    const trigger = screen.getByRole("button", { name: "Thinking..." });
+    const trigger = screen.getByRole("button", { name: t("messages.thinkingEllipsis") });
     await waitFor(() =>
       expect(trigger).toHaveAttribute("aria-expanded", "true"),
     );
@@ -106,8 +111,10 @@ describe("ReasoningHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Thinking...")).toBeInTheDocument();
-    expect(screen.getByText("Thinking...")).toHaveClass("animate-text-shimmer");
+    expect(screen.getByText(t("messages.thinkingEllipsis"))).toBeInTheDocument();
+    expect(screen.getByText(t("messages.thinkingEllipsis"))).toHaveClass(
+      "animate-text-shimmer",
+    );
     expect(screen.getByText("Visible reasoning text")).toBeInTheDocument();
   });
 
@@ -140,10 +147,12 @@ describe("ReasoningHandler", () => {
     await waitFor(() => {
       expect(screen.getByText("Planning the tool")).toBeVisible();
     });
-    expect(screen.getByText("Reasoning")).not.toHaveClass(
+    expect(screen.getByText(t("messages.reasoning"))).not.toHaveClass(
       "animate-text-shimmer",
     );
-    expect(screen.queryByText("Thinking...")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(t("messages.thinkingEllipsis")),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("reasoning-streaming-indicator"),
     ).not.toBeInTheDocument();
@@ -173,7 +182,7 @@ describe("ReasoningHandler", () => {
       />,
     );
 
-    const trigger = screen.getByRole("button", { name: "Thinking..." });
+    const trigger = screen.getByRole("button", { name: t("messages.thinkingEllipsis") });
     await waitFor(() => {
       expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
@@ -199,7 +208,7 @@ describe("ReasoningHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Reasoning")).toBeInTheDocument();
+    expect(screen.getByText(t("messages.reasoning"))).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText("Finished reasoning")).not.toBeInTheDocument();
     });
@@ -254,7 +263,7 @@ describe("ReasoningHandler", () => {
       expect(screen.queryByText("Planning the tool")).not.toBeInTheDocument();
     });
     expect(screen.getByText("Reviewing output")).toBeVisible();
-    expect(screen.getByText("Thinking...")).toBeInTheDocument();
+    expect(screen.getByText(t("messages.thinkingEllipsis"))).toBeInTheDocument();
   });
 
   it("leaves the latest reasoning open for the parent completion collapse", async () => {
@@ -294,7 +303,7 @@ describe("ReasoningHandler", () => {
       />,
     );
 
-    expect(screen.getByText("Reasoning")).toBeInTheDocument();
+    expect(screen.getByText(t("messages.reasoning"))).toBeInTheDocument();
     expect(screen.getByText("Reviewing output")).toBeVisible();
   });
 
@@ -321,7 +330,7 @@ describe("ReasoningHandler", () => {
       expectedLongReasoningTail,
     );
     expect(
-      screen.queryByRole("button", { name: "Show full reasoning" }),
+      screen.queryByRole("button", { name: t("reasoning.showFull") }),
     ).not.toBeInTheDocument();
   });
 
@@ -363,7 +372,7 @@ describe("ReasoningHandler", () => {
     );
 
     const showFullButton = screen.getByRole("button", {
-      name: "Show full reasoning",
+      name: t("reasoning.showFull"),
     });
     expect(screen.getByTestId("long-reasoning-preview")).toBeVisible();
 
@@ -396,7 +405,9 @@ describe("ReasoningHandler", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Reasoning" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("messages.reasoning") }),
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId("long-reasoning-preview")).toHaveTextContent(
@@ -406,7 +417,7 @@ describe("ReasoningHandler", () => {
     expect(screen.queryByTestId("streamdown")).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Show full reasoning" }),
+      screen.getByRole("button", { name: t("reasoning.showFull") }),
     );
 
     expect(screen.getByTestId("streamdown")).toHaveTextContent(

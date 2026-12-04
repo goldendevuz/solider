@@ -6,6 +6,8 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/components/ui/with-tooltip", () => ({
   WithTooltip: ({ trigger }: { trigger: React.ReactNode }) => trigger,
@@ -217,7 +219,9 @@ it("keeps public favicons while withholding private sources in actions and citat
     "https://www.google.com/s2/favicons?domain=example.com&sz=32",
   );
   fireEvent.click(button);
-  const dialog = screen.getByRole("dialog", { name: "Citations" });
+  const dialog = screen.getByRole("dialog", {
+    name: translate(DEFAULT_LOCALE, "sourcesDialog.title"),
+  });
   expect(dialog.querySelectorAll("img")).toHaveLength(1);
   expect(dialog.querySelector("img")).toHaveAttribute(
     "src",

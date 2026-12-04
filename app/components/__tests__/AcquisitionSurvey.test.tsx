@@ -9,9 +9,13 @@ import {
 } from "@testing-library/react";
 import {
   USE_CASE_SURVEY_STORAGE_KEY,
-  USE_CASE_QUESTION,
   USE_CASE_OPTIONS,
 } from "@/lib/analytics/acquisition-survey";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const t = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
 import { surveyDefinition } from "@/lib/analytics/test-support/acquisition-survey-fixture";
 const mockCapture = jest.fn();
 const mockFetch = jest.fn();
@@ -58,7 +62,9 @@ const response = () => ({
   }),
 });
 const prompt = () =>
-  screen.findByRole("complementary", { name: "Optional use case survey" });
+  screen.findByRole("complementary", {
+    name: t("acquisitionSurvey.asideAria"),
+  });
 describe("optional inline marketing survey", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -93,7 +99,9 @@ describe("optional inline marketing survey", () => {
     screen.getByLabelText("Chat input").focus();
     await prompt();
     expect(
-      screen.queryByRole("textbox", { name: USE_CASE_QUESTION }),
+      screen.queryByRole("textbox", {
+        name: t("acquisitionSurvey.question"),
+      }),
     ).toBeNull();
     expect(screen.getAllByRole("button")).toHaveLength(6);
     expect(document.activeElement).toBe(screen.getByLabelText("Chat input"));
@@ -111,18 +119,24 @@ describe("optional inline marketing survey", () => {
     render(<AcquisitionSurvey activationMode="agent" />);
     await prompt();
     const renderedOrder = within(
-      screen.getByRole("group", { name: USE_CASE_QUESTION }),
+      screen.getByRole("group", { name: t("acquisitionSurvey.question") }),
     )
       .getAllByRole("button")
       .map(
         (button) =>
-          USE_CASE_OPTIONS.find(({ label }) => label === button.textContent)
-            ?.value,
+          USE_CASE_OPTIONS.find(
+            ({ value }) =>
+              t(`acquisitionSurvey.options.${value}`) === button.textContent,
+          )?.value,
       );
     fireEvent.click(
-      screen.getByRole("button", { name: "Learning security / CTFs" }),
+      screen.getByRole("button", {
+        name: t("acquisitionSurvey.options.learning"),
+      }),
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Thanks for sharing.");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      t("acquisitionSurvey.thanks"),
+    );
     const sent = mockCapture.mock.calls.find(
       ([event]) => event.event === "survey sent",
     )?.[0];
@@ -157,7 +171,9 @@ describe("optional inline marketing survey", () => {
   it("dismisses without treating dismissal as an answer", async () => {
     render(<AcquisitionSurvey activationMode="ask" />);
     await prompt();
-    fireEvent.click(screen.getByRole("button", { name: "Dismiss survey" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: t("acquisitionSurvey.dismissAria") }),
+    );
     expect(screen.queryByRole("complementary")).toBeNull();
     expect(mockCapture.mock.calls.map(([event]) => event.event)).toEqual([
       "survey shown",
@@ -259,11 +275,21 @@ describe("optional inline marketing survey", () => {
       render(<AcquisitionSurvey activationMode="ask" />);
       await prompt();
       mockCapture.mockReturnValueOnce(false);
-      fireEvent.click(screen.getByRole("button", { name: "Bug bounty" }));
-      expect(screen.getByRole("status")).toHaveTextContent("Couldn’t record");
-      fireEvent.click(screen.getByRole("button", { name: "Bug bounty" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: t("acquisitionSurvey.options.bug_bounty"),
+        }),
+      );
       expect(screen.getByRole("status")).toHaveTextContent(
-        "Thanks for sharing.",
+        t("acquisitionSurvey.captureError"),
+      );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: t("acquisitionSurvey.options.bug_bounty"),
+        }),
+      );
+      expect(screen.getByRole("status")).toHaveTextContent(
+        t("acquisitionSurvey.thanks"),
       );
     } finally {
       storageSpy.mockRestore();
