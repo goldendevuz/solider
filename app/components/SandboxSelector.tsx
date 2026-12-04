@@ -21,6 +21,10 @@ import { toast } from "sonner";
 import { openSettingsDialog } from "@/lib/utils/settings-dialog";
 import { useTauri } from "@/app/hooks/useTauri";
 import { detectPlatform } from "@/app/download/DownloadSection";
+import {
+  DESKTOP_DOWNLOAD_AVAILABLE,
+  LOCAL_CONNECT_AVAILABLE,
+} from "@/lib/desktop-availability";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useI18n } from "@/app/contexts/I18nContext";
 import { useInitialConnectionPending } from "@/app/hooks/useInitialConnectionPending";
@@ -429,8 +433,10 @@ export function SandboxSelector({
             );
           })}
 
-          {!isTauri && desktopOptions.length === 0 && (
-            <Popover open={connectHovered} onOpenChange={setConnectHovered}>
+          {!isTauri &&
+            DESKTOP_DOWNLOAD_AVAILABLE &&
+            desktopOptions.length === 0 && (
+              <Popover open={connectHovered} onOpenChange={setConnectHovered}>
               <PopoverTrigger asChild>
                 <button
                   onMouseEnter={() => setConnectHovered(true)}
@@ -481,48 +487,52 @@ export function SandboxSelector({
             </Popover>
           )}
 
-          <div className="border-t mt-1 pt-1">
-            <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-              {t("sandbox.remoteControl")}
-            </div>
-            {remoteOptions.map((option) => {
-              const OptionIcon = option.icon;
-              return (
-                <button
-                  key={option.id}
-                  onClick={() => {
-                    onChange?.(option.id);
-                    setOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-2.5 p-2 rounded-md text-left transition-colors ${
-                    value === option.id
-                      ? "bg-accent text-accent-foreground"
-                      : "hover:bg-muted"
-                  }`}
-                >
-                  <OptionIcon className="h-4 w-4 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">
-                      {option.label}
+          {(LOCAL_CONNECT_AVAILABLE || remoteOptions.length > 0) && (
+            <div className="border-t mt-1 pt-1">
+              <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                {t("sandbox.remoteControl")}
+              </div>
+              {remoteOptions.map((option) => {
+                const OptionIcon = option.icon;
+                return (
+                  <button
+                    key={option.id}
+                    onClick={() => {
+                      onChange?.(option.id);
+                      setOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-2.5 p-2 rounded-md text-left transition-colors ${
+                      value === option.id
+                        ? "bg-accent text-accent-foreground"
+                        : "hover:bg-muted"
+                    }`}
+                  >
+                    <OptionIcon className="h-4 w-4 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">
+                        {option.label}
+                      </div>
                     </div>
-                  </div>
-                  {value === option.id && (
-                    <Check className="h-4 w-4 shrink-0" />
-                  )}
+                    {value === option.id && (
+                      <Check className="h-4 w-4 shrink-0" />
+                    )}
+                  </button>
+                );
+              })}
+              {LOCAL_CONNECT_AVAILABLE && (
+                <button
+                  onClick={() => {
+                    setOpen(false);
+                    openSettingsDialog("Remote Control");
+                  }}
+                  className="w-full flex items-center gap-2.5 p-2 rounded-md text-left text-sm hover:bg-muted transition-colors"
+                >
+                  <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span className="flex-1">{t("sandbox.addRemoteControl")}</span>
                 </button>
-              );
-            })}
-            <button
-              onClick={() => {
-                setOpen(false);
-                openSettingsDialog("Remote Control");
-              }}
-              className="w-full flex items-center gap-2.5 p-2 rounded-md text-left text-sm hover:bg-muted transition-colors"
-            >
-              <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <span className="flex-1">{t("sandbox.addRemoteControl")}</span>
-            </button>
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </PopoverContent>
     </Popover>

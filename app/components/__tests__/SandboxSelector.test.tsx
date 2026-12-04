@@ -43,8 +43,9 @@ jest.mock("@/app/contexts/GlobalState", () => ({
   useGlobalState: () => mockGlobalState,
 }));
 
+let mockIsTauri = true;
 jest.mock("@/app/hooks/useTauri", () => ({
-  useTauri: () => ({ isTauri: true }),
+  useTauri: () => ({ isTauri: mockIsTauri }),
 }));
 
 jest.mock("@/app/download/DownloadSection", () => ({
@@ -68,6 +69,7 @@ describe("SandboxSelector", () => {
   });
 
   beforeEach(() => {
+    mockIsTauri = true;
     mockGlobalState.subscription = "free";
     mockGlobalState.localConnections = [];
     mockGlobalState.desktopBridgeStatus = "connecting";
@@ -318,5 +320,25 @@ describe("SandboxSelector", () => {
     await waitFor(() =>
       expect(onChange).toHaveBeenCalledWith("desktop", { remember: false }),
     );
+  });
+
+  it("hides desktop download and remote-control setup CTAs when releases are unavailable", () => {
+    mockIsTauri = false;
+    mockGlobalState.subscription = "pro";
+    mockGlobalState.desktopBridgeStatus = "idle";
+    mockGlobalState.localConnections = [];
+
+    render(<SandboxSelector value="e2b" />);
+    fireEvent.click(screen.getByRole("button", { name: cloudLabel }));
+
+    expect(
+      screen.queryByText(translate(DEFAULT_LOCALE, "sandbox.connectMyComputer")),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(translate(DEFAULT_LOCALE, "sandbox.remoteControl")),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(translate(DEFAULT_LOCALE, "sandbox.addRemoteControl")),
+    ).not.toBeInTheDocument();
   });
 });

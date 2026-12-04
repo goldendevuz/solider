@@ -25,6 +25,7 @@ import { RemoteControlTab } from "@/app/components/RemoteControlTab";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useI18n } from "@/app/contexts/I18nContext";
+import { LOCAL_CONNECT_AVAILABLE } from "@/lib/desktop-availability";
 
 function SecurityTabLoading() {
   const { t } = useI18n();
@@ -61,7 +62,7 @@ const SettingsDialog = ({
   const [showNotesDialog, setShowNotesDialog] = useState(false);
   const isMobile = useIsMobile();
   const { t } = useI18n();
-  const { subscription } = useGlobalState();
+  const { subscription, localConnections } = useGlobalState();
   // Base tabs visible to all users
   const baseTabs = [
     {
@@ -94,7 +95,15 @@ const SettingsDialog = ({
     icon: CircleUserRound,
   };
 
-  const tabs = [...baseTabs, agentsTab, localSandboxTab, accountTab];
+  const showRemoteControlTab =
+    LOCAL_CONNECT_AVAILABLE ||
+    Boolean(localConnections && localConnections.length > 0);
+  const tabs = [
+    ...baseTabs,
+    agentsTab,
+    ...(showRemoteControlTab ? [localSandboxTab] : []),
+    accountTab,
+  ];
   const activeTabLabel =
     tabs.find((tab) => tab.id === activeTab)?.label ?? activeTab;
 
