@@ -1675,4 +1675,58 @@ export const ru: Messages = {
     uploadedImage: "Загружено изображение",
     uploadedFile: "Загружен файл",
   },
+  settingsDialog: {
+    title: "Настройки",
+    loadingSecurity: "Загрузка настроек безопасности…",
+    tabPersonalization: "Персонализация",
+    tabSecurity: "Безопасность",
+    tabDataControls: "Управление данными",
+    tabAgents: "Агенты",
+    tabRemoteControl: "Удалённое управление",
+    tabAccount: "Аккаунт",
+  },
+  securityTab: {
+    unableToLoad: "Не удалось загрузить настройки безопасности",
+    failedToLogOut: "Не удалось выйти из аккаунта",
+    loggedOutDevices: "Выполнен выход на {count} устройствах",
+    failedToLogOutAll: "Не удалось выйти со всех устройств",
+    logOutDeviceTitle: "Выйти с этого устройства",
+    logOutDeviceButton: "Выйти",
+    logOutAllTitle: "Выйти со всех устройств",
+    logOutAllDescription:
+      "Выйти из всех активных сеансов на всех устройствах, включая текущее. Выход на других устройствах может занять до 10 минут.",
+    logOutAllButton: "Выйти везде",
+  },
+  agentsTab: {
+    queueAfterCurrent: "В очередь после текущего сообщения",
+    stopAndSendRightAway: "Остановить и отправить сразу",
+    defaultExecutionEnv: "Среда выполнения по умолчанию",
+    defaultExecutionEnvDesc:
+      "Выберите песочницу по умолчанию для режима агента",
+    defaultPermissions: "Права агента по умолчанию",
+    defaultPermissionsDesc: "Команды и редактирование файлов",
+    queueMessages: "Очередь сообщений",
+    queueMessagesDesc:
+      "Настройте поведение при отправке сообщения во время работы агента",
+  },
+  deleteAccountDialog: {
+    failedToDelete: "Не удалось удалить аккаунт",
+    cleanupInProgress:
+      "Очистка аккаунта всё ещё выполняется после ограничения повторных попыток",
+    failedToast:
+      "Не удалось удалить аккаунт. Попробуйте ещё раз или свяжитесь с поддержкой.",
+    title: "Удалить аккаунт — вы уверены?",
+    description:
+      "Удаление аккаунта сотрёт все ваши данные, включая задачи, настройки и личную информацию. Удаление и повторное создание аккаунта не сбрасывает лимиты использования и право на участие в реферальной программе. Это действие нельзя отменить.",
+    recentLoginRequired:
+      "Вы можете удалить аккаунт только если входили в систему в течение последних 10 минут. Пожалуйста, войдите снова и вернитесь сюда для продолжения.",
+    emailPrompt: "Введите email вашего аккаунта.",
+    emailLabel: "Email аккаунта",
+    emailPlaceholder: "name@example.com",
+    confirmPrompt: 'Чтобы продолжить, введите "DELETE" в поле ниже.',
+    confirmAriaLabel: "Введите DELETE для подтверждения",
+    refreshLogin: "Обновить вход",
+    deleting: "Удаление...",
+    confirmButton: "Удалить мой аккаунт навсегда",
+  },
 };

@@ -19,6 +19,7 @@ import {
   ACCOUNT_CLEANUP_IN_PROGRESS_CODE,
   MAX_ACCOUNT_CLEANUP_REQUESTS,
 } from "@/lib/account-deletion";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type DeleteAccountDialogProps = {
   open: boolean;
@@ -30,7 +31,10 @@ type DeleteAccountResponse = {
   error?: string;
 };
 
-async function requestAccountDeletion() {
+async function requestAccountDeletion(errorMessages: {
+  failedToDelete: string;
+  cleanupInProgress: string;
+}) {
   for (let attempt = 0; attempt < MAX_ACCOUNT_CLEANUP_REQUESTS; attempt++) {
     const response = await fetch("/api/delete-account", { method: "POST" });
     const data = (await response
@@ -45,15 +49,13 @@ async function requestAccountDeletion() {
     }
 
     if (!response.ok) {
-      throw new Error(data.error || "Failed to delete account");
+      throw new Error(data.error || errorMessages.failedToDelete);
     }
 
     return;
   }
 
-  throw new Error(
-    "Account cleanup is still in progress after the bounded retry window",
-  );
+  throw new Error(errorMessages.cleanupInProgress);
 }
 
 export const DeleteAccountDialog = ({
@@ -61,6 +63,7 @@ export const DeleteAccountDialog = ({
   onOpenChange,
 }: DeleteAccountDialogProps) => {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [isDeleting, setIsDeleting] = useState(false);
   const [emailInput, setEmailInput] = useState("");
   const [confirmInput, setConfirmInput] = useState("");
@@ -113,7 +116,10 @@ export const DeleteAccountDialog = ({
     try {
       // Delete Convex data, cancel Stripe subs, remove WorkOS org(s), and
       // delete the WorkOS user server-side.
-      await requestAccountDeletion();
+      await requestAccountDeletion({
+        failedToDelete: t("deleteAccountDialog.failedToDelete"),
+        cleanupInProgress: t("deleteAccountDialog.cleanupInProgress"),
+      });
       // Clear HttpOnly auth cookies on the server, then redirect home
       try {
         await fetch("/api/clear-auth-cookies", { method: "POST" });
@@ -125,9 +131,7 @@ export const DeleteAccountDialog = ({
       window.location.replace("/");
     } catch (error) {
       console.error("Failed to delete user data:", error);
-      toast.error(
-        "Failed to delete account. Please try again or contact support.",
-      );
+      toast.error(t("deleteAccountDialog.failedToast"));
       setIsDeleting(false);
     }
   };
@@ -146,22 +150,18 @@ export const DeleteAccountDialog = ({
         className="sm:max-w-md max-h-[90vh] overflow-y-auto"
       >
         <DialogHeader>
-          <DialogTitle>Delete account - are you sure?</DialogTitle>
+          <DialogTitle>{t("deleteAccountDialog.title")}</DialogTitle>
         </DialogHeader>
         <DialogDescription
           data-testid="delete-account-description"
           className="pt-2 text-sm text-foreground"
         >
-          Deleting your account will remove all your data, including tasks,
-          settings, and personal information. Deleting and recreating an account
-          does not reset usage limits or referral eligibility. This action
-          cannot be undone.
+          {t("deleteAccountDialog.description")}
         </DialogDescription>
 
         {!hasRecentLogin && (
           <p className="text-xs pt-4 text-muted-foreground">
-            You may only delete your account if you have logged in within the
-            last 10 minutes. Please log in again, then return here to continue.
+            {t("deleteAccountDialog.recentLoginRequired")}
           </p>
         )}
 
@@ -169,15 +169,17 @@ export const DeleteAccountDialog = ({
           <div className="pt-4 space-y-4">
             <div className="space-y-2">
               <Label htmlFor="delete-email">
-                Please type your account email.
+                {t("deleteAccountDialog.emailPrompt")}
               </Label>
               <Input
                 data-testid="email-confirmation"
                 id="delete-email"
                 type="email"
                 inputMode="email"
-                aria-label="Account email"
-                placeholder={expectedEmail || "name@example.com"}
+                aria-label={t("deleteAccountDialog.emailLabel")}
+                placeholder={
+                  expectedEmail || t("deleteAccountDialog.emailPlaceholder")
+                }
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 aria-invalid={Boolean(emailInput) && !emailMatches}
@@ -186,12 +188,12 @@ export const DeleteAccountDialog = ({
 
             <div className="space-y-2">
               <Label htmlFor="delete-confirm">
-                To proceed, type &quot;DELETE&quot; in the input field below.
+                {t("deleteAccountDialog.confirmPrompt")}
               </Label>
               <Input
                 data-testid="delete-phrase-input"
                 id="delete-confirm"
-                aria-label="Type DELETE to confirm"
+                aria-label={t("deleteAccountDialog.confirmAriaLabel")}
                 placeholder="DELETE"
                 value={confirmInput}
                 onChange={(e) => setConfirmInput(e.target.value)}
@@ -212,7 +214,7 @@ export const DeleteAccountDialog = ({
               onClick={handleRefreshLogin}
               className="w-full"
             >
-              Refresh login
+              {t("deleteAccountDialog.refreshLogin")}
             </Button>
           ) : (
             <Button
@@ -230,7 +232,9 @@ export const DeleteAccountDialog = ({
               ) : (
                 <Lock aria-hidden="true" className="size-4" />
               )}
-              {isDeleting ? "Deleting..." : "Permanently delete my account"}
+              {isDeleting
+                ? t("deleteAccountDialog.deleting")
+                : t("deleteAccountDialog.confirmButton")}
             </Button>
           )}
         </DialogFooter>

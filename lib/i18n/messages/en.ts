@@ -1637,6 +1637,60 @@ export const en = {
     uploadedImage: "Uploaded an image",
     uploadedFile: "Uploaded a file",
   },
+  settingsDialog: {
+    title: "Settings",
+    loadingSecurity: "Loading security settings…",
+    tabPersonalization: "Personalization",
+    tabSecurity: "Security",
+    tabDataControls: "Data controls",
+    tabAgents: "Agents",
+    tabRemoteControl: "Remote Control",
+    tabAccount: "Account",
+  },
+  securityTab: {
+    unableToLoad: "Unable to load security settings",
+    failedToLogOut: "Failed to log out",
+    loggedOutDevices: "Logged out of {count} devices successfully",
+    failedToLogOutAll: "Failed to log out of all devices",
+    logOutDeviceTitle: "Log out of this device",
+    logOutDeviceButton: "Log out",
+    logOutAllTitle: "Log out of all devices",
+    logOutAllDescription:
+      "Log out of all active sessions across all devices, including your current session. It may take up to 10 minutes for other devices to be logged out.",
+    logOutAllButton: "Log out all",
+  },
+  agentsTab: {
+    queueAfterCurrent: "Queue after current message",
+    stopAndSendRightAway: "Stop & send right away",
+    defaultExecutionEnv: "Default execution environment",
+    defaultExecutionEnvDesc:
+      "Choose the default sandbox environment for Agent mode",
+    defaultPermissions: "Default agent permissions",
+    defaultPermissionsDesc: "Commands and file edits",
+    queueMessages: "Queue Messages",
+    queueMessagesDesc:
+      "Adjust the default behavior of sending a message while Agent is streaming",
+  },
+  deleteAccountDialog: {
+    failedToDelete: "Failed to delete account",
+    cleanupInProgress:
+      "Account cleanup is still in progress after the bounded retry window",
+    failedToast:
+      "Failed to delete account. Please try again or contact support.",
+    title: "Delete account - are you sure?",
+    description:
+      "Deleting your account will remove all your data, including tasks, settings, and personal information. Deleting and recreating an account does not reset usage limits or referral eligibility. This action cannot be undone.",
+    recentLoginRequired:
+      "You may only delete your account if you have logged in within the last 10 minutes. Please log in again, then return here to continue.",
+    emailPrompt: "Please type your account email.",
+    emailLabel: "Account email",
+    emailPlaceholder: "name@example.com",
+    confirmPrompt: 'To proceed, type "DELETE" in the input field below.',
+    confirmAriaLabel: "Type DELETE to confirm",
+    refreshLogin: "Refresh login",
+    deleting: "Deleting...",
+    confirmButton: "Permanently delete my account",
+  },
 } as const;
 
 type Widen<T> = T extends string

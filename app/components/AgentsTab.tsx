@@ -14,8 +14,10 @@ import { useGlobalState } from "@/app/contexts/GlobalState";
 import type { QueueBehavior } from "@/types/chat";
 import { SandboxSelector } from "@/app/components/SandboxSelector";
 import { AgentPermissionSelector } from "@/app/components/AgentPermissionSelector";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const AgentsTab = () => {
+  const { t } = useI18n();
   const {
     queueBehavior,
     setQueueBehavior,
@@ -30,11 +32,11 @@ const AgentsTab = () => {
   }> = [
     {
       value: "queue",
-      label: "Queue after current message",
+      label: t("agentsTab.queueAfterCurrent"),
     },
     {
       value: "stop-and-send",
-      label: "Stop & send right away",
+      label: t("agentsTab.stopAndSendRightAway"),
     },
   ];
 
@@ -44,9 +46,11 @@ const AgentsTab = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 border-b gap-3">
           <div className="flex-1">
-            <div className="font-medium">Default execution environment</div>
+            <div className="font-medium">
+              {t("agentsTab.defaultExecutionEnv")}
+            </div>
             <div className="text-sm text-muted-foreground">
-              Choose the default sandbox environment for Agent mode
+              {t("agentsTab.defaultExecutionEnvDesc")}
             </div>
           </div>
           <div className="w-full sm:w-auto">
@@ -63,9 +67,11 @@ const AgentsTab = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 border-b gap-3">
           <div className="flex-1">
-            <div className="font-medium">Default agent permissions</div>
+            <div className="font-medium">
+              {t("agentsTab.defaultPermissions")}
+            </div>
             <div className="text-sm text-muted-foreground">
-              Commands and file edits
+              {t("agentsTab.defaultPermissionsDesc")}
             </div>
           </div>
           <div className="w-full sm:w-auto">
@@ -87,10 +93,9 @@ const AgentsTab = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 border-b gap-3">
             <div className="flex-1">
-              <div className="font-medium">Queue Messages</div>
+              <div className="font-medium">{t("agentsTab.queueMessages")}</div>
               <div className="text-sm text-muted-foreground">
-                Adjust the default behavior of sending a message while Agent is
-                streaming
+                {t("agentsTab.queueMessagesDesc")}
               </div>
             </div>
             <Select

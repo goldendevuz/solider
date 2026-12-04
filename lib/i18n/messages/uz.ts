@@ -1683,4 +1683,58 @@ export const uz: Messages = {
     uploadedImage: "Rasm yuklandi",
     uploadedFile: "Fayl yuklandi",
   },
+  settingsDialog: {
+    title: "Sozlamalar",
+    loadingSecurity: "Xavfsizlik sozlamalari yuklanmoqda…",
+    tabPersonalization: "Shaxsiylashtirish",
+    tabSecurity: "Xavfsizlik",
+    tabDataControls: "Ma’lumotlarni boshqarish",
+    tabAgents: "Agentlar",
+    tabRemoteControl: "Masofaviy boshqaruv",
+    tabAccount: "Hisob",
+  },
+  securityTab: {
+    unableToLoad: "Xavfsizlik sozlamalarini yuklab bo‘lmadi",
+    failedToLogOut: "Tizimdan chiqib bo‘lmadi",
+    loggedOutDevices: "{count} ta qurilmadan muvaffaqiyatli chiqildi",
+    failedToLogOutAll: "Barcha qurilmalardan chiqib bo‘lmadi",
+    logOutDeviceTitle: "Ushbu qurilmadan chiqish",
+    logOutDeviceButton: "Chiqish",
+    logOutAllTitle: "Barcha qurilmalardan chiqish",
+    logOutAllDescription:
+      "Barcha qurilmalardagi faol seanslardan, jumladan joriy seansdan ham chiqing. Boshqa qurilmalardan chiqish 10 daqiqagacha vaqt olishi mumkin.",
+    logOutAllButton: "Barchasidan chiqish",
+  },
+  agentsTab: {
+    queueAfterCurrent: "Joriy xabardan keyin navbatga qo‘yish",
+    stopAndSendRightAway: "To‘xtatib, darhol yuborish",
+    defaultExecutionEnv: "Standart bajarish muhiti",
+    defaultExecutionEnvDesc:
+      "Agent rejimi uchun standart sandbox muhitini tanlang",
+    defaultPermissions: "Standart agent ruxsatlari",
+    defaultPermissionsDesc: "Buyruqlar va fayl tahrirlari",
+    queueMessages: "Xabarlar navbati",
+    queueMessagesDesc:
+      "Agent javob berayotganda yangi xabar yuborishning standart tartibini sozlang",
+  },
+  deleteAccountDialog: {
+    failedToDelete: "Hisobni o‘chirib bo‘lmadi",
+    cleanupInProgress:
+      "Belgilangan qayta urinishlardan keyin ham hisobni tozalash hali davom etmoqda",
+    failedToast:
+      "Hisobni o‘chirib bo‘lmadi. Qayta urinib ko‘ring yoki qo‘llab-quvvatlashga murojaat qiling.",
+    title: "Hisobni o‘chirish — ishonchingiz komilmi?",
+    description:
+      "Hisobingizni o‘chirish barcha ma’lumotlaringizni, jumladan vazifalar, sozlamalar va shaxsiy ma’lumotlarni o‘chiradi. Hisobni o‘chirib qayta yaratish foydalanish limitlari yoki taklif huquqini tiklamaydi. Bu amalni qaytarib bo‘lmaydi.",
+    recentLoginRequired:
+      "Hisobingizni faqat oxirgi 10 daqiqa ichida tizimga kirgan bo‘lsangizgina o‘chira olasiz. Iltimos, qaytadan kiring, so‘ng davom etish uchun shu yerga qayting.",
+    emailPrompt: "Hisobingiz elektron pochtasini kiriting.",
+    emailLabel: "Hisob elektron pochtasi",
+    emailPlaceholder: "ism@example.com",
+    confirmPrompt: 'Davom etish uchun quyidagi maydonga "DELETE" deb yozing.',
+    confirmAriaLabel: "Tasdiqlash uchun DELETE deb yozing",
+    refreshLogin: "Kirishni yangilash",
+    deleting: "O‘chirilmoqda...",
+    confirmButton: "Hisobimni butunlay o‘chirish",
+  },
 };

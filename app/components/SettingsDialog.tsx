@@ -24,17 +24,23 @@ import { AgentsTab } from "@/app/components/AgentsTab";
 import { RemoteControlTab } from "@/app/components/RemoteControlTab";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
+
+function SecurityTabLoading() {
+  const { t } = useI18n();
+  return (
+    <div role="status" className="text-sm text-muted-foreground">
+      {t("settingsDialog.loadingSecurity")}
+    </div>
+  );
+}
 
 // Keep the widget runtime and its vendor styles out of the initial app bundle.
 const SecurityTab = dynamic(
   () => import("./SecurityTab").then((module) => module.SecurityTab),
   {
     ssr: false,
-    loading: () => (
-      <div role="status" className="text-sm text-muted-foreground">
-        Loading security settings…
-      </div>
-    ),
+    loading: () => <SecurityTabLoading />,
   },
 );
 
@@ -54,27 +60,46 @@ const SettingsDialog = ({
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   const [showNotesDialog, setShowNotesDialog] = useState(false);
   const isMobile = useIsMobile();
+  const { t } = useI18n();
   const { subscription } = useGlobalState();
   // Base tabs visible to all users
   const baseTabs = [
-    { id: "Personalization", label: "Personalization", icon: Settings },
-    { id: "Security", label: "Security", icon: Shield },
-    { id: "Data controls", label: "Data controls", icon: Database },
+    {
+      id: "Personalization",
+      label: t("settingsDialog.tabPersonalization"),
+      icon: Settings,
+    },
+    { id: "Security", label: t("settingsDialog.tabSecurity"), icon: Shield },
+    {
+      id: "Data controls",
+      label: t("settingsDialog.tabDataControls"),
+      icon: Database,
+    },
   ];
 
   // Shared tabs for all users with agent mode access
-  const agentsTab = { id: "Agents", label: "Agents", icon: Infinity };
+  const agentsTab = {
+    id: "Agents",
+    label: t("settingsDialog.tabAgents"),
+    icon: Infinity,
+  };
   const localSandboxTab = {
     id: "Remote Control",
-    label: "Remote Control",
+    label: t("settingsDialog.tabRemoteControl"),
     icon: Server,
   };
-  const accountTab = { id: "Account", label: "Account", icon: CircleUserRound };
+  const accountTab = {
+    id: "Account",
+    label: t("settingsDialog.tabAccount"),
+    icon: CircleUserRound,
+  };
 
   const tabs = [...baseTabs, agentsTab, localSandboxTab, accountTab];
+  const activeTabLabel =
+    tabs.find((tab) => tab.id === activeTab)?.label ?? activeTab;
 
   const canShowInitialTab = initialTab
-    ? tabs.some((t) => t.id === initialTab)
+    ? tabs.some((tab) => tab.id === initialTab)
     : false;
   const [prevInitialTab, setPrevInitialTab] = useState<string | null>(null);
   const [prevCanShowInitialTab, setPrevCanShowInitialTab] = useState(false);
@@ -119,12 +144,16 @@ const SettingsDialog = ({
           showCloseButton={!isMobile}
         >
           {/* Accessibility: Always include DialogTitle */}
-          <DialogTitle className="sr-only">Settings</DialogTitle>
+          <DialogTitle className="sr-only">
+            {t("settingsDialog.title")}
+          </DialogTitle>
 
           {isMobile && (
             <div className="relative z-10 p-0">
               <div className="flex items-center justify-between px-4 py-3 border-b">
-                <h3 className="text-lg font-semibold">Settings</h3>
+                <h3 className="text-lg font-semibold">
+                  {t("settingsDialog.title")}
+                </h3>
                 <div
                   className="flex h-7 w-7 items-center justify-center cursor-pointer rounded-md hover:bg-muted"
                   onClick={() => onOpenChange(false)}
@@ -189,7 +218,7 @@ const SettingsDialog = ({
             <div className="flex flex-col items-start self-stretch flex-1 overflow-hidden min-h-0">
               {!isMobile && (
                 <div className="gap-1 items-center px-6 py-5 hidden md:flex self-stretch border-b">
-                  <h3 className="text-lg font-medium">{activeTab}</h3>
+                  <h3 className="text-lg font-medium">{activeTabLabel}</h3>
                 </div>
               )}
               <div className="flex-1 self-stretch items-start overflow-y-auto px-4 pt-4 pb-4 md:px-6 md:pt-4 min-h-0">

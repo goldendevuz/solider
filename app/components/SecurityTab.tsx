@@ -9,23 +9,25 @@ import { WorkOsWidgets } from "@workos-inc/widgets/workos-widgets";
 import { LogOut, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const SecurityTab = () => {
+  const { t } = useI18n();
   const { getAccessToken } = useAccessToken();
   const getWidgetAccessToken = useCallback(async () => {
     const token = await getAccessToken();
     if (!token) {
-      throw new Error("Unable to load security settings");
+      throw new Error(t("securityTab.unableToLoad"));
     }
     return token;
-  }, [getAccessToken]);
+  }, [getAccessToken, t]);
 
   const handleLogout = async () => {
     try {
       const { clientLogout } = await import("@/lib/utils/logout");
       clientLogout();
     } catch {
-      toast.error("Failed to log out");
+      toast.error(t("securityTab.failedToLogOut"));
     }
   };
 
@@ -39,16 +41,16 @@ const SecurityTab = () => {
       if (response.ok) {
         const data = await response.json();
         toast.success(
-          `Logged out of ${data.revokedSessions} devices successfully`,
+          t("securityTab.loggedOutDevices", { count: data.revokedSessions }),
         );
         const { clientLogout } = await import("@/lib/utils/logout");
         clientLogout();
       } else {
         const error = await response.json();
-        toast.error(error.error || "Failed to log out of all devices");
+        toast.error(error.error || t("securityTab.failedToLogOutAll"));
       }
     } catch {
-      toast.error("Failed to log out of all devices");
+      toast.error(t("securityTab.failedToLogOutAll"));
     }
   };
 
@@ -83,7 +85,7 @@ const SecurityTab = () => {
             <Monitor className="size-4" />
           </div>
           <div className="min-w-0 text-sm font-semibold">
-            Log out of this device
+            {t("securityTab.logOutDeviceTitle")}
           </div>
           <Button
             data-testid="logout-button-device"
@@ -91,7 +93,7 @@ const SecurityTab = () => {
             size="sm"
             onClick={handleLogout}
           >
-            Log out
+            {t("securityTab.logOutDeviceButton")}
           </Button>
         </div>
 
@@ -103,11 +105,11 @@ const SecurityTab = () => {
             <LogOut className="size-4" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-semibold">Log out of all devices</div>
+            <div className="text-sm font-semibold">
+              {t("securityTab.logOutAllTitle")}
+            </div>
             <div className="mt-1 text-sm text-muted-foreground">
-              Log out of all active sessions across all devices, including your
-              current session. It may take up to 10 minutes for other devices to
-              be logged out.
+              {t("securityTab.logOutAllDescription")}
             </div>
           </div>
           <Button
@@ -117,7 +119,7 @@ const SecurityTab = () => {
             onClick={handleLogoutAll}
             className="col-start-2 w-fit shrink-0 bg-red-600 text-white hover:bg-red-700 sm:col-start-3 sm:row-start-1"
           >
-            Log out all
+            {t("securityTab.logOutAllButton")}
           </Button>
         </div>
       </div>
