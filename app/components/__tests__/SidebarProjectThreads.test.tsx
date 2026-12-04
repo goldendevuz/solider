@@ -2,6 +2,8 @@ import "@testing-library/jest-dom";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { Doc } from "@/convex/_generated/dataModel";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 jest.mock("@/app/hooks/useProjects", () => ({
   useProjectThreads: jest.fn(),
 }));
@@ -81,7 +83,11 @@ describe("SidebarProjectThreads", () => {
       "px-2",
       "ps-7",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "sidebarProjectThreads.showMore"),
+      }),
+    );
     expect(loadMore).toHaveBeenCalledWith(10);
   });
 
@@ -97,8 +103,16 @@ describe("SidebarProjectThreads", () => {
 
     render(<SidebarProjectThreads project={project} />);
 
-    expect(screen.getByText("No tasks yet")).toBeInTheDocument();
-    expect(screen.queryByText("Show more")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "sidebarProjectThreads.empty"),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        translate(DEFAULT_LOCALE, "sidebarProjectThreads.showMore"),
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it("shows pending approval without a streaming indicator", () => {

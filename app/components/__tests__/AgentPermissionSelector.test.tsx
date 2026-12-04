@@ -1,6 +1,22 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const askLabel = translate(DEFAULT_LOCALE, "permissions.askLabel");
+const askDesc = translate(DEFAULT_LOCALE, "permissions.askDesc");
+const autoReviewLabel = translate(
+  DEFAULT_LOCALE,
+  "permissions.autoReviewLabel",
+);
+const autoReviewDesc = translate(DEFAULT_LOCALE, "permissions.autoReviewDesc");
+const fullAccessLabel = translate(
+  DEFAULT_LOCALE,
+  "permissions.fullAccessLabel",
+);
+const fullAccessDesc = translate(DEFAULT_LOCALE, "permissions.fullAccessDesc");
+const sheetTitle = translate(DEFAULT_LOCALE, "permissions.sheetTitle");
 
 const setAgentPermissionMode = jest.fn();
 const resolveAgentAutoReviewAvailability = jest.fn();
@@ -52,9 +68,9 @@ describe("AgentPermissionSelector", () => {
   it("keeps the trigger contents within constrained mobile toolbars", () => {
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
-    const trigger = screen.getByRole("button", { name: /full access/i });
+    const trigger = screen.getByRole("button", { name: fullAccessLabel });
     expect(trigger).toHaveClass("max-w-full", "min-w-0", "shrink");
-    expect(screen.getByText("Full access")).toHaveClass(
+    expect(screen.getByText(fullAccessLabel)).toHaveClass(
       "min-w-0",
       "flex-1",
       "truncate",
@@ -64,10 +80,10 @@ describe("AgentPermissionSelector", () => {
   it("captures permission mode changes before updating the selection", () => {
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
-    fireEvent.click(screen.getByRole("button", { name: /full access/i }));
+    fireEvent.click(screen.getByRole("button", { name: fullAccessLabel }));
     fireEvent.click(
       screen.getByRole("button", {
-        name: /ask for approval always ask before commands and file changes/i,
+        name: `${askLabel} ${askDesc}`,
       }),
     );
 
@@ -95,11 +111,11 @@ describe("AgentPermissionSelector", () => {
     );
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /approve for me/i }),
+      await screen.findByRole("button", { name: autoReviewLabel }),
     );
     fireEvent.click(
       screen.getByRole("button", {
-        name: /ask for approval always ask before commands and file changes/i,
+        name: `${askLabel} ${askDesc}`,
       }),
     );
     expect(captureAuthenticatedEvent).toHaveBeenLastCalledWith(
@@ -112,12 +128,10 @@ describe("AgentPermissionSelector", () => {
 
     agentPermissionMode = "ask_approval";
     rerender(<AgentPermissionSelector analyticsSurface="chat_input" />);
-    fireEvent.click(
-      screen.getByRole("button", { name: /^ask for approval$/i }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: askLabel }));
     fireEvent.click(
       screen.getByRole("button", {
-        name: /full access run commands and edit files without asking/i,
+        name: `${fullAccessLabel} ${fullAccessDesc}`,
       }),
     );
     expect(captureAuthenticatedEvent).toHaveBeenLastCalledWith(
@@ -132,10 +146,10 @@ describe("AgentPermissionSelector", () => {
   it("offers Approve for me only for a server flag assignment", async () => {
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
-    fireEvent.click(screen.getByRole("button", { name: /full access/i }));
+    fireEvent.click(screen.getByRole("button", { name: fullAccessLabel }));
     expect(
       await screen.findByRole("button", {
-        name: /approve for me only ask for actions detected as potentially unsafe/i,
+        name: `${autoReviewLabel} ${autoReviewDesc}`,
       }),
     ).toBeInTheDocument();
   });
@@ -144,9 +158,9 @@ describe("AgentPermissionSelector", () => {
     agentAutoReviewAvailable = false;
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
-    fireEvent.click(screen.getByRole("button", { name: /full access/i }));
-    expect(screen.queryByText("Approve for me")).not.toBeInTheDocument();
-    expect(screen.getAllByText("Full access")).not.toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: fullAccessLabel }));
+    expect(screen.queryByText(autoReviewLabel)).not.toBeInTheDocument();
+    expect(screen.getAllByText(fullAccessLabel)).not.toHaveLength(0);
   });
 
   it("keeps the selected Auto review label stable while availability resolves", () => {
@@ -156,7 +170,7 @@ describe("AgentPermissionSelector", () => {
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
     expect(
-      screen.getByRole("button", { name: /^approve for me$/i }),
+      screen.getByRole("button", { name: autoReviewLabel }),
     ).toBeInTheDocument();
     expect(setAgentPermissionMode).not.toHaveBeenCalled();
   });
@@ -168,7 +182,7 @@ describe("AgentPermissionSelector", () => {
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
     expect(
-      screen.getByRole("button", { name: /^ask for approval$/i }),
+      screen.getByRole("button", { name: askLabel }),
     ).toBeInTheDocument();
     expect(setAgentPermissionMode).toHaveBeenCalledWith("ask_approval");
   });
@@ -177,17 +191,17 @@ describe("AgentPermissionSelector", () => {
     mockIsMobile = true;
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^full access$/i }));
+    fireEvent.click(screen.getByRole("button", { name: fullAccessLabel }));
     expect(
       screen.getByRole("dialog", {
-        name: /how should Solider actions be approved/i,
+        name: sheetTitle,
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /full access run commands/i }),
+      screen.getByRole("button", { name: `${fullAccessLabel} ${fullAccessDesc}` }),
     ).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(
-      screen.getByRole("button", { name: /ask for approval always ask/i }),
+      screen.getByRole("button", { name: `${askLabel} ${askDesc}` }),
     );
     expect(setAgentPermissionMode).toHaveBeenCalledWith("ask_approval");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -197,10 +211,10 @@ describe("AgentPermissionSelector", () => {
     mockIsMobile = true;
     agentAutoReviewAvailable = false;
     render(<AgentPermissionSelector analyticsSurface="chat_input" />);
-    fireEvent.click(screen.getByRole("button", { name: /^full access$/i }));
-    expect(screen.queryByText("Approve for me")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: fullAccessLabel }));
+    expect(screen.queryByText(autoReviewLabel)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: /ask for approval always ask/i }),
+      screen.getByRole("button", { name: `${askLabel} ${askDesc}` }),
     ).toBeInTheDocument();
   });
 });

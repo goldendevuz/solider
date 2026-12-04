@@ -36,6 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePinProject, useUnpinProject } from "@/app/hooks/useProjects";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { ProjectDeleteDialog } from "./ProjectDeleteDialog";
 import { ProjectEditDialog } from "./ProjectEditDialog";
 import { SidebarProjectThreads } from "./SidebarProjectThreads";
@@ -59,6 +60,7 @@ export function SidebarProjectItem({
   onNewThread,
   onDropChat,
 }: SidebarProjectItemProps) {
+  const { t } = useI18n();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -88,8 +90,8 @@ export function SidebarProjectItem({
       console.error("Failed to update project pin:", error);
       toast.error(
         project.pinned_at !== undefined
-          ? "Failed to unpin project"
-          : "Failed to pin project",
+          ? t("sidebarProjectItem.unpinFailed")
+          : t("sidebarProjectItem.pinFailed"),
       );
     } finally {
       setIsPinning(false);
@@ -144,7 +146,11 @@ export function SidebarProjectItem({
           <button
             type="button"
             className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-lg text-left text-sm text-sidebar-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-            aria-label={`${open ? "Collapse" : "Expand"} project ${project.name}`}
+            aria-label={
+              open
+                ? t("sidebarProjectItem.collapseAria", { name: project.name })
+                : t("sidebarProjectItem.expandAria", { name: project.name })
+            }
           >
             {project.folder_path ? (
               <Tooltip>
@@ -169,7 +175,9 @@ export function SidebarProjectItem({
               variant="ghost"
               size="icon"
               className="size-8 shrink-0 rounded-lg text-sidebar-foreground/45 opacity-0 transition-opacity hover:bg-sidebar-accent hover:text-sidebar-foreground group-hover/project:opacity-100 group-focus-within/project:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 touch-device:!opacity-100"
-              aria-label={`Project options for ${project.name}`}
+              aria-label={t("sidebarProjectItem.optionsAria", {
+                name: project.name,
+              })}
             >
               <Ellipsis className="size-[18px]" />
             </Button>
@@ -195,18 +203,20 @@ export function SidebarProjectItem({
               ) : (
                 <Pin className="mr-2 size-4" />
               )}
-              {project.pinned_at !== undefined ? "Unpin" : "Pin"}
+              {project.pinned_at !== undefined
+                ? t("sidebarProjectItem.unpin")
+                : t("sidebarProjectItem.pin")}
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setIsEditOpen(true)}>
               <Pencil className="mr-2 size-4" />
-              Edit
+              {t("sidebarProjectItem.edit")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className="text-destructive focus:text-destructive"
               onSelect={() => setIsDeleteOpen(true)}
             >
               <Trash2 className="mr-2 size-4" />
-              Delete
+              {t("sidebarProjectItem.delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -217,7 +227,9 @@ export function SidebarProjectItem({
           size="icon"
           className="size-8 shrink-0 rounded-lg text-sidebar-foreground/45 opacity-0 transition-opacity hover:bg-sidebar-accent hover:text-sidebar-foreground group-hover/project:opacity-100 group-focus-within/project:opacity-100 focus-visible:opacity-100 touch-device:!opacity-100"
           onClick={onNewThread}
-          aria-label={`New task in ${project.name}`}
+          aria-label={t("sidebarProjectItem.newTaskAria", {
+            name: project.name,
+          })}
         >
           <SquarePen className="size-[18px]" />
         </Button>

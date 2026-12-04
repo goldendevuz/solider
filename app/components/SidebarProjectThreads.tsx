@@ -4,6 +4,7 @@ import type { Doc } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import Loading from "@/components/ui/loading";
 import { useProjectThreads } from "@/app/hooks/useProjects";
+import { useI18n } from "@/app/contexts/I18nContext";
 import ChatItem from "./ChatItem";
 
 interface SidebarProjectThreadsProps {
@@ -11,13 +12,14 @@ interface SidebarProjectThreadsProps {
 }
 
 export function SidebarProjectThreads({ project }: SidebarProjectThreadsProps) {
+  const { t } = useI18n();
   const { results, status, loadMore } = useProjectThreads(project._id);
 
   if (status === "LoadingFirstPage") {
     return (
       <div
         className="flex h-9 items-center justify-center ps-9 pe-2"
-        aria-label="Loading tasks"
+        aria-label={t("sidebarProjectThreads.loadingAria")}
       >
         <Loading size={5} />
       </div>
@@ -30,7 +32,7 @@ export function SidebarProjectThreads({ project }: SidebarProjectThreadsProps) {
         className="flex h-9 items-center ps-9 pe-2 text-sm text-sidebar-foreground/35"
         data-testid={`project-${project._id}-empty`}
       >
-        No tasks yet
+        {t("sidebarProjectThreads.empty")}
       </p>
     );
   }
@@ -73,7 +75,7 @@ export function SidebarProjectThreads({ project }: SidebarProjectThreadsProps) {
           className="ms-7 h-9 px-2 text-sidebar-foreground/50 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
           onClick={() => loadMore(10)}
         >
-          Show more
+          {t("sidebarProjectThreads.showMore")}
         </Button>
       ) : null}
     </div>

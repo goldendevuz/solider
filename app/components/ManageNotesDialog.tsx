@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ManageNotesDialogProps {
   open: boolean;
@@ -27,6 +28,7 @@ const ManageNotesDialogContent = ({
   deleting: string | null;
   setDeleting: (value: string | null) => void;
 }) => {
+  const { t } = useI18n();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -65,10 +67,10 @@ const ManageNotesDialogContent = ({
         error instanceof ConvexError
           ? (error.data as { message?: string })?.message ||
             error.message ||
-            "Failed to delete note"
+            t("manageNotes.deleteNoteError")
           : error instanceof Error
             ? error.message
-            : "Failed to delete note";
+            : t("manageNotes.deleteNoteError");
       toast.error(errorMessage);
     } finally {
       setDeleting(null);
@@ -86,10 +88,10 @@ const ManageNotesDialogContent = ({
         error instanceof ConvexError
           ? (error.data as { message?: string })?.message ||
             error.message ||
-            "Failed to delete all notes"
+            t("manageNotes.deleteAllError")
           : error instanceof Error
             ? error.message
-            : "Failed to delete all notes";
+            : t("manageNotes.deleteAllError");
       toast.error(errorMessage);
     } finally {
       setDeleting(null);
@@ -103,11 +105,10 @@ const ManageNotesDialogContent = ({
     <>
       <DialogHeader className="shrink-0 px-6 py-4">
         <DialogTitle className="text-lg font-normal text-left">
-          Saved notes
+          {t("manageNotes.title")}
         </DialogTitle>
         <div className="text-xs text-muted-foreground text-left mt-1">
-          Notes are saved across all your tasks and help Solider provide more
-          personalized assistance.
+          {t("manageNotes.subtitle")}
         </div>
       </DialogHeader>
 
@@ -120,17 +121,18 @@ const ManageNotesDialogContent = ({
           >
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="text-muted-foreground">Loading notes...</div>
+                <div className="text-muted-foreground">
+                  {t("manageNotes.loading")}
+                </div>
               </div>
             ) : allNotes.length === 0 ? (
               <div className="flex items-center justify-center py-8">
                 <div className="text-center">
                   <div className="mb-2 text-muted-foreground">
-                    No notes saved yet
+                    {t("manageNotes.emptyTitle")}
                   </div>
                   <div className="text-sm text-muted-foreground/70">
-                    Solider will save notes as you work to remember important
-                    information.
+                    {t("manageNotes.emptySubtitle")}
                   </div>
                 </div>
               </div>
@@ -171,8 +173,8 @@ const ManageNotesDialogContent = ({
                               disabled={deleting !== null}
                               aria-label={
                                 deleting === note.note_id
-                                  ? "Removing note"
-                                  : "Remove note"
+                                  ? t("manageNotes.removingAria")
+                                  : t("manageNotes.removeAria")
                               }
                               className="text-muted-foreground hover:text-destructive transition-colors"
                             >
@@ -191,7 +193,7 @@ const ManageNotesDialogContent = ({
                     <tr>
                       <td colSpan={2} className="py-4 text-center">
                         <div className="text-muted-foreground text-sm">
-                          Loading more...
+                          {t("manageNotes.loadingMore")}
                         </div>
                       </td>
                     </tr>
@@ -210,7 +212,9 @@ const ManageNotesDialogContent = ({
               variant="outline"
               className="border-destructive text-destructive hover:bg-destructive/10"
             >
-              {deleting === "all" ? "Deleting…" : "Delete all"}
+              {deleting === "all"
+                ? t("manageNotes.deleting")
+                : t("manageNotes.deleteAll")}
             </Button>
           </div>
         )}

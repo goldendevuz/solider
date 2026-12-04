@@ -8,6 +8,8 @@ import {
 } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import type { Doc } from "@/convex/_generated/dataModel";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/app/hooks/useProjects", () => ({
   useProjects: jest.fn(),
@@ -95,7 +97,9 @@ describe("MoveChatToProjectDialog", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Remove from project" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "moveProject.removeFromProject"),
+      }),
     );
 
     await waitFor(() => {
@@ -231,7 +235,11 @@ describe("MoveChatToProjectDialog", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Acme target" }));
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+      expect(
+        screen.getByRole("button", {
+          name: translate(DEFAULT_LOCALE, "moveProject.cancel"),
+        }),
+      ).toBeDisabled();
     });
 
     fireEvent.keyDown(document, { key: "Escape" });
@@ -256,7 +264,7 @@ describe("MoveChatToProjectDialog", () => {
     );
 
     expect(
-      screen.getByText("Create a project from the sidebar first."),
+      screen.getByText(translate(DEFAULT_LOCALE, "moveProject.empty")),
     ).toBeInTheDocument();
   });
 
@@ -273,7 +281,11 @@ describe("MoveChatToProjectDialog", () => {
       <MoveChatToProjectDialog chatId="chat-1" open onOpenChange={jest.fn()} />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Show more projects" }));
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "moveProject.showMore"),
+      }),
+    );
     expect(loadMore).toHaveBeenCalledWith(10);
   });
 });

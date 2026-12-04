@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCompactTaskSidebar } from "@/hooks/use-workspace-layout";
 import { useGlobalState } from "../contexts/GlobalState";
+import { useI18n } from "../contexts/I18nContext";
 import { useChats } from "../hooks/useChats";
 import { useProjects } from "../hooks/useProjects";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -38,6 +39,7 @@ export function ChatLayout({ children }: { children: React.ReactNode }) {
 }
 
 function ChatLayoutContent({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const compactTaskSidebar = useCompactTaskSidebar();
@@ -229,7 +231,7 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Task sidebar"
+            aria-label={t("chatLayout.taskSidebarAria")}
             tabIndex={-1}
             className={`h-full bg-background shadow-lg transform transition-transform duration-300 ease-in-out ${
               isMobile

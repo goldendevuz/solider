@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useProjects } from "@/app/hooks/useProjects";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   TASKS_DESTINATION,
   useMoveChatToProjectAction,
@@ -30,6 +31,7 @@ export function MoveChatToProjectDialog({
   open,
   onOpenChange,
 }: MoveChatToProjectDialogProps) {
+  const { t } = useI18n();
   const projectListData = useProjects();
   const projects = projectListData.results;
   const { movingDestination, moveToProject } = useMoveChatToProjectAction({
@@ -60,9 +62,9 @@ export function MoveChatToProjectDialog({
         showCloseButton={movingDestination === null}
       >
         <DialogHeader>
-          <DialogTitle>Move to project</DialogTitle>
+          <DialogTitle>{t("moveProject.title")}</DialogTitle>
           <DialogDescription>
-            Choose the project where this task should appear.
+            {t("moveProject.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -83,7 +85,7 @@ export function MoveChatToProjectDialog({
               ) : (
                 <FolderMinus className="size-4 shrink-0" aria-hidden="true" />
               )}
-              <span>Remove from project</span>
+              <span>{t("moveProject.removeFromProject")}</span>
             </Button>
           ) : null}
 
@@ -93,11 +95,11 @@ export function MoveChatToProjectDialog({
               role="status"
             >
               <LoaderCircle className="size-4 animate-spin" />
-              Loading projects…
+              {t("moveProject.loading")}
             </div>
           ) : projects.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              Create a project from the sidebar first.
+              {t("moveProject.empty")}
             </p>
           ) : (
             projects.map((project) => (
@@ -125,7 +127,7 @@ export function MoveChatToProjectDialog({
               role="status"
             >
               <LoaderCircle className="size-4 animate-spin" />
-              Loading more projects…
+              {t("moveProject.loadingMore")}
             </div>
           ) : null}
 
@@ -137,7 +139,7 @@ export function MoveChatToProjectDialog({
               onClick={() => projectListData.loadMore(10)}
               disabled={movingDestination !== null}
             >
-              Show more projects
+              {t("moveProject.showMore")}
             </Button>
           ) : null}
         </div>
@@ -149,7 +151,7 @@ export function MoveChatToProjectDialog({
             onClick={() => onOpenChange(false)}
             disabled={movingDestination !== null}
           >
-            Cancel
+            {t("moveProject.cancel")}
           </Button>
         </DialogFooter>
       </DialogContent>

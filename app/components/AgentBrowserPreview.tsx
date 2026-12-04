@@ -26,6 +26,7 @@ import {
   readBrowserRelay,
   sendBrowserRelayInput,
 } from "@/lib/ai/browser-handoff/relay-client";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type BrowserFrame = {
   image: string;
@@ -66,6 +67,7 @@ export function AgentBrowserPreview({
   onJumpToLive?: () => void;
   onContinue?: (message: { id: string; text: string }) => Promise<void>;
 }) {
+  const { t } = useI18n();
   const session = useQuery(api.browserHandoffs.getForUser, { chatId, agentId });
   const [frame, setFrame] = useState<BrowserFrame | null>(null);
   const [frameSeenAt, setFrameSeenAt] = useState(0);
@@ -222,7 +224,7 @@ export function AgentBrowserPreview({
 
   const post = useCallback(
     async (body: Record<string, unknown>, keepalive = false) => {
-      if (!endpoint) throw new Error("Browser session expired");
+      if (!endpoint) throw new Error(t("browserPreview.sessionExpired"));
       const response = await fetch(endpoint, {
         method: "POST",
         credentials: "same-origin",
@@ -233,12 +235,14 @@ export function AgentBrowserPreview({
       });
       const data = await response.json().catch(() => null);
       if (!data || typeof data !== "object" || Array.isArray(data))
-        throw new Error("Browser unavailable");
+        throw new Error(t("browserPreview.browserUnavailable"));
       if (!response.ok)
-        throw new Error(data.state ?? data.error ?? "Browser unavailable");
+        throw new Error(
+          data.state ?? data.error ?? t("browserPreview.browserUnavailable"),
+        );
       return data;
     },
-    [endpoint],
+    [endpoint, t],
   );
 
   useEffect(() => {
@@ -330,16 +334,14 @@ export function AgentBrowserPreview({
         grantRef.current = null;
         setGrant(null);
         setPreviewState("recovery");
-        setError(
-          "Control expired. Reconnect or choose Exit takeover to continue.",
-        );
+        setError(t("browserPreview.controlExpired"));
       });
     }, 10_000);
     return () => {
       stopped = true;
       clearInterval(timer);
     };
-  }, [endpoint, grant, post, sessionId, activeSessionId]);
+  }, [endpoint, grant, post, sessionId, activeSessionId, t]);
 
   // Closing the sidebar or changing runs releases input without resuming the
   // Agent. A lost network is covered by the short lease and paused gate.
@@ -424,7 +426,9 @@ export function AgentBrowserPreview({
       if (!mountedRef.current || sessionIdRef.current !== sessionId) return;
       if (!hasTakenControl) setFullScreen(false);
       setError(
-        cause instanceof Error ? cause.message : "Could not take control",
+        cause instanceof Error
+          ? cause.message
+          : t("browserPreview.couldNotTakeControl"),
       );
     } finally {
       if (mountedRef.current && sessionIdRef.current === sessionId) {
@@ -441,6 +445,7 @@ export function AgentBrowserPreview({
     post,
     sessionId,
     hasTakenControl,
+    t,
   ]);
 
   const consumedTakeoverRequest = useRef<string | null>(null);
@@ -506,10 +511,7 @@ export function AgentBrowserPreview({
       grantRef.current = null;
       setGrant(null);
       if (data.restart) {
-        if (!onContinue)
-          throw new Error(
-            "Your note is saved. Reopen this chat to continue the Agent.",
-          );
+        if (!onContinue) throw new Error(t("browserPreview.noteSavedReopen"));
         await onContinue(data.continuation);
       }
       // Starting a run can register a new browser before admission resolves.
@@ -536,7 +538,9 @@ export function AgentBrowserPreview({
       grantRef.current = null;
       setGrant(null);
       setError(
-        cause instanceof Error ? cause.message : "Could not resume Agent",
+        cause instanceof Error
+          ? cause.message
+          : t("browserPreview.couldNotResumeAgent"),
       );
       setPreviewState("recovery");
     } finally {
@@ -572,7 +576,8 @@ export function AgentBrowserPreview({
             // Share the server's event AND serialized-size bounds. Newline key
             // pairs are larger than ordinary text and can hit the byte limit first.
             if (!normalizeBrowserInputBatch([...inputs, buffer[0]])) {
-              if (!inputs.length) throw new Error("Unsupported browser input");
+              if (!inputs.length)
+                throw new Error(t("browserPreview.unsupportedInput"));
               break;
             }
             inputs.push(buffer.shift()!);
@@ -599,7 +604,7 @@ export function AgentBrowserPreview({
         grantRef.current = null;
         setGrant(null);
         setPreviewState("recovery");
-        setError("Browser input disconnected. Reconnect before continuing.");
+        setError(t("browserPreview.inputDisconnected"));
       })
       .finally(() => {
         if (bufferedInputs.current === buffer) {
@@ -662,7 +667,8 @@ export function AgentBrowserPreview({
               height,
             });
             if (cancelled || grantRef.current !== grant) return;
-            if (!data.frame) throw new Error("Browser resize unavailable");
+            if (!data.frame)
+              throw new Error(t("browserPreview.resizeUnavailable"));
             setFrame(data.frame);
             setFrameSeenAt(Date.now());
             setPreviewState("ready");
@@ -671,9 +677,7 @@ export function AgentBrowserPreview({
             grantRef.current = null;
             setGrant(null);
             setPreviewState("recovery");
-            setError(
-              "Browser resize disconnected. Reconnect before continuing.",
-            );
+            setError(t("browserPreview.resizeDisconnected"));
           } finally {
             if (!cancelled) {
               resizingRef.current = false;
@@ -692,6 +696,7 @@ export function AgentBrowserPreview({
     visibleViewport?.width,
     visibleViewport?.height,
     post,
+    t,
   ]);
 
   const sendText = (text: string) => {
@@ -838,27 +843,27 @@ export function AgentBrowserPreview({
 
   const statusLabel = !session
     ? session === undefined
-      ? "Checking browser…"
+      ? t("browserPreview.statusChecking")
       : runActive
-        ? "Browser unavailable"
-        : "Session ended"
+        ? t("browserPreview.browserUnavailable")
+        : t("browserPreview.statusSessionEnded")
     : human
-      ? "You control this browser"
+      ? t("browserPreview.statusYouControl")
       : effectiveState === "claiming"
-        ? "Pausing Agent…"
+        ? t("browserPreview.statusPausing")
         : effectiveState === "resuming"
-          ? "Resuming Agent…"
+          ? t("browserPreview.statusResuming")
           : frameStale
             ? previewState === "loading"
-              ? "Connecting browser…"
-              : "Preview unavailable"
+              ? t("browserPreview.statusConnecting")
+              : t("browserPreview.statusPreviewUnavailable")
             : effectiveState === "recovery"
-              ? "Paused for handoff"
+              ? t("browserPreview.statusPausedHandoff")
               : effectiveState === "human"
-                ? "Waiting for browser control…"
+                ? t("browserPreview.statusWaitingControl")
                 : effectiveState === "waiting"
-                  ? "Waiting for you"
-                  : "Live preview";
+                  ? t("browserPreview.statusWaitingYou")
+                  : t("browserPreview.statusLivePreview");
 
   const browserContent = (
     <section
@@ -867,11 +872,13 @@ export function AgentBrowserPreview({
           ? "flex h-full min-h-0 flex-col bg-background"
           : "mt-3 overflow-hidden rounded-xl border border-border bg-background"
       }
-      aria-label="Agent browser preview"
+      aria-label={t("browserPreview.previewSectionAria")}
     >
       {!fullScreen && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/30 px-3 py-2 text-xs">
-          <span className="font-medium text-foreground">Agent browser</span>
+          <span className="font-medium text-foreground">
+            {t("browserPreview.agentBrowser")}
+          </span>
           <span className="text-muted-foreground" role="status">
             {statusLabel}
           </span>
@@ -882,7 +889,8 @@ export function AgentBrowserPreview({
               onClick={() => setFullScreen(true)}
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Maximize2 size={14} aria-hidden /> Open browser
+              <Maximize2 size={14} aria-hidden />{" "}
+              {t("browserPreview.openBrowser")}
             </button>
           )}
           {!human && (
@@ -891,11 +899,13 @@ export function AgentBrowserPreview({
               ref={openButtonRef}
               onClick={() => void takeControl()}
               disabled={!canTake || busy}
-              aria-label="Take control of Agent browser"
+              aria-label={t("browserPreview.takeControlAria")}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <MousePointerClick className="h-3.5 w-3.5" aria-hidden />
-              {busy ? "Taking control…" : "Take control"}
+              {busy
+                ? t("browserPreview.takingControl")
+                : t("browserPreview.takeControl")}
             </button>
           )}
         </div>
@@ -909,9 +919,7 @@ export function AgentBrowserPreview({
             role={human ? "application" : undefined}
             tabIndex={human ? 0 : -1}
             aria-label={
-              human
-                ? "Control Agent browser. Escape moves focus to Exit takeover."
-                : undefined
+              human ? t("browserPreview.controlBrowserAria") : undefined
             }
             className={`${fullScreen ? "flex h-full w-full min-h-0 items-center justify-center" : ""} ${human ? "cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" : ""}`}
             onKeyDown={onKeyDown}
@@ -923,9 +931,7 @@ export function AgentBrowserPreview({
                 .getData("text")
                 .replace(/\r\n?/g, "\n");
               if (text.length > 2048) {
-                setPasteError(
-                  "Nothing was pasted. Paste a smaller section (up to 2,048 characters) at a time.",
-                );
+                setPasteError(t("browserPreview.pasteLimitError"));
                 return;
               }
               setPasteError(null);
@@ -941,7 +947,7 @@ export function AgentBrowserPreview({
             {human && (
               <textarea
                 ref={attachKeyboard}
-                aria-label="Type in remote browser"
+                aria-label={t("browserPreview.typeInBrowserAria")}
                 tabIndex={-1}
                 onFocus={() => {
                   keyboardActiveRef.current = true;
@@ -971,7 +977,7 @@ export function AgentBrowserPreview({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={frame.image}
-              alt="Current Agent browser viewport"
+              alt={t("browserPreview.viewportAlt")}
               draggable={false}
               className={
                 fullScreen
@@ -1057,7 +1063,7 @@ export function AgentBrowserPreview({
             role="status"
             className="pointer-events-none absolute top-4 rounded-full bg-background/90 px-3 py-1 text-xs text-muted-foreground"
           >
-            Adjusting browser…
+            {t("browserPreview.adjusting")}
           </div>
         )}
         {takingControl && (
@@ -1066,19 +1072,19 @@ export function AgentBrowserPreview({
             className="absolute inset-0 flex items-center justify-center bg-background/70 px-6 text-center text-sm text-foreground backdrop-blur-sm"
           >
             {effectiveState === "claiming"
-              ? "Pausing Agent and connecting browser…"
-              : "Requesting control…"}
+              ? t("browserPreview.pausingAndConnecting")
+              : t("browserPreview.requestingControl")}
           </div>
         )}
         {session && frameStale && !takingControl && (
           <div className="absolute inset-0 flex min-h-24 items-center justify-center bg-background/80 px-4 text-center text-xs text-muted-foreground backdrop-blur-sm">
             {previewState === "loading"
-              ? "Waiting for Agent browser…"
+              ? t("browserPreview.waitingBrowser")
               : previewState === "closed"
-                ? "Browser session closed"
+                ? t("browserPreview.sessionClosed")
                 : previewState === "stale"
-                  ? "Browser changed. Waiting for a current frame…"
-                  : "Browser preview disconnected. Input is paused."}
+                  ? t("browserPreview.browserChanged")
+                  : t("browserPreview.previewDisconnected")}
           </div>
         )}
       </div>
@@ -1099,13 +1105,14 @@ export function AgentBrowserPreview({
             (touchDevice || (visibleViewport?.width ?? 1024) < 1024) && (
               <button
                 type="button"
-                aria-label="Show browser keyboard"
+                aria-label={t("browserPreview.showKeyboardAria")}
                 onClick={() =>
                   keyboardRef.current?.focus({ preventScroll: true })
                 }
                 className="pointer-events-auto order-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-background px-4 py-2 text-sm text-foreground shadow-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Keyboard size={16} aria-hidden /> Keyboard
+                <Keyboard size={16} aria-hidden />{" "}
+                {t("browserPreview.keyboard")}
               </button>
             )}
           {takingControl ||
@@ -1122,23 +1129,23 @@ export function AgentBrowserPreview({
               disabled={busy}
               className={`${fullScreen ? "pointer-events-auto min-h-11 shadow-lg" : "self-start"} rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50`}
             >
-              Exit takeover
+              {t("browserPreview.exitTakeover")}
             </button>
           ) : !fullScreen ? (
             <span>
               {!session
                 ? session === undefined
-                  ? "Checking whether this Agent has an active browser session."
+                  ? t("browserPreview.hintChecking")
                   : runActive
-                    ? "Take control is available after an eligible Cloud Agent opens its browser."
-                    : "This Agent run has ended, so browser control is unavailable. Ask the Agent to reopen the page and wait for you to take control."
+                    ? t("browserPreview.hintWaitOpen")
+                    : t("browserPreview.hintRunEnded")
                 : effectiveState === "human" && !human
-                  ? "If you just reloaded, controls will recover shortly. Otherwise, continue in the window already controlling this browser. The Agent stays paused."
+                  ? t("browserPreview.hintAnotherWindow")
                   : !liveSelection
-                    ? "This browser is live. Take control to pause the Agent; the tool history below is earlier."
+                    ? t("browserPreview.hintHistoryBelow")
                     : frameStale
-                      ? "Take control will be available when the live browser preview connects."
-                      : "Take control to click and type. The Agent’s browser actions pause until you resume."}
+                      ? t("browserPreview.hintConnectSoon")
+                      : t("browserPreview.hintClickType")}
             </span>
           ) : null}
         </div>
@@ -1148,15 +1155,15 @@ export function AgentBrowserPreview({
             onClick={onJumpToLive}
             className="self-start font-medium text-foreground underline underline-offset-2"
           >
-            Return to live browser
+            {t("browserPreview.returnLiveBrowser")}
           </button>
         )}
         {fullScreen && session && !human && hasTakenControl && (
           <div className="pointer-events-auto flex max-w-sm flex-col items-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-center text-sm shadow-lg">
             <p role="status" className="text-muted-foreground">
               {effectiveState === "human" || effectiveState === "claiming"
-                ? "Waiting for the previous control session to release…"
-                : "Browser control disconnected. Reconnect to click and type."}
+                ? t("browserPreview.waitingRelease")
+                : t("browserPreview.controlDisconnected")}
             </p>
             <button
               type="button"
@@ -1165,7 +1172,9 @@ export function AgentBrowserPreview({
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-2 font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw size={14} aria-hidden />
-              {busy ? "Reconnecting…" : "Reconnect control"}
+              {busy
+                ? t("browserPreview.reconnecting")
+                : t("browserPreview.reconnectControl")}
             </button>
           </div>
         )}
@@ -1187,7 +1196,8 @@ export function AgentBrowserPreview({
             }}
             className={`pointer-events-auto inline-flex items-center gap-1 text-foreground underline-offset-2 hover:underline ${fullScreen ? "rounded-lg border border-border bg-background px-3 py-2 text-sm shadow-lg" : "self-start"}`}
           >
-            <RefreshCw size={12} aria-hidden /> Reconnect preview
+            <RefreshCw size={12} aria-hidden />{" "}
+            {t("browserPreview.reconnectPreview")}
           </button>
         )}
       </div>
@@ -1228,10 +1238,11 @@ export function AgentBrowserPreview({
             resumeButtonRef.current?.focus();
           }}
         >
-          <DialogTitle className="sr-only">Browser control</DialogTitle>
+          <DialogTitle className="sr-only">
+            {t("browserPreview.dialogControlTitle")}
+          </DialogTitle>
           <DialogDescription className="sr-only">
-            Interact with the Agent browser while the Agent is paused. Choose
-            Exit takeover to continue the Agent.
+            {t("browserPreview.dialogControlDesc")}
           </DialogDescription>
           {fullScreen && browserContent}
         </DialogContent>
@@ -1280,12 +1291,12 @@ export function AgentBrowserPreview({
         >
           <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-2 sm:px-6">
             <DialogTitle className="text-xl">
-              Tell Solider what you did
+              {t("browserPreview.tellSoliderTitle")}
             </DialogTitle>
             <DialogClose asChild>
               <button
                 type="button"
-                aria-label="Close"
+                aria-label={t("browserPreview.closeAria")}
                 disabled={busy}
                 className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
@@ -1295,12 +1306,11 @@ export function AgentBrowserPreview({
           </div>
           <div className="min-h-0 overflow-y-auto px-4 pt-2 pb-4 sm:px-6 space-y-4">
             <DialogDescription>
-              Add an optional note, such as “I signed in,” to help Solider
-              continue. You can also continue without a note.
+              {t("browserPreview.noteDialogDesc")}
             </DialogDescription>
             <textarea
-              aria-label="What did you do? (optional)"
-              placeholder="e.g. I've signed in…"
+              aria-label={t("browserPreview.noteLabelAria")}
+              placeholder={t("browserPreview.notePlaceholder")}
               value={note}
               onChange={(event) => {
                 const value = event.target.value;
@@ -1322,8 +1332,7 @@ export function AgentBrowserPreview({
             />
             {!session && (
               <p className="text-sm text-muted-foreground">
-                This run has ended. Continue will start a new Agent turn with
-                your saved context.
+                {t("browserPreview.runEndedNote")}
               </p>
             )}
             {error && (
@@ -1339,7 +1348,9 @@ export function AgentBrowserPreview({
               onClick={() => void resumeAgent()}
               className="justify-self-end rounded-xl bg-foreground px-5 py-3 font-medium text-background hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {busy ? "Continuing…" : "Send and continue"}
+              {busy
+                ? t("browserPreview.continuing")
+                : t("browserPreview.sendAndContinue")}
             </button>
           </div>
         </DialogContent>

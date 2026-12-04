@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { jest } from "@jest/globals";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SubmitStopButton } from "../SubmitStopButton";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 Object.defineProperty(globalThis, "ResizeObserver", {
   configurable: true,
@@ -63,7 +65,9 @@ describe("SubmitStopButton paid mode colors", () => {
       </TooltipProvider>,
     );
 
-    expect(screen.getByLabelText("Send message")).toBeDisabled();
+    expect(
+      screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria")),
+    ).toBeDisabled();
   });
 
   it("prioritizes the loading reason while destination messages load", async () => {
@@ -79,7 +83,9 @@ describe("SubmitStopButton paid mode colors", () => {
       </TooltipProvider>,
     );
 
-    const sendButton = screen.getByLabelText("Send message");
+    const sendButton = screen.getByLabelText(
+      translate(DEFAULT_LOCALE, "submitStop.sendAria"),
+    );
     expect(sendButton).toBeDisabled();
 
     await user.hover(sendButton.parentElement!);

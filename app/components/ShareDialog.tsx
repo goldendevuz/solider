@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { SoliderMark } from "@/components/icons/solider-mark";
 import { MessagePartHandler } from "@/app/components/MessagePartHandler";
 import { FilePartRenderer } from "@/app/components/FilePartRenderer";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ShareDialogProps {
   open: boolean;
@@ -32,6 +33,7 @@ export const ShareDialog = ({
   chatTitle,
   existingShareId,
 }: ShareDialogProps) => {
+  const { t } = useI18n();
   const [shareUrl, setShareUrl] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string>("");
@@ -69,7 +71,7 @@ export const ShareDialog = ({
             setShareUrl(url);
           }
         } catch (err) {
-          setError("Failed to generate share link. Please try again.");
+          setError(t("shareDialog.generateError"));
           console.error("Share error:", err);
         } finally {
           setIsGenerating(false);
@@ -78,16 +80,16 @@ export const ShareDialog = ({
 
       handleAutoShare();
     }
-  }, [open, existingShareId, chatId, shareChat, updateShareDate]);
+  }, [open, existingShareId, chatId, shareChat, updateShareDate, t]);
 
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      toast.success("Link copied to clipboard");
+      toast.success(t("shareDialog.copiedToast"));
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      toast.error("Failed to copy link");
+      toast.error(t("shareDialog.copyFailedToast"));
       console.error("Copy error:", err);
     }
   };
@@ -129,14 +131,14 @@ export const ShareDialog = ({
             size="icon"
             className="h-9 w-9 rounded-lg"
             onClick={handleClose}
-            aria-label="Close"
+            aria-label={t("shareDialog.closeAria")}
           >
             <XIcon className="h-5 w-5" />
           </Button>
         </div>
 
         <DialogDescription className="sr-only">
-          Share this conversation via a public link
+          {t("shareDialog.description")}
         </DialogDescription>
 
         {/* Loading State */}
@@ -145,7 +147,7 @@ export const ShareDialog = ({
             <div className="flex flex-col items-center gap-4">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Generating share link...
+                {t("shareDialog.generating")}
               </p>
             </div>
           </div>
@@ -173,9 +175,7 @@ export const ShareDialog = ({
                       );
                     }
                   } catch (err) {
-                    setError(
-                      "Failed to generate share link. Please try again.",
-                    );
+                    setError(t("shareDialog.generateError"));
                   } finally {
                     setIsGenerating(false);
                   }
@@ -184,7 +184,7 @@ export const ShareDialog = ({
                 size="sm"
                 className="w-full"
               >
-                Try again
+                {t("shareDialog.tryAgain")}
               </Button>
             </div>
           </div>
@@ -352,7 +352,9 @@ export const ShareDialog = ({
                     </div>
                   </div>
                   <span className="text-xs text-center max-w-16">
-                    {copied ? "Copied!" : "Copy link"}
+                    {copied
+                      ? t("shareDialog.copied")
+                      : t("shareDialog.copyLink")}
                   </span>
                 </button>
 

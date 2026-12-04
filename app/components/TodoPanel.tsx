@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { ChatStatus } from "@/types";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   SharedTodoItem,
   getStatusIcon,
@@ -22,6 +23,7 @@ export const TodoPanel = ({ status, placement = "chat" }: TodoPanelProps) => {
     setIsTodoPanelExpanded,
     sidebarOpen,
   } = useGlobalState();
+  const { t } = useI18n();
 
   const viewState = getTodoPanelViewState(todos, status);
   const {
@@ -63,12 +65,12 @@ export const TodoPanel = ({ status, placement = "chat" }: TodoPanelProps) => {
   };
 
   const headerText = isExpanded
-    ? "Task progress"
+    ? t("todoPanel.taskProgress")
     : currentTodo
       ? currentTodo.content
       : stats.done === 0
-        ? `${stats.total} To-dos`
-        : `${stats.done} of ${stats.total} To-dos`;
+        ? t("todoPanel.todosTotal", { total: stats.total })
+        : t("todoPanel.todosDone", { done: stats.done, total: stats.total });
 
   const headerCounter = currentTodo
     ? `${currentTodoIndex + 1} / ${stats.total}`
@@ -90,7 +92,9 @@ export const TodoPanel = ({ status, placement = "chat" }: TodoPanelProps) => {
       <button
         onClick={handleToggleExpand}
         className="flex items-center w-full gap-2 pl-3 pr-4 py-2 hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-        aria-label={isExpanded ? "Collapse todos" : "Expand todos"}
+        aria-label={
+          isExpanded ? t("todoPanel.collapseAria") : t("todoPanel.expandAria")
+        }
       >
         {!isExpanded && currentTodo && currentTodoDisplayStatus ? (
           <span className="flex-shrink-0">

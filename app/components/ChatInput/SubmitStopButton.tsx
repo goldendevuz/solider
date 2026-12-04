@@ -8,6 +8,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 import type { ChatStatus } from "@/types";
 import type { ChatMode } from "@/types/chat";
 import type { UploadedFileState } from "@/types/file";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const BASE_BUTTON_CLASSES = "rounded-full p-0 w-8 h-8 min-w-0";
 
@@ -49,16 +50,17 @@ function getSubmitButtonVariantClasses(
 }
 
 function getSendButtonTooltip(
+  t: ReturnType<typeof useI18n>["t"],
   isOnline: boolean,
   hasFileErrors: boolean,
   isUploading: boolean,
   sendDisabledReason?: string,
 ): string {
   if (sendDisabledReason) return sendDisabledReason;
-  if (!isOnline) return "Reconnect to send";
-  if (hasFileErrors) return "Remove failed files to send";
-  if (isUploading) return "File upload pending";
-  return "Send (⏎)";
+  if (!isOnline) return t("submitStop.reconnectToSend");
+  if (hasFileErrors) return t("submitStop.removeFailedFiles");
+  if (isUploading) return t("submitStop.uploadPending");
+  return t("submitStop.sendTooltip");
 }
 
 export interface SubmitStopButtonProps {
@@ -92,6 +94,7 @@ export function SubmitStopButton({
   isOnline = true,
   sendDisabledReason,
 }: SubmitStopButtonProps) {
+  const { t } = useI18n();
   useHotkeys(
     "ctrl+c",
     (e) => {
@@ -103,7 +106,7 @@ export function SubmitStopButton({
       enableOnFormTags: true,
       enableOnContentEditable: true,
       preventDefault: true,
-      description: "Stop AI generation",
+      description: t("submitStop.stopHotkeyDesc"),
     },
     [isGenerating, onStop],
   );
@@ -120,13 +123,13 @@ export function SubmitStopButton({
               onClick={onStop}
               variant="ghost"
               className={`${BASE_BUTTON_CLASSES} ${getStopButtonVariantClasses(chatMode, isPaid, useNeutralAgentStyle)}`}
-              aria-label="Stop generation"
+              aria-label={t("submitStop.stopAria")}
             >
               <Square className="w-[15px] h-[15px]" fill="currentColor" />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            <p>Stop (⌃C)</p>
+            <p>{t("submitStop.stopTooltip")}</p>
           </TooltipContent>
         </TooltipPrimitive.Root>
       </div>
@@ -150,7 +153,7 @@ export function SubmitStopButton({
                 }
                 variant="default"
                 className={`${BASE_BUTTON_CLASSES} ${getSubmitButtonVariantClasses(chatMode, isPaid, useNeutralAgentStyle)}`}
-                aria-label="Send message"
+                aria-label={t("submitStop.sendAria")}
                 data-testid="send-button"
               >
                 <ArrowUp size={15} strokeWidth={3} />
@@ -160,6 +163,7 @@ export function SubmitStopButton({
           <TooltipContent>
             <p>
               {getSendButtonTooltip(
+                t,
                 isOnline,
                 uploadedFiles.some((f) => f.error),
                 isUploadingFiles,

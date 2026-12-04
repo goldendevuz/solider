@@ -3,6 +3,16 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Doc } from "@/convex/_generated/dataModel";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const optionsAria = translate(DEFAULT_LOCALE, "sidebarProjectItem.optionsAria", {
+  name: "Acme",
+});
+const pinLabel = translate(DEFAULT_LOCALE, "sidebarProjectItem.pin");
+const unpinLabel = translate(DEFAULT_LOCALE, "sidebarProjectItem.unpin");
+const editLabel = translate(DEFAULT_LOCALE, "sidebarProjectItem.edit");
+const deleteLabel = translate(DEFAULT_LOCALE, "sidebarProjectItem.delete");
 import {
   type SidebarChatDragData,
   type SidebarChatDropData,
@@ -191,9 +201,7 @@ describe("SidebarProjectItem", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "Project options for Acme" }),
-    );
+    await user.click(screen.getByRole("button", { name: optionsAria }));
     expect(
       await screen.findByText("/Users/hackerai/targets/acme"),
     ).toBeInTheDocument();
@@ -211,27 +219,23 @@ describe("SidebarProjectItem", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "Project options for Acme" }),
-    );
-    await user.click(await screen.findByRole("menuitem", { name: "Pin" }));
+    await user.click(screen.getByRole("button", { name: optionsAria }));
+    await user.click(await screen.findByRole("menuitem", { name: pinLabel }));
     await waitFor(() => {
       expect(mockPinProject).toHaveBeenCalledWith({ projectId: "project-1" });
     });
 
-    await user.click(
-      screen.getByRole("button", { name: "Project options for Acme" }),
-    );
-    await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+    await user.click(screen.getByRole("button", { name: optionsAria }));
+    await user.click(await screen.findByRole("menuitem", { name: editLabel }));
     expect(screen.getByTestId("project-edit-dialog")).toHaveAttribute(
       "data-open",
       "true",
     );
 
+    await user.click(screen.getByRole("button", { name: optionsAria }));
     await user.click(
-      screen.getByRole("button", { name: "Project options for Acme" }),
+      await screen.findByRole("menuitem", { name: deleteLabel }),
     );
-    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
     expect(screen.getByTestId("project-delete-dialog")).toHaveAttribute(
       "data-open",
       "true",
@@ -252,10 +256,8 @@ describe("SidebarProjectItem", () => {
     );
 
     expect(screen.queryByTestId("project-pin-icon")).not.toBeInTheDocument();
-    await user.click(
-      screen.getByRole("button", { name: "Project options for Acme" }),
-    );
-    await user.click(await screen.findByRole("menuitem", { name: "Unpin" }));
+    await user.click(screen.getByRole("button", { name: optionsAria }));
+    await user.click(await screen.findByRole("menuitem", { name: unpinLabel }));
     await waitFor(() => {
       expect(mockUnpinProject).toHaveBeenCalledWith({
         projectId: "project-1",

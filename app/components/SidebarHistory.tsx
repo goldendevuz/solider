@@ -5,6 +5,7 @@ import { MessageSquare } from "lucide-react";
 import ChatItem from "./ChatItem";
 import Loading from "@/components/ui/loading";
 import { SlowLoadingNotice } from "./SlowLoadingNotice";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export type SidebarPaginationStatus =
   "LoadingFirstPage" | "CanLoadMore" | "LoadingMore" | "Exhausted";
@@ -26,6 +27,7 @@ const SidebarHistory: React.FC<SidebarHistoryProps> = ({
   showEmptyState = true,
   testId = "sidebar-chat-list",
 }) => {
+  const { t } = useI18n();
   const loaderRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const statusRef = useRef(paginationStatus);
@@ -70,7 +72,7 @@ const SidebarHistory: React.FC<SidebarHistoryProps> = ({
     // Loading state
     return (
       <div className="p-2">
-        <SlowLoadingNotice label="Loading task history…" />
+        <SlowLoadingNotice label={t("sidebarHistory.loading")} />
         <div className="space-y-3">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="animate-pulse">
@@ -96,10 +98,10 @@ const SidebarHistory: React.FC<SidebarHistoryProps> = ({
       >
         <MessageSquare className="w-12 h-12 text-sidebar-accent-foreground mb-4" />
         <h3 className="text-lg font-medium text-sidebar-foreground mb-2">
-          No tasks yet
+          {t("sidebarHistory.emptyTitle")}
         </h3>
         <p className="text-sm text-sidebar-accent-foreground mb-4">
-          Start a task to see your task history here
+          {t("sidebarHistory.emptySubtitle")}
         </p>
       </div>
     );
@@ -142,7 +144,7 @@ const SidebarHistory: React.FC<SidebarHistoryProps> = ({
           className="flex justify-center py-2 text-sidebar-accent-foreground"
           aria-hidden
         >
-          <span className="text-xs">Scroll for more</span>
+          <span className="text-xs">{t("sidebarHistory.scrollMore")}</span>
         </div>
       )}
     </div>

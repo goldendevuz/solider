@@ -2,6 +2,40 @@ import "@testing-library/jest-dom";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const catTerminalCommand = translate(
+  DEFAULT_LOCALE,
+  "approval.catTerminalCommand",
+);
+const allowOnce = translate(DEFAULT_LOCALE, "approval.allowOnce");
+const denyLabel = translate(DEFAULT_LOCALE, "approval.deny");
+const moreOptionsAria = translate(DEFAULT_LOCALE, "approval.moreOptionsAria");
+const exactActionAria = translate(DEFAULT_LOCALE, "approval.exactActionAria");
+const needsApproval = translate(DEFAULT_LOCALE, "approval.needsApproval");
+const autoReviewFailed = translate(
+  DEFAULT_LOCALE,
+  "approval.autoReviewFailed",
+);
+const allowConversation = translate(
+  DEFAULT_LOCALE,
+  "approval.allowConversation",
+);
+const riskLabel = (risk: string) =>
+  translate(DEFAULT_LOCALE, "approval.riskLabel", { risk });
+const commandsGrantDesc = (cmd: string) =>
+  translate(DEFAULT_LOCALE, "approval.grantCommands", { cmd });
+const sessionReconnecting = translate(
+  DEFAULT_LOCALE,
+  "approval.sessionReconnecting",
+);
+const sessionReconnectError = translate(
+  DEFAULT_LOCALE,
+  "approval.sessionReconnectError",
+);
+const retryConnection = translate(DEFAULT_LOCALE, "approval.retryConnection");
+const stopAgent = translate(DEFAULT_LOCALE, "approval.stopAgent");
 
 const mockSendToolApproval = jest.fn(() => Promise.resolve());
 const mockOnRetryConnection = jest.fn();
@@ -61,16 +95,14 @@ describe("AgentApprovalPrompt", () => {
   it("renders a compact approval card instead of selectable option rows", () => {
     renderPrompt();
 
-    expect(screen.getByText("Terminal command")).toBeInTheDocument();
+    expect(screen.getByText(catTerminalCommand)).toBeInTheDocument();
     expect(screen.getByText(request.title)).toBeInTheDocument();
     expect(screen.getByText(request.justification)).toBeInTheDocument();
     expect(screen.getByText(request.target)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Deny" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: denyLabel })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: allowOnce })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Allow once" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "More approval options" }),
+      screen.getByRole("button", { name: moreOptionsAria }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -86,7 +118,7 @@ describe("AgentApprovalPrompt", () => {
     );
 
     expect(
-      screen.getByText("Recon worker · Terminal command"),
+      screen.getByText(`Recon worker · ${catTerminalCommand}`),
     ).toBeInTheDocument();
   });
 
@@ -95,7 +127,7 @@ describe("AgentApprovalPrompt", () => {
 
     const target = screen.getByTestId("agent-approval-target");
     expect(target.tagName).toBe("PRE");
-    expect(target).toHaveAccessibleName("Exact action");
+    expect(target).toHaveAccessibleName(exactActionAria);
     expect(target).toHaveTextContent(request.target);
     expect(target.querySelector("code")).toHaveAttribute("translate", "no");
   });
@@ -158,15 +190,15 @@ describe("AgentApprovalPrompt", () => {
     );
 
     expect(screen.getByTestId("agent-auto-review-summary")).toHaveTextContent(
-      "This action needs your approval",
+      needsApproval,
     );
     expect(screen.getByTestId("agent-auto-review-summary")).toHaveTextContent(
-      "Risk: scope expansion",
+      riskLabel("scope expansion"),
     );
     expect(screen.getByTestId("agent-auto-review-summary")).toHaveTextContent(
       "The requested scan exceeds the authorized scope.",
     );
-    expect(screen.getByRole("button", { name: "Allow once" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: allowOnce })).toBeEnabled();
   });
 
   it("uses plain language when automatic review fails closed", () => {
@@ -188,7 +220,7 @@ describe("AgentApprovalPrompt", () => {
     );
 
     expect(screen.getByTestId("agent-auto-review-summary")).toHaveTextContent(
-      "Couldn’t approve this automatically",
+      autoReviewFailed,
     );
   });
 
@@ -217,7 +249,7 @@ describe("AgentApprovalPrompt", () => {
   it("approves once when Enter activates the focused primary action", async () => {
     const user = userEvent.setup();
     renderPrompt();
-    const allowButton = screen.getByRole("button", { name: "Allow once" });
+    const allowButton = screen.getByRole("button", { name: allowOnce });
     allowButton.focus();
 
     await user.keyboard("{Enter}");
@@ -243,7 +275,7 @@ describe("AgentApprovalPrompt", () => {
   it("approves once from the primary action", async () => {
     renderPrompt();
 
-    fireEvent.click(screen.getByRole("button", { name: "Allow once" }));
+    fireEvent.click(screen.getByRole("button", { name: allowOnce }));
 
     await waitFor(() =>
       expect(mockSendToolApproval).toHaveBeenCalledWith({
@@ -257,16 +289,16 @@ describe("AgentApprovalPrompt", () => {
   it("approves the validated command prefix for this conversation", async () => {
     renderPrompt();
 
-    fireEvent.keyDown(
-      screen.getByRole("button", { name: "More approval options" }),
-      { key: "ArrowDown", code: "ArrowDown" },
-    );
+    fireEvent.keyDown(screen.getByRole("button", { name: moreOptionsAria }), {
+      key: "ArrowDown",
+      code: "ArrowDown",
+    });
     expect(
-      screen.queryByText("Commands starting with ping -c 4"),
+      screen.queryByText(commandsGrantDesc("ping -c 4")),
     ).not.toBeInTheDocument();
     fireEvent.click(
       await screen.findByRole("menuitem", {
-        name: "Allow this conversation: Commands starting with ping -c 4",
+        name: `${allowConversation}: ${commandsGrantDesc("ping -c 4")}`,
       }),
     );
 
@@ -296,14 +328,14 @@ describe("AgentApprovalPrompt", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: "More approval options" }),
+      screen.queryByRole("button", { name: moreOptionsAria }),
     ).not.toBeInTheDocument();
   });
 
   it("denies from the secondary action", async () => {
     renderPrompt();
 
-    fireEvent.click(screen.getByRole("button", { name: "Deny" }));
+    fireEvent.click(screen.getByRole("button", { name: denyLabel }));
 
     await waitFor(() =>
       expect(mockSendToolApproval).toHaveBeenCalledWith({
@@ -423,9 +455,9 @@ describe("AgentApprovalPrompt", () => {
     );
 
     expect(
-      screen.queryByRole("button", { name: "More approval options" }),
+      screen.queryByRole("button", { name: moreOptionsAria }),
     ).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Allow once" }));
+    fireEvent.click(screen.getByRole("button", { name: allowOnce }));
 
     await waitFor(() =>
       expect(mockSendToolApproval).toHaveBeenCalledWith({
@@ -440,14 +472,12 @@ describe("AgentApprovalPrompt", () => {
     mockSession = null;
     renderPrompt();
 
+    expect(screen.getByText(sessionReconnecting)).toBeInTheDocument();
     expect(
-      screen.getByText("Reconnecting to the Agent approval session..."),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Allow once" }),
+      screen.queryByRole("button", { name: allowOnce }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Stop agent" }));
+    fireEvent.click(screen.getByRole("button", { name: stopAgent }));
 
     expect(mockOnStop).toHaveBeenCalledTimes(1);
   });
@@ -456,16 +486,12 @@ describe("AgentApprovalPrompt", () => {
     mockSession = null;
     renderPrompt({ hasConnectionError: true });
 
-    expect(
-      screen.getByText("Could not reconnect to the Agent approval session."),
-    ).toBeInTheDocument();
+    expect(screen.getByText(sessionReconnectError)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry connection" }));
+    fireEvent.click(screen.getByRole("button", { name: retryConnection }));
 
     expect(mockOnRetryConnection).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByRole("button", { name: "Stop agent" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: stopAgent })).toBeInTheDocument();
   });
 
   it("does not submit modified Enter shortcuts", () => {

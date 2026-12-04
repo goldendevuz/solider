@@ -4,6 +4,82 @@ import React, { Component, ReactNode } from "react";
 import { ConvexError } from "convex/values";
 import { toast } from "sonner";
 import { isExpectedConvexErrorCode } from "@/lib/utils/expected-convex-errors";
+import { useI18n } from "@/app/contexts/I18nContext";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const getDocumentLocale = () => {
+  if (typeof document === "undefined") return DEFAULT_LOCALE;
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+};
+
+function ConvexErrorFallback({
+  isSuspended,
+  errorMessage,
+  onRetry,
+  onRefresh,
+  onGoHome,
+}: {
+  isSuspended: boolean;
+  errorMessage?: string;
+  onRetry: () => void;
+  onRefresh: () => void;
+  onGoHome: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center px-4 py-8 min-h-0">
+      <div className="w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col items-center space-y-8">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-foreground mb-2">
+            {isSuspended
+              ? t("convexBoundary.accountSuspended")
+              : t("convexBoundary.somethingWrong")}
+          </h1>
+          <p className="text-muted-foreground mb-6">
+            {isSuspended
+              ? errorMessage || t("convexBoundary.suspendedBody")
+              : t("convexBoundary.unexpectedFallback")}
+          </p>
+          <div className="flex gap-3 justify-center">
+            {isSuspended ? (
+              <a
+                href="https://help.hackerai.co/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"
+              >
+                {t("convexBoundary.contactSupport")}
+              </a>
+            ) : (
+              <>
+                <button
+                  onClick={onRetry}
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"
+                >
+                  {t("convexBoundary.tryAgain")}
+                </button>
+                <button
+                  onClick={onRefresh}
+                  className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 transition-colors text-sm font-medium"
+                >
+                  {t("convexBoundary.refreshPage")}
+                </button>
+                <button
+                  onClick={onGoHome}
+                  className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 transition-colors text-sm font-medium"
+                >
+                  {t("convexBoundary.newTask")}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 interface Props {
   children: ReactNode;
@@ -26,6 +102,7 @@ export class ConvexErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    const locale = getDocumentLocale();
     // Handle ConvexError with toast
     if (error instanceof ConvexError) {
       const errorData = error.data as { code?: string; message?: string };
@@ -36,23 +113,25 @@ export class ConvexErrorBoundary extends Component<Props, State> {
       // Note: CHAT_NOT_FOUND is now handled gracefully in the query itself
       // by returning empty results, so we don't need to handle it here
       if (errorData?.code === "CHAT_UNAUTHORIZED") {
-        toast.error("Access denied", {
-          description: "You don't have permission to access this task.",
+        toast.error(translate(locale, "convexBoundary.accessDenied"), {
+          description: translate(locale, "convexBoundary.accessDeniedDesc"),
         });
       } else {
         toast.error(
           errorData?.code === "CHAT_ACCESS_SUSPENDED"
-            ? "Account suspended"
-            : "Error",
+            ? translate(locale, "convexBoundary.accountSuspended")
+            : translate(locale, "convexBoundary.errorTitle"),
           {
-            description: errorData?.message || "An unexpected error occurred.",
+            description:
+              errorData?.message ||
+              translate(locale, "convexBoundary.unexpectedError"),
           },
         );
       }
     } else {
       console.error("ConvexErrorBoundary caught an error:", error, errorInfo);
-      toast.error("Something went wrong", {
-        description: "Please try refreshing the page.",
+      toast.error(translate(locale, "convexBoundary.somethingWrong"), {
+        description: translate(locale, "convexBoundary.tryRefreshing"),
       });
     }
   }
@@ -78,54 +157,13 @@ export class ConvexErrorBoundary extends Component<Props, State> {
       const isSuspended = errorData?.code === "CHAT_ACCESS_SUSPENDED";
       return (
         this.props.fallback || (
-          <div className="flex-1 flex flex-col items-center justify-center px-4 py-8 min-h-0">
-            <div className="w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col items-center space-y-8">
-              <div className="text-center">
-                <h1 className="text-2xl font-bold text-foreground mb-2">
-                  {isSuspended ? "Account suspended" : "Something went wrong"}
-                </h1>
-                <p className="text-muted-foreground mb-6">
-                  {isSuspended
-                    ? errorData?.message ||
-                      "Your account has been suspended. Contact support if you believe this is a mistake."
-                    : "An unexpected error occurred. You can try again or start a new conversation."}
-                </p>
-                <div className="flex gap-3 justify-center">
-                  {isSuspended ? (
-                    <a
-                      href="https://help.hackerai.co/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"
-                    >
-                      Contact Support
-                    </a>
-                  ) : (
-                    <>
-                      <button
-                        onClick={this.handleRetry}
-                        className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"
-                      >
-                        Try Again
-                      </button>
-                      <button
-                        onClick={this.handleRefresh}
-                        className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 transition-colors text-sm font-medium"
-                      >
-                        Refresh Page
-                      </button>
-                      <button
-                        onClick={this.handleGoHome}
-                        className="px-4 py-2 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/90 transition-colors text-sm font-medium"
-                      >
-                        New Task
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+          <ConvexErrorFallback
+            isSuspended={isSuspended}
+            errorMessage={errorData?.message}
+            onRetry={this.handleRetry}
+            onRefresh={this.handleRefresh}
+            onGoHome={this.handleGoHome}
+          />
         )
       );
     }

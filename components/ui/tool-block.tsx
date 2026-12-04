@@ -1,5 +1,6 @@
 import React from "react";
 import { Shimmer } from "@/components/ai-elements/shimmer";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface ToolBlockProps {
   icon: React.ReactNode;
@@ -24,6 +25,7 @@ const ToolBlock: React.FC<ToolBlockProps> = ({
   ariaLabel,
   accessibleLabel,
 }) => {
+  const { t } = useI18n();
   const baseClasses =
     `rounded-xl px-3 py-[6px] border bg-card inline-flex max-w-full gap-[6px] items-center relative h-[38px] overflow-hidden transition-colors ${isShimmer ? "border-brand-line" : "border-border"}`;
   const clickableClasses = isClickable
@@ -65,7 +67,7 @@ const ToolBlock: React.FC<ToolBlockProps> = ({
           aria-label={
             accessibleLabel ??
             ariaLabel ??
-            (target ? `Open ${target} in sidebar` : undefined)
+            (target ? t("ui.openInSidebarAria", { target }) : undefined)
           }
         >
           {content}

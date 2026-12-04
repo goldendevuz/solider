@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { useConvex } from "convex/react";
 import type { Doc } from "@/convex/_generated/dataModel";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const mockUpdateProject = jest.fn<any>().mockResolvedValue(null);
 const mockDeleteProject = jest.fn<any>().mockResolvedValue(null);
@@ -50,10 +52,16 @@ describe("project management dialogs", () => {
       <ProjectEditDialog project={project} open onOpenChange={onOpenChange} />,
     );
 
-    const input = screen.getByLabelText("Project name");
+    const input = screen.getByLabelText(
+      translate(DEFAULT_LOCALE, "projectEdit.nameLabel"),
+    );
     await user.clear(input);
     await user.type(input, "Acme recon");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectEdit.save"),
+      }),
+    );
 
     await waitFor(() => {
       expect(mockUpdateProject).toHaveBeenCalledWith({
@@ -83,11 +91,13 @@ describe("project management dialogs", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Open HackerAI Desktop to change or remove this folder.",
+        translate(DEFAULT_LOCALE, "projectEdit.openDesktopHint"),
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Remove linked folder" }),
+      screen.queryByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectEdit.removeFolderAria"),
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -108,11 +118,19 @@ describe("project management dialogs", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Change" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectEdit.change"),
+      }),
+    );
     expect(
       await screen.findByText("/Users/hackerai/targets/beta"),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectEdit.save"),
+      }),
+    );
 
     await waitFor(() => {
       expect(mockUpdateProject).toHaveBeenCalledWith({
@@ -140,9 +158,15 @@ describe("project management dialogs", () => {
     );
 
     await user.click(
-      screen.getByRole("button", { name: "Remove linked folder" }),
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectEdit.removeFolderAria"),
+      }),
     );
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectEdit.save"),
+      }),
+    );
 
     await waitFor(() => {
       expect(mockUpdateProject).toHaveBeenCalledWith({
@@ -165,9 +189,15 @@ describe("project management dialogs", () => {
     );
 
     expect(
-      screen.getByText(/Tasks in this project will be kept/),
+      screen.getByText(
+        translate(DEFAULT_LOCALE, "projectDelete.description"),
+      ),
     ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: translate(DEFAULT_LOCALE, "projectDelete.delete"),
+      }),
+    );
 
     await waitFor(() => {
       expect(mockDeleteProject).toHaveBeenCalledWith({

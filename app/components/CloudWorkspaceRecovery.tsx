@@ -3,21 +3,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { captureAuthenticatedEvent } from "@/lib/analytics/client";
 import type { RecoveryView } from "@/lib/cloud-recovery/service";
-const steps: Record<string, string> = {
-  queued: "Preparing recovery…",
-  reboot_connected: "Checking terminal and file access…",
-  inventory_observed: "Creating a backup…",
-  backup_created: "Saving the recovered environment…",
-  recovered_state_paused: "Checking persistence after restart…",
-  normal_resume_verified: "Finishing verification…",
-  final_state_paused: "Restoring access…",
-  reconnecting: "Reconnecting your workspace…",
-};
+import { useI18n } from "@/app/contexts/I18nContext";
+
+const stepKeys = {
+  queued: "cloudRecovery.stepQueued",
+  reboot_connected: "cloudRecovery.stepRebootConnected",
+  inventory_observed: "cloudRecovery.stepInventoryObserved",
+  backup_created: "cloudRecovery.stepBackupCreated",
+  recovered_state_paused: "cloudRecovery.stepRecoveredStatePaused",
+  normal_resume_verified: "cloudRecovery.stepNormalResumeVerified",
+  final_state_paused: "cloudRecovery.stepFinalStatePaused",
+  reconnecting: "cloudRecovery.stepReconnecting",
+} as const;
+
 export function CloudWorkspaceRecovery({
   surface = "cloud_connection_error",
 }: {
   surface?: "cloud_connection_error" | "workspace_status";
 }) {
+  const { t } = useI18n();
   const [view, setView] = useState<RecoveryView>({ status: "hidden" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -117,7 +121,10 @@ export function CloudWorkspaceRecovery({
     }
   }
   async function contactSupport() {
-    const message = `My cloud workspace needs help recovering. Reference: ${view.reference ?? "unavailable"}. Status: ${view.status}.`;
+    const message = t("cloudRecovery.supportDraft", {
+      reference: view.reference ?? t("cloudRecovery.unavailableValue"),
+      status: view.status,
+    });
     try {
       if (
         typeof (window as Window & { Intercom?: unknown }).Intercom !==
@@ -132,15 +139,18 @@ export function CloudWorkspaceRecovery({
     }
   }
   if (view.status === "hidden" && !error) return null;
+  const stepKey =
+    stepKeys[(view.step ?? "queued") as keyof typeof stepKeys] ??
+    "cloudRecovery.stepFallback";
   return (
     <div
       className="mt-3 rounded-lg border p-4 text-sm"
-      aria-label="Cloud workspace recovery"
+      aria-label={t("cloudRecovery.regionAria")}
     >
-      <p className="font-medium mb-2">Cloud workspace</p>
+      <p className="font-medium mb-2">{t("cloudRecovery.title")}</p>
       {view.status === "hidden" ? null : view.status === "declined" ? (
         <>
-          <p>Recovery is available whenever you’re ready.</p>
+          <p>{t("cloudRecovery.declined")}</p>
           <Button
             className="mt-3"
             size="sm"
@@ -148,23 +158,20 @@ export function CloudWorkspaceRecovery({
             disabled={busy}
             onClick={() => void decide("reopen")}
           >
-            Review recovery
+            {t("cloudRecovery.reviewRecovery")}
           </Button>
         </>
       ) : view.status === "offered" ? (
         <>
-          <p>
-            Your cloud workspace couldn’t resume. Recovery may restart it from
-            saved disk. A restart stops running processes and discards changes
-            not saved to disk.
-          </p>
+          <p>{t("cloudRecovery.offeredTitle")}</p>
           <p className="mt-2 text-muted-foreground">
-            Recovery will not continue your previous task. After recovery, start
-            a new request.
+            {t("cloudRecovery.offeredHint")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" disabled={busy} onClick={() => void decide(true)}>
-              {busy ? "Submitting…" : "Recover workspace"}
+              {busy
+                ? t("cloudRecovery.submitting")
+                : t("cloudRecovery.recoverWorkspace")}
             </Button>
             <Button
               size="sm"
@@ -172,24 +179,18 @@ export function CloudWorkspaceRecovery({
               disabled={busy}
               onClick={() => void decide(false)}
             >
-              Not now
+              {t("cloudRecovery.notNow")}
             </Button>
           </div>
         </>
       ) : view.status === "recovered" ? (
-        <p role="status">
-          Workspace ready. You can start a new request now. Previous tasks will
-          not restart automatically.
-        </p>
+        <p role="status">{t("cloudRecovery.recovered")}</p>
       ) : view.status === "support" ? (
         <>
-          <p role="alert">
-            Your cloud workspace needs support to recover safely. Contact
-            support to review its status before trying recovery again.
-          </p>
+          <p role="alert">{t("cloudRecovery.supportNeeded")}</p>
           {view.reference && (
             <p className="mt-2 text-muted-foreground">
-              Reference: {view.reference}
+              {t("cloudRecovery.reference", { reference: view.reference })}
             </p>
           )}
           <Button
@@ -197,7 +198,7 @@ export function CloudWorkspaceRecovery({
             size="sm"
             onClick={() => void contactSupport()}
           >
-            Contact support
+            {t("cloudRecovery.contactSupport")}
           </Button>
           <a
             className="ml-3 underline"
@@ -205,23 +206,22 @@ export function CloudWorkspaceRecovery({
             target="_blank"
             rel="noopener noreferrer"
           >
-            Help center
+            {t("cloudRecovery.helpCenter")}
           </a>
         </>
       ) : (
         <p role="status">
           {view.status === "waiting"
-            ? "We’re waiting for current tasks and workspace connections to finish. We’ll check automatically and show recovery when it’s safe. This can take up to 15 minutes after the last activity."
-            : (steps[view.step ?? "queued"] ??
-              "Verifying your cloud workspace…")}{" "}
-          You can leave this page and return to check progress.
+            ? t("cloudRecovery.waitingHint")
+            : t(stepKey)}{" "}
+          {t("cloudRecovery.leavePageHint")}
         </p>
       )}
       {error && (
         <p className="mt-2" role="alert">
           {view.status === "hidden"
-            ? "Workspace status couldn’t be checked. Try again when your connection returns."
-            : "We couldn’t check recovery status. Your confirmation won’t be sent again."}
+            ? t("cloudRecovery.errorHidden")
+            : t("cloudRecovery.errorActive")}
           <Button
             className="ml-2"
             size="sm"
@@ -229,7 +229,7 @@ export function CloudWorkspaceRecovery({
             disabled={busy}
             onClick={() => void refresh().catch(() => setError(true))}
           >
-            Check status
+            {t("cloudRecovery.checkStatus")}
           </Button>
         </p>
       )}
