@@ -3,6 +3,11 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import DeleteAccountDialog from "../DeleteAccountDialog";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const t = (key: string, params?: Record<string, string | number>) =>
+  translate(DEFAULT_LOCALE, key, params);
 
 jest.mock("@workos-inc/authkit-nextjs/components", () => ({
   useAuth: jest.fn(),
@@ -101,7 +106,7 @@ describe("DeleteAccountDialog", () => {
     renderDialog();
 
     expect(screen.getByTestId("refresh-login-button")).toHaveTextContent(
-      "Refresh login",
+      t("deleteAccountDialog.refreshLogin"),
     );
     expect(screen.queryByTestId("delete-button")).not.toBeInTheDocument();
   });

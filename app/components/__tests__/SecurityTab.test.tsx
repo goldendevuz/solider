@@ -1,6 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { describe, expect, it, jest, beforeEach } from "@jest/globals";
 import type { CSSProperties, ReactNode } from "react";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const t = (key: string, params?: Record<string, string | number>) =>
+  translate(DEFAULT_LOCALE, key, params);
 
 const mockGetAccessToken = jest.fn<() => Promise<string | undefined>>();
 let mockWidgetAuthToken: (() => Promise<string>) | undefined;
@@ -90,7 +95,7 @@ describe("SecurityTab", () => {
 
     expect(mockWidgetAuthToken).toBeDefined();
     await expect(mockWidgetAuthToken?.()).rejects.toThrow(
-      "Unable to load security settings",
+      t("securityTab.unableToLoad"),
     );
   });
 
@@ -102,16 +107,20 @@ describe("SecurityTab", () => {
       "rounded-lg",
       "border",
     );
-    expect(screen.getByText("Log out of this device")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
-    expect(screen.getByText("Log out of all devices")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        /Log out of all active sessions across all devices, including your current session/,
-      ),
+      screen.getByText(t("securityTab.logOutDeviceTitle")),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Log out all" }),
+      screen.getByRole("button", { name: t("securityTab.logOutDeviceButton") }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(t("securityTab.logOutAllTitle")),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(t("securityTab.logOutAllDescription")),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: t("securityTab.logOutAllButton") }),
     ).toBeInTheDocument();
   });
 });
