@@ -1,3 +1,5 @@
+import { useI18n } from "@/app/contexts/I18nContext";
+
 const SKILL_ACRONYMS: Readonly<Record<string, string>> = {
   api: "API",
   aws: "AWS",
@@ -40,28 +42,32 @@ export const SubagentSkillBadges = ({
 }: {
   skills?: readonly string[];
 }) => {
+  const { t } = useI18n();
   const assignedSkills = specialistSkills(skills);
   if (assignedSkills.length === 0) return null;
 
   return (
-    <section className="min-w-0" aria-label="Assigned skills">
+    <section className="min-w-0" aria-label={t("subagents.assignedSkillsAria")}>
       <div className="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-        Skills <span aria-hidden>·</span>{" "}
+        {t("subagents.skillsLabel")} <span aria-hidden>·</span>{" "}
         <span className="tabular-nums">{assignedSkills.length}</span>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {assignedSkills.map((skill) => (
-          <span
-            key={skill}
-            title={`${formatSubagentSkillLabel(skill)} · Included when this specialist started`}
-            className="inline-flex max-w-full items-center rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-xs text-muted-foreground"
-          >
-            {formatSubagentSkillLabel(skill)}
-          </span>
-        ))}
+        {assignedSkills.map((skill) => {
+          const label = formatSubagentSkillLabel(skill);
+          return (
+            <span
+              key={skill}
+              title={t("subagents.skillTooltip", { skill: label })}
+              className="inline-flex max-w-full items-center rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-xs text-muted-foreground"
+            >
+              {label}
+            </span>
+          );
+        })}
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground">
-        Included when this specialist started.
+        {t("subagents.skillsFootnote")}
       </p>
     </section>
   );

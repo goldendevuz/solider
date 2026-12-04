@@ -2,6 +2,8 @@ import "@testing-library/jest-dom";
 import type { ReactNode } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 let mockIsMobile = true;
 let mockCompactTaskSidebar = false;
@@ -124,10 +126,18 @@ describe("ChatLayout responsive accessibility", () => {
           <div>Task content</div>
         </ChatLayout>,
       );
-      expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          translate(DEFAULT_LOCALE, "convexBoundary.somethingWrong"),
+        ),
+      ).toBeInTheDocument();
       expect(screen.queryByText("Task content")).not.toBeInTheDocument();
       mockHistoryError = false;
-      fireEvent.click(screen.getByRole("button", { name: "Try Again" }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: translate(DEFAULT_LOCALE, "convexBoundary.tryAgain"),
+        }),
+      );
       expect(screen.getByText("Task content")).toBeInTheDocument();
     } finally {
       log.mockRestore();
@@ -142,7 +152,9 @@ describe("ChatLayout responsive accessibility", () => {
     );
 
     expect(
-      screen.getByRole("dialog", { name: "Task sidebar" }),
+      screen.getByRole("dialog", {
+        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
+      }),
     ).toHaveAttribute("aria-modal", "true");
   });
 
@@ -182,12 +194,18 @@ describe("ChatLayout responsive accessibility", () => {
       "data-persist",
       "false",
     );
-    expect(screen.queryByRole("dialog", { name: "Task sidebar" })).toBeNull();
+    expect(
+      screen.queryByRole("dialog", {
+        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
+      }),
+    ).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Open task sidebar" }));
 
     expect(
-      screen.getByRole("dialog", { name: "Task sidebar" }),
+      screen.getByRole("dialog", {
+        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
+      }),
     ).toBeInTheDocument();
     expect(screen.getAllByTestId("main-sidebar").at(-1)).toHaveAttribute(
       "data-overlay",
@@ -195,7 +213,11 @@ describe("ChatLayout responsive accessibility", () => {
     );
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: "Task sidebar" })).toBeNull();
+    expect(
+      screen.queryByRole("dialog", {
+        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
+      }),
+    ).toBeNull();
   });
 
   it("keeps the preferred expanded sidebar in a wide workspace", () => {

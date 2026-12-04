@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/tooltip";
 import { usePinChat, useUnpinChat } from "@/app/hooks/useChats";
 import { useStartNewChat } from "@/app/hooks/useStartNewChat";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   getOpenSidebarProjectIdsSnapshot,
   getServerOpenSidebarProjectIdsSnapshot,
@@ -166,6 +167,7 @@ export function SidebarChatSections({
   loadMore,
   containerRef,
 }: SidebarChatSectionsProps) {
+  const { t } = useI18n();
   const [isPinnedOpen, setIsPinnedOpen] = useState(true);
   const [isTasksOpen, setIsTasksOpen] = useState(true);
   const openProjectIdsSnapshot = useSyncExternalStore(
@@ -210,10 +212,10 @@ export function SidebarChatSections({
 
     try {
       await pinChat({ chatId: chat.chatId });
-      toast.success("Task pinned");
+      toast.success(t("sidebarSections.taskPinned"));
     } catch (error) {
       console.error("Failed to pin dropped task:", error);
-      toast.error("Failed to pin task");
+      toast.error(t("sidebarSections.taskPinFailed"));
     }
   };
 
@@ -222,10 +224,10 @@ export function SidebarChatSections({
 
     try {
       await unpinChat({ chatId: chat.chatId });
-      toast.success("Task unpinned");
+      toast.success(t("sidebarSections.taskUnpinned"));
     } catch (error) {
       console.error("Failed to unpin dropped task:", error);
-      toast.error("Failed to unpin task");
+      toast.error(t("sidebarSections.taskUnpinFailed"));
     }
   };
 
@@ -272,7 +274,7 @@ export function SidebarChatSections({
       >
         {hasPinnedItems || activeTask ? (
           <CollapsibleChatSection
-            title="Pinned"
+            title={t("sidebarSections.pinned")}
             dropId={SIDEBAR_PINNED_DROP_ID}
             onDrop={handlePinnedDrop}
             open={isPinnedOpen}
@@ -305,7 +307,7 @@ export function SidebarChatSections({
         />
 
         <CollapsibleChatSection
-          title="Tasks"
+          title={t("sidebarSections.tasks")}
           dropId={SIDEBAR_TASKS_DROP_ID}
           onDrop={handleTasksDrop}
           open={isTasksOpen}
@@ -320,7 +322,7 @@ export function SidebarChatSections({
                   size="icon"
                   className="size-8 rounded-lg text-sidebar-foreground/45 opacity-0 transition-opacity hover:bg-sidebar-accent hover:text-sidebar-foreground group-hover/chat-section:opacity-100 group-focus-within/chat-section:opacity-100 focus-visible:opacity-100 touch-device:!opacity-100"
                   onClick={() => startNewChat()}
-                  aria-label="Start new task"
+                  aria-label={t("sidebarSections.startNewTask")}
                 >
                   <SquarePen className="size-[18px]" />
                 </Button>
@@ -330,7 +332,7 @@ export function SidebarChatSections({
                 sideOffset={8}
                 className="border-0 bg-black px-3 py-1.5 text-sm text-white shadow-md [&_svg]:bg-black [&_svg]:fill-black"
               >
-                New task
+                {t("sidebarSections.newTask")}
               </TooltipContent>
             </Tooltip>
           }

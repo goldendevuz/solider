@@ -45,6 +45,7 @@ import {
   useAgentApproval,
 } from "@/app/contexts/AgentApprovalContext";
 import { PASTED_TEXT_INLINE_RESTORE_MAX_CHARS } from "@/lib/utils/pasted-text-attachments";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   reconnectOnlineStatus,
   useOnlineStatus,
@@ -91,32 +92,35 @@ const ChatInputLoadingState = ({
   showAgentControls,
 }: {
   showAgentControls: boolean;
-}) => (
-  <div
-    aria-label="Loading task input"
-    aria-live="polite"
-    className="relative min-w-0 px-4 pb-3"
-    data-testid="chat-input-loading-state"
-    role="status"
-  >
-    <div className="mx-auto w-full min-w-0 max-w-full sm:min-w-[390px] sm:max-w-[768px]">
-      <div
-        className="chat-input-glass-surface relative z-10 flex h-[98px] flex-col justify-center gap-2 rounded-[22px] border border-black/8 px-4 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.02)] dark:border-border"
-        data-testid="chat-input-loading-surface"
-      >
-        <div className="h-3 w-32 animate-pulse rounded-full bg-muted-foreground/15 motion-reduce:animate-none" />
-        <div className="h-3 w-20 animate-pulse rounded-full bg-muted-foreground/10 motion-reduce:animate-none" />
-      </div>
-      {showAgentControls ? (
+}) => {
+  const { t } = useI18n();
+  return (
+    <div
+      aria-label={t("chatInput.loadingAria")}
+      aria-live="polite"
+      className="relative min-w-0 px-4 pb-3"
+      data-testid="chat-input-loading-state"
+      role="status"
+    >
+      <div className="mx-auto w-full min-w-0 max-w-full sm:min-w-[390px] sm:max-w-[768px]">
         <div
-          aria-hidden="true"
-          className="chat-input-glass-context relative z-0 mx-6 -mt-2 h-10 rounded-b-[18px] border border-t-0 border-black/8 md:hidden dark:border-border/70"
-          data-testid="chat-input-loading-controls"
-        />
-      ) : null}
+          className="chat-input-glass-surface relative z-10 flex h-[98px] flex-col justify-center gap-2 rounded-[22px] border border-black/8 px-4 shadow-[0px_12px_32px_0px_rgba(0,0,0,0.02)] dark:border-border"
+          data-testid="chat-input-loading-surface"
+        >
+          <div className="h-3 w-32 animate-pulse rounded-full bg-muted-foreground/15 motion-reduce:animate-none" />
+          <div className="h-3 w-20 animate-pulse rounded-full bg-muted-foreground/10 motion-reduce:animate-none" />
+        </div>
+        {showAgentControls ? (
+          <div
+            aria-hidden="true"
+            className="chat-input-glass-context relative z-0 mx-6 -mt-2 h-10 rounded-b-[18px] border border-t-0 border-black/8 md:hidden dark:border-border/70"
+            data-testid="chat-input-loading-controls"
+          />
+        ) : null}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const isBrowserFile = (file: UploadedFileState["file"]): file is File =>
   typeof globalThis.File !== "undefined" && file instanceof globalThis.File;
@@ -254,6 +258,7 @@ const ChatInputContent = ({
   sendDisabledReason,
   isResolvingInitialState = false,
 }: ChatInputProps) => {
+  const { t } = useI18n();
   const {
     chatMode,
     setChatMode,
@@ -697,12 +702,12 @@ const ChatInputContent = ({
           const selectedDesktop = isDesktopPreference(sandboxPreference);
           toast.info(
             selectedDesktop
-              ? "Desktop sandbox disconnected."
-              : "Local sandbox disconnected.",
+              ? t("chatInput.desktopDisconnected")
+              : t("chatInput.localDisconnected"),
             {
               description: selectedDesktop
-                ? "Reconnect the Desktop sandbox to keep using Agent."
-                : "Reconnect the selected local runner to keep using Agent.",
+                ? t("chatInput.reconnectDesktopDesc")
+                : t("chatInput.reconnectLocalDesc"),
               duration: 5000,
             },
           );
@@ -712,8 +717,8 @@ const ChatInputContent = ({
 
       setChatMode("ask");
       if (wasConnected) {
-        toast.info("Local sandbox disconnected. Switched to Ask mode.", {
-          description: "Reconnect your sandbox to use Agent mode.",
+        toast.info(t("chatInput.localSwitchedAsk"), {
+          description: t("chatInput.reconnectToUseAgentDesc"),
           duration: 5000,
         });
       }
@@ -724,6 +729,7 @@ const ChatInputContent = ({
     isFreeAgent,
     sandboxPreference,
     setChatMode,
+    t,
   ]);
 
   useEffect(() => {
@@ -744,11 +750,11 @@ const ChatInputContent = ({
     freeDesktopAgentOnlyActive && !freeAgentSandboxAvailable
       ? isDesktopPreference(sandboxPreference)
         ? desktopBridgeStatus === "connecting"
-          ? "Desktop sandbox is reconnecting"
-          : "Reconnect the Desktop sandbox to use Agent"
+          ? t("chatInput.desktopReconnectingReason")
+          : t("chatInput.desktopReconnectReason")
         : sandboxPreference === "e2b"
-          ? "Select a local sandbox to use Agent"
-          : "Reconnect the selected local sandbox to use Agent"
+          ? t("chatInput.selectLocalReason")
+          : t("chatInput.localReconnectReason")
       : undefined;
   const {
     selectedNativeDesktop,
@@ -800,15 +806,15 @@ const ChatInputContent = ({
     try {
       const reconnected = await reconnectOnlineStatus();
       if (!reconnected) {
-        toast.info("Still offline", {
-          description: "Check your connection, then try reconnecting again.",
+        toast.info(t("chatInput.stillOffline"), {
+          description: t("chatInput.stillOfflineDesc"),
         });
         return;
       }
       await onReconnect?.();
     } catch {
-      toast.error("Could not reconnect the chat", {
-        description: "Your draft is still saved. Please try again.",
+      toast.error(t("chatInput.reconnectChatError"), {
+        description: t("chatInput.draftSavedDesc"),
       });
     } finally {
       setIsReconnecting(false);
@@ -820,8 +826,8 @@ const ChatInputContent = ({
     content: string,
   ) => {
     if (content.length > PASTED_TEXT_INLINE_RESTORE_MAX_CHARS) {
-      toast.error("Pasted text is too long to show in the text field", {
-        description: "Edit it below 25,000 characters and try again.",
+      toast.error(t("chatInput.pastedRestoreTooLong"), {
+        description: t("chatInput.pastedRestoreTooLongDesc"),
       });
       return;
     }
@@ -855,10 +861,7 @@ const ChatInputContent = ({
                 aria-hidden="true"
                 className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
               />
-              <p>
-                You&apos;re offline. Keep typing—this draft will stay on this
-                device.
-              </p>
+              <p>{t("chatInput.offlineNotice")}</p>
             </div>
             <Button
               type="button"
@@ -868,7 +871,9 @@ const ChatInputContent = ({
               disabled={isReconnecting}
               onClick={() => void handleOfflineReconnect()}
             >
-              {isReconnecting ? "Reconnecting..." : "Reconnect"}
+              {isReconnecting
+                ? t("chatInput.reconnecting")
+                : t("chatInput.reconnect")}
             </Button>
           </div>
         )}
@@ -880,7 +885,7 @@ const ChatInputContent = ({
             onSelect={setSandboxPreference}
             reconnectInstructions={
               isDesktopPreference(sandboxPreference) && !selectedNativeDesktop
-                ? "Open HackerAI Desktop on your selected computer and sign in with the same account. Keep the app open while it reconnects."
+                ? t("chatInput.desktopReconnectInstructions")
                 : undefined
             }
             reconnecting={
@@ -939,7 +944,7 @@ const ChatInputContent = ({
           type="file"
           multiple
           className="hidden"
-          aria-label="Upload files"
+          aria-label={t("chatInput.uploadFilesAria")}
           onChange={handleFileUploadEvent}
         />
 

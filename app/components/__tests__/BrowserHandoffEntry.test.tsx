@@ -1,6 +1,29 @@
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { BrowserHandoffEntry } from "../BrowserHandoffEntry";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const openBrowserAria = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.openAgentBrowserAria",
+);
+const agentNeedsInput = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.agentNeedsInput",
+);
+const takeoverNeedsAttention = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.takeoverNeedsAttention",
+);
+const takeControlLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.takeControl",
+);
+const dismissPromptAria = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.dismissPromptAria",
+);
 
 let mockSession: {
   state: string;
@@ -69,7 +92,7 @@ it("keeps compact access available across opens, chats, reloads and legacy dismi
     <BrowserHandoffEntry chatId="chat" messages={messages} />,
   );
   expect(screen.queryByRole("status")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Open Agent browser" }));
+  fireEvent.click(screen.getByRole("button", { name: openBrowserAria }));
   expect(mockOpenSidebar).toHaveBeenCalledWith(
     expect.objectContaining({ toolCallId: "current-browser" }),
   );
@@ -81,24 +104,18 @@ it("keeps compact access available across opens, chats, reloads and legacy dismi
   expect(screen.queryByRole("button")).toBeNull();
   mockSidebarOpen = false;
   view.rerender(<BrowserHandoffEntry chatId="other" messages={messages} />);
-  expect(
-    screen.getByRole("button", { name: "Open Agent browser" }),
-  ).toBeEnabled();
+  expect(screen.getByRole("button", { name: openBrowserAria })).toBeEnabled();
   view.unmount();
   render(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-  expect(
-    screen.getByRole("button", { name: "Open Agent browser" }),
-  ).toBeEnabled();
+  expect(screen.getByRole("button", { name: openBrowserAria })).toBeEnabled();
 });
 
 it("requests takeover of the exact waiting session only after the user clicks", () => {
   mockSession = { state: "waiting", sessionId: "session", updatedAt: 2 };
   render(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-  expect(screen.getByRole("status")).toHaveTextContent(
-    "Agent needs your input",
-  );
+  expect(screen.getByRole("status")).toHaveTextContent(agentNeedsInput);
   expect(mockOpenSidebar).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Take control" }));
+  fireEvent.click(screen.getByRole("button", { name: takeControlLabel }));
   expect(mockOpenSidebar).toHaveBeenCalledWith(
     expect.objectContaining({
       toolCallId: "current-browser",
@@ -115,30 +132,22 @@ it("dismisses attention into compact access, preserves dismissal on reload, and 
   const view = render(
     <BrowserHandoffEntry chatId="chat" messages={messages} />,
   );
-  fireEvent.click(
-    screen.getByRole("button", { name: "Dismiss browser takeover prompt" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: dismissPromptAria }));
   expect(mockOpenSidebar).not.toHaveBeenCalled();
   expect(screen.queryByRole("status")).toBeNull();
-  expect(
-    screen.getByRole("button", { name: "Open Agent browser" }),
-  ).toBeEnabled();
+  expect(screen.getByRole("button", { name: openBrowserAria })).toBeEnabled();
   view.unmount();
   const reloaded = render(
     <BrowserHandoffEntry chatId="chat" messages={messages} />,
   );
-  expect(screen.queryByRole("button", { name: "Take control" })).toBeNull();
+  expect(screen.queryByRole("button", { name: takeControlLabel })).toBeNull();
   mockSession = { ...mockSession, updatedAt: 3 };
   reloaded.rerender(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-  expect(screen.getByRole("button", { name: "Take control" })).toBeEnabled();
-  fireEvent.click(
-    screen.getByRole("button", { name: "Dismiss browser takeover prompt" }),
-  );
+  expect(screen.getByRole("button", { name: takeControlLabel })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: dismissPromptAria }));
   mockSession = { state: "waiting", sessionId: "new-session", updatedAt: 3 };
   reloaded.rerender(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-  expect(screen.getByRole("status")).toHaveTextContent(
-    "Agent needs your input",
-  );
+  expect(screen.getByRole("status")).toHaveTextContent(agentNeedsInput);
 });
 
 it("surfaces recovery after a dismissed wait and keeps takeover transitions compact", () => {
@@ -146,22 +155,16 @@ it("surfaces recovery after a dismissed wait and keeps takeover transitions comp
   const view = render(
     <BrowserHandoffEntry chatId="chat" messages={messages} />,
   );
-  fireEvent.click(
-    screen.getByRole("button", { name: "Dismiss browser takeover prompt" }),
-  );
+  fireEvent.click(screen.getByRole("button", { name: dismissPromptAria }));
   for (const state of ["claiming", "human", "resuming", "agent"]) {
     mockSession = { state, sessionId: "session", updatedAt: 3 };
     view.rerender(<BrowserHandoffEntry chatId="chat" messages={messages} />);
     expect(screen.queryByRole("status")).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Open Agent browser" }),
-    ).toBeEnabled();
+    expect(screen.getByRole("button", { name: openBrowserAria })).toBeEnabled();
   }
   mockSession = { state: "recovery", sessionId: "session", updatedAt: 4 };
   view.rerender(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-  expect(screen.getByRole("status")).toHaveTextContent(
-    "Browser takeover needs attention",
-  );
+  expect(screen.getByRole("status")).toHaveTextContent(takeoverNeedsAttention);
 });
 
 it("shows neither access nor prompts without an active browser session or browser tool", () => {
@@ -189,11 +192,9 @@ it("allows dismissal and compact access when browser storage is blocked", () => 
     });
   try {
     render(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Dismiss browser takeover prompt" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: dismissPromptAria }));
     expect(screen.queryByRole("status")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Open Agent browser" }));
+    fireEvent.click(screen.getByRole("button", { name: openBrowserAria }));
     expect(mockOpenSidebar).toHaveBeenCalled();
   } finally {
     get.mockRestore();
@@ -205,7 +206,7 @@ it("recovers from malformed preferences and syncs attention dismissal from anoth
   mockSession = { state: "waiting", sessionId: "session", updatedAt: 2 };
   localStorage.setItem("browser-reminder:v1:chat", "{invalid");
   render(<BrowserHandoffEntry chatId="chat" messages={messages} />);
-  expect(screen.getByRole("button", { name: "Take control" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: takeControlLabel })).toBeEnabled();
   localStorage.setItem(
     "browser-reminder:v1:chat",
     JSON.stringify({ dismissedAttention: "session:waiting:2" }),
@@ -215,8 +216,6 @@ it("recovers from malformed preferences and syncs attention dismissal from anoth
       new StorageEvent("storage", { key: "browser-reminder:v1:chat" }),
     ),
   );
-  expect(screen.queryByRole("button", { name: "Take control" })).toBeNull();
-  expect(
-    screen.getByRole("button", { name: "Open Agent browser" }),
-  ).toBeEnabled();
+  expect(screen.queryByRole("button", { name: takeControlLabel })).toBeNull();
+  expect(screen.getByRole("button", { name: openBrowserAria })).toBeEnabled();
 });

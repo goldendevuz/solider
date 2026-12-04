@@ -8,6 +8,7 @@ import {
 import { toast } from "sonner";
 import { downloadFile } from "@/lib/utils/file-download";
 import { getCodeDownloadFilename } from "@/lib/utils/code-download-filename";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface CodeActionButtonsProps {
   content: string;
@@ -32,6 +33,7 @@ export const CodeActionButtons: React.FC<CodeActionButtonsProps> = ({
   showCopy = true,
   showWrap = true,
 }) => {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -40,12 +42,12 @@ export const CodeActionButtons: React.FC<CodeActionButtonsProps> = ({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       if (variant === "sidebar") {
-        toast.success("Code copied to clipboard");
+        toast.success(t("ui.codeCopied"));
       }
     } catch (error) {
       console.error("Failed to copy code:", error);
       if (variant === "sidebar") {
-        toast.error("Failed to copy code");
+        toast.error(t("ui.codeCopyFailed"));
       }
     }
   };
@@ -88,12 +90,12 @@ export const CodeActionButtons: React.FC<CodeActionButtonsProps> = ({
               type="button"
               onClick={handleDownload}
               className={getButtonClasses()}
-              aria-label="Download"
+              aria-label={t("ui.download")}
             >
               <Download size={14} />
             </button>
           </TooltipTrigger>
-          <TooltipContent>Download</TooltipContent>
+          <TooltipContent>{t("ui.download")}</TooltipContent>
         </Tooltip>
       )}
 
@@ -105,14 +107,14 @@ export const CodeActionButtons: React.FC<CodeActionButtonsProps> = ({
               onClick={onToggleWrap}
               className={getWrapButtonClasses()}
               aria-label={
-                isWrapped ? "Disable text wrapping" : "Enable text wrapping"
+                isWrapped ? t("ui.disableWrap") : t("ui.enableWrap")
               }
             >
               <WrapText size={14} />
             </button>
           </TooltipTrigger>
           <TooltipContent>
-            {isWrapped ? "Disable text wrapping" : "Enable text wrapping"}
+            {isWrapped ? t("ui.disableWrap") : t("ui.enableWrap")}
           </TooltipContent>
         </Tooltip>
       )}
@@ -124,12 +126,14 @@ export const CodeActionButtons: React.FC<CodeActionButtonsProps> = ({
               type="button"
               onClick={handleCopy}
               className={getButtonClasses()}
-              aria-label={copied ? "Copied!" : "Copy"}
+              aria-label={copied ? t("ui.copied") : t("ui.copy")}
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
             </button>
           </TooltipTrigger>
-          <TooltipContent>{copied ? "Copied!" : "Copy"}</TooltipContent>
+          <TooltipContent>
+            {copied ? t("ui.copied") : t("ui.copy")}
+          </TooltipContent>
         </Tooltip>
       )}
     </div>

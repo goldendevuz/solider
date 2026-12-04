@@ -14,6 +14,23 @@ import {
   type SidebarChatDropData,
 } from "../sidebar-chat-drag";
 import { SIDEBAR_OPEN_PROJECT_IDS_STORAGE_KEY } from "@/lib/utils/client-storage";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const pinnedSectionLabel = translate(DEFAULT_LOCALE, "sidebarSections.pinned");
+const tasksSectionLabel = translate(DEFAULT_LOCALE, "sidebarSections.tasks");
+const startNewTaskLabel = translate(
+  DEFAULT_LOCALE,
+  "sidebarSections.startNewTask",
+);
+const taskPinnedToast = translate(
+  DEFAULT_LOCALE,
+  "sidebarSections.taskPinned",
+);
+const taskUnpinnedToast = translate(
+  DEFAULT_LOCALE,
+  "sidebarSections.taskUnpinned",
+);
 
 const mockPinChat = jest.fn();
 const mockUnpinChat = jest.fn();
@@ -301,7 +318,7 @@ describe("SidebarChatSections", () => {
       "opacity-0",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Pinned" }));
+    fireEvent.click(screen.getByRole("button", { name: pinnedSectionLabel }));
     expect(
       screen.queryByTestId("sidebar-pinned-chat-list"),
     ).not.toBeInTheDocument();
@@ -310,7 +327,7 @@ describe("SidebarChatSections", () => {
       "opacity-100",
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Tasks" }));
+    fireEvent.click(screen.getByRole("button", { name: tasksSectionLabel }));
     expect(screen.queryByTestId("sidebar-chat-list")).not.toBeInTheDocument();
     expect(screen.getByTestId("sidebar-projects-section")).toBeInTheDocument();
     expect(screen.getByTestId("sidebar-tasks-section-chevron")).toHaveClass(
@@ -328,7 +345,7 @@ describe("SidebarChatSections", () => {
     );
 
     const newTaskButton = screen.getByRole("button", {
-      name: "Start new task",
+      name: startNewTaskLabel,
     });
     expect(newTaskButton).toHaveClass(
       "size-8",
@@ -339,25 +356,23 @@ describe("SidebarChatSections", () => {
       "touch-device:!opacity-100",
     );
     expect(newTaskButton.querySelector("svg")).toHaveClass("size-[18px]");
-    expect(screen.getByRole("button", { name: "Tasks" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: tasksSectionLabel }),
+    ).toHaveAttribute("aria-expanded", "true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Tasks" }));
+    fireEvent.click(screen.getByRole("button", { name: tasksSectionLabel }));
 
     expect(
-      screen.getByRole("button", { name: "Start new task" }),
+      screen.getByRole("button", { name: startNewTaskLabel }),
     ).toBeInTheDocument();
 
     fireEvent.click(newTaskButton);
 
     expect(mockStartNewChat).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("sidebar-chat-list")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tasks" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    expect(
+      screen.getByRole("button", { name: tasksSectionLabel }),
+    ).toHaveAttribute("aria-expanded", "false");
   });
 
   it("pins a dropped task and shows the requested toast", async () => {
@@ -400,7 +415,7 @@ describe("SidebarChatSections", () => {
 
     await waitFor(() => {
       expect(mockPinChat).toHaveBeenCalledWith({ chatId: "task-chat" });
-      expect(mockToastSuccess).toHaveBeenCalledWith("Task pinned");
+      expect(mockToastSuccess).toHaveBeenCalledWith(taskPinnedToast);
     });
     expect(mockToastError).not.toHaveBeenCalled();
   });
@@ -434,7 +449,7 @@ describe("SidebarChatSections", () => {
     });
     await waitFor(() => {
       expect(mockPinChat).toHaveBeenCalledWith({ chatId: "task-chat" });
-      expect(mockToastSuccess).toHaveBeenCalledWith("Task pinned");
+      expect(mockToastSuccess).toHaveBeenCalledWith(taskPinnedToast);
     });
   });
 
@@ -495,7 +510,7 @@ describe("SidebarChatSections", () => {
     });
     await waitFor(() => {
       expect(mockUnpinChat).toHaveBeenCalledWith({ chatId: "pinned-chat" });
-      expect(mockToastSuccess).toHaveBeenCalledWith("Task unpinned");
+      expect(mockToastSuccess).toHaveBeenCalledWith(taskUnpinnedToast);
     });
     expect(mockPinChat).not.toHaveBeenCalled();
     expect(mockToastError).not.toHaveBeenCalled();
@@ -537,7 +552,7 @@ describe("SidebarChatSections", () => {
 
     await waitFor(() => {
       expect(mockUnpinChat).toHaveBeenCalledWith({ chatId: "pinned-chat" });
-      expect(mockToastSuccess).toHaveBeenCalledWith("Task unpinned");
+      expect(mockToastSuccess).toHaveBeenCalledWith(taskUnpinnedToast);
     });
   });
 });

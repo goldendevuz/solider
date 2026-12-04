@@ -22,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { deriveAgentApprovalTargetGrant } from "@/lib/chat/agent-approval-grants";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 type AgentApprovalPromptProps = {
   request: ActiveAgentToolApprovalRequest;
@@ -30,17 +31,20 @@ type AgentApprovalPromptProps = {
   onStop: () => void;
 };
 
-const getApprovalCategory = (request: ActiveAgentToolApprovalRequest) => {
+const getApprovalCategory = (
+  request: ActiveAgentToolApprovalRequest,
+  t: ReturnType<typeof useI18n>["t"],
+) => {
   const action =
     request.operation === "terminal_execute"
-      ? "Terminal command"
+      ? t("approval.catTerminalCommand")
       : request.operation === "terminal_interact"
-        ? "Terminal access"
+        ? t("approval.catTerminalAccess")
         : request.kind === "file"
-          ? "File change"
+          ? t("approval.catFileChange")
           : request.kind === "terminal"
-            ? "Terminal command"
-            : "Agent action";
+            ? t("approval.catTerminalCommand")
+            : t("approval.catAgentAction");
   return request.sourceAgentName
     ? `${request.sourceAgentName} · ${action}`
     : action;
@@ -48,14 +52,15 @@ const getApprovalCategory = (request: ActiveAgentToolApprovalRequest) => {
 
 const getReusableApprovalDescription = (
   grant: NonNullable<ReturnType<typeof deriveAgentApprovalTargetGrant>>,
+  t: ReturnType<typeof useI18n>["t"],
 ): string => {
   if (grant.kind === "terminal_command") {
-    return `Commands starting with ${grant.argv.join(" ")}`;
+    return t("approval.grantCommands", { cmd: grant.argv.join(" ") });
   }
   if (grant.kind === "terminal_interaction") {
-    return `${grant.action} actions in this terminal session`;
+    return t("approval.grantInteraction", { action: grant.action });
   }
-  return `Changes to ${grant.path}`;
+  return t("approval.grantFileChanges", { path: grant.path });
 };
 
 const formatRiskCategory = (value: string): string =>
@@ -111,6 +116,7 @@ export function AgentApprovalPrompt({
   onRetryConnection,
   onStop,
 }: AgentApprovalPromptProps) {
+  const { t } = useI18n();
   const { session, sendToolApproval, toolApprovalSendStates } =
     useAgentApproval();
   const sendState = toolApprovalSendStates[request.approvalId] ?? "idle";
@@ -125,10 +131,10 @@ export function AgentApprovalPrompt({
   const targetGrant = deriveAgentApprovalTargetGrant(request);
   const reusableApprovalLabel =
     targetGrant?.kind === "terminal_interaction"
-      ? "Allow for this run"
-      : "Allow this conversation";
+      ? t("approval.allowForRun")
+      : t("approval.allowConversation");
   const reusableApprovalDescription = targetGrant
-    ? getReusableApprovalDescription(targetGrant)
+    ? getReusableApprovalDescription(targetGrant, t)
     : "";
   const approvalTarget = request.target?.trim() ?? "";
   const purpose = getApprovalPurpose(request);
@@ -153,7 +159,7 @@ export function AgentApprovalPrompt({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to send approval response.",
+            : t("approval.sendErrorFallback"),
         );
       }
     },
@@ -162,6 +168,7 @@ export function AgentApprovalPrompt({
       request.approvalId,
       request.toolCallId,
       sendToolApproval,
+      t,
       targetGrant,
     ],
   );
@@ -178,18 +185,18 @@ export function AgentApprovalPrompt({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to send approval response.",
+          : t("approval.sendErrorFallback"),
       );
     }
-  }, [canSubmit, request.approvalId, request.toolCallId, sendToolApproval]);
+  }, [canSubmit, request.approvalId, request.toolCallId, sendToolApproval, t]);
 
   const allowLabel = isApproved
-    ? "Approved"
+    ? t("approval.approved")
     : isDenied
-      ? "Denied"
+      ? t("approval.denied")
       : isSending
-        ? "Sending..."
-        : "Allow once";
+        ? t("approval.sending")
+        : t("approval.allowOnce");
 
   return (
     <form
@@ -203,7 +210,7 @@ export function AgentApprovalPrompt({
     >
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Hand className="size-4" aria-hidden="true" />
-        <span>{getApprovalCategory(request)}</span>
+        <span>{getApprovalCategory(request, t)}</span>
       </div>
 
       <div className="min-w-0 space-y-1.5">
@@ -217,7 +224,7 @@ export function AgentApprovalPrompt({
 
       {approvalTarget ? (
         <pre
-          aria-label="Exact action"
+          aria-label={t("approval.exactActionAria")}
           className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-black/5 px-3 py-3 font-mono text-sm leading-6 text-foreground/80 dark:bg-white/5"
           data-testid="agent-approval-target"
         >
@@ -234,15 +241,17 @@ export function AgentApprovalPrompt({
             <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
             <span>
               {request.autoReview.failureClass
-                ? "Couldn’t approve this automatically"
-                : "This action needs your approval"}
+                ? t("approval.autoReviewFailed")
+                : t("approval.needsApproval")}
             </span>
           </div>
           <p className="mt-1 text-sm leading-5 text-muted-foreground">
             {request.autoReview.rationale}
           </p>
           <div className="mt-1 text-xs capitalize text-muted-foreground/80">
-            Risk: {formatRiskCategory(request.autoReview.riskCategory)}
+            {t("approval.riskLabel", {
+              risk: formatRiskCategory(request.autoReview.riskCategory),
+            })}
           </div>
         </div>
       ) : null}
@@ -269,8 +278,8 @@ export function AgentApprovalPrompt({
             )}
             <span>
               {hasConnectionError
-                ? "Could not reconnect to the Agent approval session."
-                : "Reconnecting to the Agent approval session..."}
+                ? t("approval.sessionReconnectError")
+                : t("approval.sessionReconnecting")}
             </span>
           </div>
 
@@ -282,7 +291,7 @@ export function AgentApprovalPrompt({
                 className="w-full rounded-full bg-transparent shadow-none sm:w-auto"
                 onClick={onRetryConnection}
               >
-                Retry connection
+                {t("approval.retryConnection")}
               </Button>
             ) : null}
             <Button
@@ -291,7 +300,7 @@ export function AgentApprovalPrompt({
               className="w-full rounded-full shadow-none sm:w-auto"
               onClick={onStop}
             >
-              Stop agent
+              {t("approval.stopAgent")}
             </Button>
           </div>
         </div>
@@ -307,7 +316,7 @@ export function AgentApprovalPrompt({
             className="rounded-full bg-transparent shadow-none"
             onClick={() => void denyApproval()}
           >
-            Deny
+            {t("approval.deny")}
           </Button>
 
           <div className="flex items-center">
@@ -330,7 +339,7 @@ export function AgentApprovalPrompt({
                     type="button"
                     disabled={!canSubmit}
                     className="rounded-l-none rounded-r-full border-l border-primary/15 px-2"
-                    aria-label="More approval options"
+                    aria-label={t("approval.moreOptionsAria")}
                   >
                     <ChevronDown aria-hidden="true" />
                   </Button>
@@ -345,7 +354,7 @@ export function AgentApprovalPrompt({
                     className="min-h-10 rounded-lg px-3 text-sm"
                     onSelect={() => void submitApproval(false)}
                   >
-                    Allow once
+                    {t("approval.allowOnce")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="min-h-10 rounded-lg px-3 text-sm"
@@ -363,11 +372,11 @@ export function AgentApprovalPrompt({
 
       <span className="sr-only" role="status" aria-live="polite">
         {isSending
-          ? "Sending approval response."
+          ? t("approval.srSending")
           : isApproved
-            ? "Agent action approved."
+            ? t("approval.srApproved")
             : isDenied
-              ? "Agent action denied."
+              ? t("approval.srDenied")
               : ""}
       </span>
     </form>

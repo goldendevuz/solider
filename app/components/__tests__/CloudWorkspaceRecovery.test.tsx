@@ -6,6 +6,13 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { CloudWorkspaceRecovery } from "../CloudWorkspaceRecovery";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const recoverWorkspaceLabel = translate(
+  DEFAULT_LOCALE,
+  "cloudRecovery.recoverWorkspace",
+);
 jest.mock("@/lib/analytics/client", () => ({
   captureAuthenticatedEvent: jest.fn(),
 }));
@@ -20,12 +27,10 @@ it("renders informed consent without submitting or replaying a task", async () =
   fetchMock.mockResolvedValue(respond({ status: "offered", token }));
   render(<CloudWorkspaceRecovery />);
   expect(
-    await screen.findByText(
-      /A restart stops running processes and discards changes/,
-    ),
+    await screen.findByText(translate(DEFAULT_LOCALE, "cloudRecovery.offeredTitle")),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Recover workspace" }),
+    screen.getByRole("button", { name: recoverWorkspaceLabel }),
   ).toBeEnabled();
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
@@ -39,11 +44,13 @@ it("submits explicit consent once, then renders progress and verified completion
     .mockResolvedValueOnce(respond({ status: "recovered" }));
   render(<CloudWorkspaceRecovery />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Recover workspace" }),
+    await screen.findByRole("button", { name: recoverWorkspaceLabel }),
   );
   await waitFor(() =>
     expect(
-      screen.getByText(/Saving the recovered environment/),
+      screen.getByText(
+        new RegExp(translate(DEFAULT_LOCALE, "cloudRecovery.stepBackupCreated")),
+      ),
     ).toBeInTheDocument(),
   );
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
@@ -54,7 +61,7 @@ it("submits explicit consent once, then renders progress and verified completion
     jest.advanceTimersByTime(5000);
   });
   expect(
-    await screen.findByText(/Previous tasks will not restart automatically/),
+    await screen.findByText(translate(DEFAULT_LOCALE, "cloudRecovery.recovered")),
   ).toBeInTheDocument();
   expect(
     fetchMock.mock.calls.filter(([, opts]) => opts?.method === "POST"),
@@ -66,10 +73,14 @@ it("declines explicitly and does not show a second confirmation", async () => {
     .mockResolvedValueOnce(respond({ status: "offered", token }))
     .mockResolvedValue(respond({ status: "declined", token }));
   render(<CloudWorkspaceRecovery />);
-  fireEvent.click(await screen.findByRole("button", { name: "Not now" }));
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: translate(DEFAULT_LOCALE, "cloudRecovery.notNow"),
+    }),
+  );
   await waitFor(() =>
     expect(
-      screen.queryByRole("button", { name: "Recover workspace" }),
+      screen.queryByRole("button", { name: recoverWorkspaceLabel }),
     ).not.toBeInTheDocument(),
   );
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
@@ -84,10 +95,12 @@ it("uses status reads after a lost confirmation response", async () => {
     .mockResolvedValue(respond({ status: "support" }));
   render(<CloudWorkspaceRecovery />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Recover workspace" }),
+    await screen.findByRole("button", { name: recoverWorkspaceLabel }),
   );
   expect(
-    await screen.findByText(/needs support to recover safely/),
+    await screen.findByText(
+      translate(DEFAULT_LOCALE, "cloudRecovery.supportNeeded"),
+    ),
   ).toBeInTheDocument();
   expect(
     fetchMock.mock.calls.filter(([, opts]) => opts?.method === "POST"),
@@ -98,9 +111,15 @@ it("refreshing during recovery displays progress without offering another reboot
     respond({ status: "recovering", step: "normal_resume_verified" }),
   );
   render(<CloudWorkspaceRecovery />);
-  expect(await screen.findByText(/Finishing verification/)).toBeInTheDocument();
   expect(
-    screen.queryByRole("button", { name: "Recover workspace" }),
+    await screen.findByText(
+      new RegExp(
+        translate(DEFAULT_LOCALE, "cloudRecovery.stepNormalResumeVerified"),
+      ),
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: recoverWorkspaceLabel }),
   ).not.toBeInTheDocument();
 });
 
@@ -110,10 +129,12 @@ it("reopens a deferred recovery after reload without confirming it", async () =>
     .mockResolvedValueOnce(respond({ status: "offered", token }));
   render(<CloudWorkspaceRecovery surface="workspace_status" />);
   fireEvent.click(
-    await screen.findByRole("button", { name: "Review recovery" }),
+    await screen.findByRole("button", {
+      name: translate(DEFAULT_LOCALE, "cloudRecovery.reviewRecovery"),
+    }),
   );
   expect(
-    await screen.findByRole("button", { name: "Recover workspace" }),
+    await screen.findByRole("button", { name: recoverWorkspaceLabel }),
   ).toBeEnabled();
   expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({
     token,
@@ -130,12 +151,26 @@ it("offers actionable support and a reference without transmitting customer cont
     respond({ status: "support", reference: "CR-example" }),
   );
   render(<CloudWorkspaceRecovery />);
-  expect(await screen.findByText("Reference: CR-example")).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Help center" })).toHaveAttribute(
+  expect(
+    await screen.findByText(
+      translate(DEFAULT_LOCALE, "cloudRecovery.reference", {
+        reference: "CR-example",
+      }),
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("link", {
+      name: translate(DEFAULT_LOCALE, "cloudRecovery.helpCenter"),
+    }),
+  ).toHaveAttribute(
     "href",
     "https://help.hackerai.co/",
   );
-  fireEvent.click(screen.getByRole("button", { name: "Contact support" }));
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: translate(DEFAULT_LOCALE, "cloudRecovery.contactSupport"),
+    }),
+  );
   await waitFor(() =>
     expect(intercom).toHaveBeenCalledWith(
       "showNewMessage",
@@ -161,7 +196,7 @@ it("finds a delayed failure record after the timed-out stream has already closed
       await jest.advanceTimersByTimeAsync(15000);
     });
     expect(
-      screen.getByRole("button", { name: "Recover workspace" }),
+      screen.getByRole("button", { name: recoverWorkspaceLabel }),
     ).toBeEnabled();
     expect(
       fetchMock.mock.calls.filter(([, opts]) => opts?.method === "POST"),
@@ -214,12 +249,14 @@ it("keeps a manual status check after failed background reads exhaust their wind
     await act(async () => {
       await jest.advanceTimersByTimeAsync(180000);
     });
-    const check = screen.getByRole("button", { name: "Check status" });
+    const check = screen.getByRole("button", {
+      name: translate(DEFAULT_LOCALE, "cloudRecovery.checkStatus"),
+    });
     expect(check).toBeEnabled();
     fetchMock.mockResolvedValue(respond({ status: "offered", token }));
     fireEvent.click(check);
     expect(
-      await screen.findByRole("button", { name: "Recover workspace" }),
+      await screen.findByRole("button", { name: recoverWorkspaceLabel }),
     ).toBeEnabled();
     expect(
       fetchMock.mock.calls.filter(([, opts]) => opts?.method === "POST"),

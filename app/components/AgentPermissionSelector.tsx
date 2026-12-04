@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/popover";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useAgentAutoReviewAvailability } from "@/app/contexts/AgentAutoReviewAvailabilityContext";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { captureAuthenticatedEvent } from "@/lib/analytics/client";
 import type { AgentPermissionMode } from "@/types";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -40,26 +41,34 @@ type PermissionOption = {
   icon: typeof ShieldAlert;
 };
 
-const baseOptions: PermissionOption[] = [
+const baseOptions: Array<{
+  id: AgentPermissionMode;
+  labelKey:
+    | "permissions.askLabel"
+    | "permissions.autoReviewLabel"
+    | "permissions.fullAccessLabel";
+  descKey:
+    | "permissions.askDesc"
+    | "permissions.autoReviewDesc"
+    | "permissions.fullAccessDesc";
+  icon: typeof ShieldAlert;
+}> = [
   {
     id: "ask_approval",
-    label: "Ask for approval",
-    description: "Always ask before commands and file changes.",
-    shortLabel: "Ask for approval",
+    labelKey: "permissions.askLabel",
+    descKey: "permissions.askDesc",
     icon: Hand,
   },
   {
     id: "auto_review",
-    label: "Approve for me",
-    description: "Only ask for actions detected as potentially unsafe.",
-    shortLabel: "Approve for me",
+    labelKey: "permissions.autoReviewLabel",
+    descKey: "permissions.autoReviewDesc",
     icon: ShieldCheck,
   },
   {
     id: "full_access",
-    label: "Full access",
-    description: "Run commands and edit files without asking.",
-    shortLabel: "Full access",
+    labelKey: "permissions.fullAccessLabel",
+    descKey: "permissions.fullAccessDesc",
     icon: ShieldAlert,
   },
 ];
@@ -68,6 +77,7 @@ export function AgentPermissionSelector({
   size = "sm",
   analyticsSurface,
 }: AgentPermissionSelectorProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const { agentPermissionMode, setAgentPermissionMode } = useGlobalState();
@@ -91,12 +101,22 @@ export function AgentPermissionSelector({
     (agentAutoReviewAvailable === null &&
       agentPermissionMode === "auto_review");
 
-  const options = useMemo(
+  const options: PermissionOption[] = useMemo(
     () =>
-      showAutoReview
+      (showAutoReview
         ? baseOptions
-        : baseOptions.filter((option) => option.id !== "auto_review"),
-    [showAutoReview],
+        : baseOptions.filter((option) => option.id !== "auto_review")
+      ).map((option) => {
+        const label = t(option.labelKey);
+        return {
+          id: option.id,
+          label,
+          description: t(option.descKey),
+          shortLabel: label,
+          icon: option.icon,
+        };
+      }),
+    [showAutoReview, t],
   );
   const selectedOption =
     options.find((option) => option.id === agentPermissionMode) ?? options[0];
@@ -209,10 +229,10 @@ export function AgentPermissionSelector({
           className="max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-black/8 bg-input-chat px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] dark:border-border"
         >
           <SheetTitle className="px-5 text-center text-base leading-snug">
-            How should Solider actions be approved?
+            {t("permissions.sheetTitle")}
           </SheetTitle>
           <SheetDescription className="sr-only">
-            Choose the permissions for Agent actions.
+            {t("permissions.sheetDesc")}
           </SheetDescription>
           {optionList}
         </SheetContent>
@@ -228,7 +248,7 @@ export function AgentPermissionSelector({
         align="start"
       >
         <div className="mb-2 text-sm text-muted-foreground">
-          How should Solider actions be approved?
+          {t("permissions.sheetTitle")}
         </div>
         {optionList}
       </PopoverContent>

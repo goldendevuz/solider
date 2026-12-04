@@ -5,6 +5,7 @@ import { useConvexAuth, useQuery } from "convex/react";
 import { Monitor, MousePointerClick, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   extractAllSidebarContent,
   type Message,
@@ -48,6 +49,7 @@ export function BrowserHandoffEntry({
 
   const { isAuthenticated } = useConvexAuth();
   const { sidebarOpen, openSidebar } = useGlobalState();
+  const { t } = useI18n();
   const session = useQuery(
     api.browserHandoffs.getForUser,
     isAuthenticated && chatId ? { chatId, agentId: "parent" } : "skip",
@@ -91,12 +93,12 @@ export function BrowserHandoffEntry({
       <div className="mx-auto mb-1.5 flex w-full max-w-[800px] justify-end px-4">
         <button
           type="button"
-          aria-label="Open Agent browser"
+          aria-label={t("browserPreview.openAgentBrowserAria")}
           onClick={() => openSidebar(browserTool)}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
         >
           <Monitor size={14} aria-hidden />
-          Browser
+          {t("browserPreview.browser")}
         </button>
       </div>
     );
@@ -113,17 +115,17 @@ export function BrowserHandoffEntry({
         <div className="min-w-0 flex-1 text-sm">
           <p role="status" className="font-medium">
             {session.state === "recovery"
-              ? "Browser takeover needs attention"
-              : "Agent needs your input"}
+              ? t("browserPreview.takeoverNeedsAttention")
+              : t("browserPreview.agentNeedsInput")}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Take control to complete this step, then continue the Agent.
+            {t("browserPreview.takeoverBannerDesc")}
           </p>
         </div>
         <button
           type="button"
           onClick={dismissAttention}
-          aria-label="Dismiss browser takeover prompt"
+          aria-label={t("browserPreview.dismissPromptAria")}
           className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:order-last sm:min-h-9 sm:min-w-9"
         >
           <X size={16} aria-hidden />
@@ -141,7 +143,7 @@ export function BrowserHandoffEntry({
           }}
           className="min-h-11 w-full shrink-0 rounded-full bg-foreground px-4 text-sm font-medium text-background hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9 sm:w-auto"
         >
-          Take control
+          {t("browserPreview.takeControl")}
         </button>
       </div>
     </div>

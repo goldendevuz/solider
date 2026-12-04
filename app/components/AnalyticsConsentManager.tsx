@@ -15,6 +15,7 @@ import {
 import { saveAnalyticsConsent } from "@/app/actions/analytics-consent";
 import { resolvePendingInfluencerReferral } from "@/lib/influencers/pending-referral";
 import { PostHogProvider } from "@/app/providers";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -88,6 +89,7 @@ function ChoiceButtons({
   disabled,
   onChoose,
 }: ChoiceButtonsProps) {
+  const { t } = useI18n();
   return (
     <div className="grid grid-cols-2 gap-2">
       <Button
@@ -98,7 +100,7 @@ function ChoiceButtons({
         aria-pressed={currentChoice === "declined"}
         onClick={() => onChoose("declined")}
       >
-        Decline
+        {t("cookieConsent.decline")}
       </Button>
       <Button
         type="button"
@@ -108,24 +110,24 @@ function ChoiceButtons({
         aria-pressed={currentChoice === "accepted"}
         onClick={() => onChoose("accepted")}
       >
-        Allow analytics
+        {t("cookieConsent.allow")}
       </Button>
     </div>
   );
 }
 
 function ConsentExplanation() {
+  const { t } = useI18n();
   return (
     <p className="text-muted-foreground text-pretty text-sm leading-5">
-      We use optional cookies to understand product usage and diagnose errors.
-      Solider works the same if you decline. Read our{" "}
+      {t("cookieConsent.explanationPrefix")}
       <Link
         href="/privacy-policy"
         target="_blank"
         rel="noreferrer"
         className="text-foreground underline underline-offset-4"
       >
-        Privacy Policy
+        {t("cookieConsent.privacyPolicy")}
       </Link>
       .
     </p>
@@ -137,6 +139,7 @@ export function AnalyticsConsentPreferences({
 }: {
   children: React.ReactElement;
 }) {
+  const { t } = useI18n();
   const preferences = useContext(AnalyticsConsentPreferencesContext);
   const [open, setOpen] = useState(false);
   const titleId = useId();
@@ -163,19 +166,19 @@ export function AnalyticsConsentPreferences({
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
             <h2 id={titleId} className="text-sm font-semibold">
-              Cookie settings
+              {t("cookieConsent.settingsTitle")}
             </h2>
             <p className="text-muted-foreground mt-0.5 text-xs">
               {preferences.consent === "accepted"
-                ? "Analytics allowed"
+                ? t("cookieConsent.statusAccepted")
                 : preferences.consent === "declined"
-                  ? "Analytics declined"
-                  : "No saved preference"}
+                  ? t("cookieConsent.statusDeclined")
+                  : t("cookieConsent.statusUnset")}
             </p>
           </div>
           <button
             type="button"
-            aria-label="Close cookie settings"
+            aria-label={t("cookieConsent.closeAria")}
             className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring rounded-md p-1.5 focus-visible:ring-2 focus-visible:outline-none"
             onClick={() => setOpen(false)}
           >
@@ -207,6 +210,7 @@ export function AnalyticsConsentManager({
   initialConsent,
   initialDecisionResolved = true,
 }: AnalyticsConsentManagerProps) {
+  const { t } = useI18n();
   const [chosenConsent, setChosenConsent] = useState<AnalyticsConsent | null>(
     null,
   );
@@ -255,12 +259,12 @@ export function AnalyticsConsentManager({
       setChosenConsent(choice);
       return true;
     } catch {
-      setSaveError("We couldn't save your choice. Please try again.");
+      setSaveError(t("cookieConsent.saveError"));
       return false;
     } finally {
       setIsSaving(false);
     }
-  }, []);
+  }, [t]);
 
   const preferences = useMemo(
     () => ({
@@ -284,10 +288,12 @@ export function AnalyticsConsentManager({
 
         {needsInitialChoice ? (
           <section
-            aria-label="Analytics cookie choices"
+            aria-label={t("cookieConsent.bannerAria")}
             className="bg-background/95 fixed inset-x-3 bottom-3 z-[70] ml-auto rounded-xl border p-4 shadow-xl backdrop-blur sm:right-5 sm:bottom-5 sm:left-auto sm:w-[24rem]"
           >
-            <h2 className="text-sm font-semibold">Optional analytics</h2>
+            <h2 className="text-sm font-semibold">
+              {t("cookieConsent.bannerTitle")}
+            </h2>
             <div className="mt-2">
               <ConsentExplanation />
             </div>

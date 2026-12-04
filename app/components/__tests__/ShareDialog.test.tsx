@@ -9,6 +9,8 @@ import {
 } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { ShareDialog } from "../ShareDialog";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 // Create mocks that will be properly hoisted
 const mockShareChatFn = jest.fn();
@@ -121,7 +123,7 @@ describe("ShareDialog", () => {
     it("should render accessibility description", () => {
       render(<ShareDialog {...defaultProps} open={true} />);
       expect(
-        screen.getByText("Share this conversation via a public link"),
+        screen.getByText(translate(DEFAULT_LOCALE, "shareDialog.description")),
       ).toBeInTheDocument();
     });
   });
@@ -129,7 +131,9 @@ describe("ShareDialog", () => {
   describe("Loading State", () => {
     it("should show loading message initially", () => {
       render(<ShareDialog {...defaultProps} open={true} />);
-      expect(screen.getByText("Generating share link...")).toBeInTheDocument();
+      expect(
+        screen.getByText(translate(DEFAULT_LOCALE, "shareDialog.generating")),
+      ).toBeInTheDocument();
     });
   });
 
@@ -141,7 +145,9 @@ describe("ShareDialog", () => {
 
       await waitFor(() => {
         expect(
-          screen.getByText("Failed to generate share link. Please try again."),
+          screen.getByText(
+            translate(DEFAULT_LOCALE, "shareDialog.generateError"),
+          ),
         ).toBeInTheDocument();
       });
     });
@@ -152,7 +158,9 @@ describe("ShareDialog", () => {
       render(<ShareDialog {...defaultProps} open={true} />);
 
       await waitFor(() => {
-        expect(screen.getByText("Try again")).toBeInTheDocument();
+        expect(
+          screen.getByText(translate(DEFAULT_LOCALE, "shareDialog.tryAgain")),
+        ).toBeInTheDocument();
       });
     });
   });
@@ -169,7 +177,11 @@ describe("ShareDialog", () => {
         />,
       );
 
-      fireEvent.click(screen.getByLabelText("Close"));
+      fireEvent.click(
+        screen.getByLabelText(
+          translate(DEFAULT_LOCALE, "shareDialog.closeAria"),
+        ),
+      );
 
       expect(mockOnOpenChange).toHaveBeenCalledWith(false);
     });

@@ -9,6 +9,15 @@ import {
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SWRConfig } from "swr";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const optionalAnalyticsTitle = translate(
+  DEFAULT_LOCALE,
+  "cookieConsent.bannerTitle",
+);
+const declineLabel = translate(DEFAULT_LOCALE, "cookieConsent.decline");
+const allowLabel = translate(DEFAULT_LOCALE, "cookieConsent.allow");
 
 const mockSaveAnalyticsConsent = jest.fn<() => Promise<void>>();
 const mockResolvePendingReferral = jest.fn();
@@ -82,7 +91,7 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    expect(screen.getByText("Optional analytics")).toBeInTheDocument();
+    expect(screen.getByText(optionalAnalyticsTitle)).toBeInTheDocument();
     expect(screen.queryByText(/session replay/i)).not.toBeInTheDocument();
     expect(screen.getByTestId("posthog-provider")).toHaveAttribute(
       "data-analytics-allowed",
@@ -102,7 +111,7 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Decline" }));
+    await user.click(screen.getByRole("button", { name: declineLabel }));
 
     await waitFor(() =>
       expect(mockSaveAnalyticsConsent).toHaveBeenCalledWith("declined"),
@@ -116,13 +125,14 @@ describe("AnalyticsConsentManager", () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Cookie settings" }));
-    expect(screen.getByRole("button", { name: "Decline" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: declineLabel })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(
-      screen.getByRole("button", { name: "Allow analytics" }),
-    ).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: allowLabel })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
   });
 
   it("enables analytics only after the consent write succeeds", async () => {
@@ -140,7 +150,7 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Allow analytics" }));
+    await user.click(screen.getByRole("button", { name: allowLabel }));
     expect(mockResolvePendingReferral).not.toHaveBeenCalledWith(
       window,
       "accepted",
@@ -165,9 +175,10 @@ describe("AnalyticsConsentManager", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Cookie settings" }));
-    expect(
-      screen.getByRole("button", { name: "Allow analytics" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: allowLabel })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("keeps analytics blocked and reports a failed save", async () => {
@@ -179,7 +190,7 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Allow analytics" }));
+    await user.click(screen.getByRole("button", { name: allowLabel }));
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(mockResolvePendingReferral).not.toHaveBeenCalledWith(
@@ -199,7 +210,9 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    expect(screen.queryByText("Optional analytics")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(optionalAnalyticsTitle),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Cookie settings" }),
     ).not.toBeInTheDocument();
@@ -228,7 +241,9 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    expect(screen.queryByText("Optional analytics")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(optionalAnalyticsTitle),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("posthog-provider")).toHaveAttribute(
       "data-analytics-allowed",
       "false",
@@ -244,7 +259,9 @@ describe("AnalyticsConsentManager", () => {
       cache: "no-store",
       credentials: "same-origin",
     });
-    expect(screen.queryByText("Optional analytics")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(optionalAnalyticsTitle),
+    ).not.toBeInTheDocument();
   });
 
   it("asks a covered static-page visitor after resolving their region", async () => {
@@ -263,7 +280,7 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    expect(await screen.findByText("Optional analytics")).toBeInTheDocument();
+    expect(await screen.findByText(optionalAnalyticsTitle)).toBeInTheDocument();
     expect(screen.getByTestId("posthog-provider")).toHaveAttribute(
       "data-analytics-allowed",
       "false",
@@ -283,7 +300,7 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    expect(await screen.findByText("Optional analytics")).toBeInTheDocument();
+    expect(await screen.findByText(optionalAnalyticsTitle)).toBeInTheDocument();
     expect(screen.getByTestId("posthog-provider")).toHaveAttribute(
       "data-analytics-allowed",
       "false",
@@ -328,7 +345,9 @@ describe("AnalyticsConsentManager", () => {
       </AnalyticsConsentManager>,
     );
 
-    expect(screen.queryByText("Optional analytics")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(optionalAnalyticsTitle),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Cookie settings" }),
     ).toBeInTheDocument();

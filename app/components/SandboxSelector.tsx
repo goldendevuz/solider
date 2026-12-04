@@ -22,6 +22,7 @@ import { openSettingsDialog } from "@/lib/utils/settings-dialog";
 import { useTauri } from "@/app/hooks/useTauri";
 import { detectPlatform } from "@/app/download/DownloadSection";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { useInitialConnectionPending } from "@/app/hooks/useInitialConnectionPending";
 
 import type { SetSandboxPreference } from "@/app/hooks/useSandboxPreference";
@@ -56,6 +57,7 @@ export function SandboxSelector({
   triggerLabel,
   compact = false,
 }: SandboxSelectorProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [connectHovered, setConnectHovered] = useState(false);
   const { isTauri } = useTauri();
@@ -93,18 +95,18 @@ export function SandboxSelector({
 
   const cloudOption: ConnectionOption = {
     id: "e2b",
-    label: "Cloud",
-    shortLabel: "Cloud",
+    label: t("sandbox.cloud"),
+    shortLabel: t("sandbox.cloud"),
     icon: Cloud,
   };
   const desktopLabel =
     isTauri && desktopBridgeStatus !== "connected"
       ? desktopBridgeStatus === "connecting"
-        ? "This computer reconnecting"
+        ? t("sandbox.thisComputerReconnecting")
         : computerConnectionPending
-          ? "This computer"
-          : "This computer unavailable"
-      : "This computer";
+          ? t("sandbox.thisComputer")
+          : t("sandbox.thisComputerUnavailable")
+      : t("sandbox.thisComputer");
   const desktopConnection = connections?.find(
     (conn) =>
       conn.isDesktop &&
@@ -280,26 +282,34 @@ export function SandboxSelector({
 
   const selectedComputerLabel =
     selectedNativeDesktop || value === "desktop"
-      ? "This computer"
-      : "Selected computer";
+      ? t("sandbox.thisComputer")
+      : t("sandbox.selectedComputer");
   const unavailableLocalOption: ConnectionOption | null =
     value !== "e2b" && !valueMatchesOption
       ? {
           id: value,
           label:
             selectedNativeDesktop && desktopBridgeStatus === "connecting"
-              ? `${selectedComputerLabel} reconnecting`
+              ? t("sandbox.reconnectingSuffix", {
+                  label: selectedComputerLabel,
+                })
               : computerConnectionPending
                 ? selectedComputerLabel
-                : `${selectedComputerLabel} unavailable`,
+                : t("sandbox.unavailableSuffix", {
+                    label: selectedComputerLabel,
+                  }),
           shortLabel:
             selectedNativeDesktop && desktopBridgeStatus === "connecting"
-              ? `${selectedComputerLabel} reconnecting`
+              ? t("sandbox.reconnectingSuffix", {
+                  label: selectedComputerLabel,
+                })
               : computerConnectionPending
                 ? selectedComputerLabel
                 : selectedNativeDesktop && desktopBridgeStatus === "connected"
                   ? selectedComputerLabel
-                  : `${selectedComputerLabel} unavailable`,
+                  : t("sandbox.unavailableSuffix", {
+                      label: selectedComputerLabel,
+                    }),
           icon: isDesktopPreference(value) ? Monitor : Laptop,
         }
       : null;
@@ -430,7 +440,7 @@ export function SandboxSelector({
                   <Monitor className="h-4 w-4 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">
-                      Connect My Computer
+                      {t("sandbox.connectMyComputer")}
                     </div>
                   </div>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -446,10 +456,11 @@ export function SandboxSelector({
                 <div className="flex items-center justify-center rounded-md border bg-gradient-to-b from-muted/50 to-muted py-5 mb-3">
                   <Monitor className="h-10 w-10 text-muted-foreground/70" />
                 </div>
-                <h4 className="text-sm font-semibold mb-1">My Computer</h4>
+                <h4 className="text-sm font-semibold mb-1">
+                  {t("sandbox.myComputer")}
+                </h4>
                 <p className="text-xs text-muted-foreground mb-3">
-                  Download the desktop app to grant Solider access to your
-                  computer.
+                  {t("sandbox.downloadAppHint")}
                 </p>
                 <Button asChild size="sm" className="w-full">
                   <a
@@ -460,8 +471,10 @@ export function SandboxSelector({
                     }
                   >
                     {detectedPlatform && detectedPlatform.platform !== "unknown"
-                      ? `Download for ${detectedPlatform.displayName}`
-                      : "Download desktop"}
+                      ? t("sandbox.downloadForPlatform", {
+                          platform: detectedPlatform.displayName,
+                        })
+                      : t("sandbox.downloadDesktop")}
                   </a>
                 </Button>
               </PopoverContent>
@@ -470,7 +483,7 @@ export function SandboxSelector({
 
           <div className="border-t mt-1 pt-1">
             <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-              Remote control
+              {t("sandbox.remoteControl")}
             </div>
             {remoteOptions.map((option) => {
               const OptionIcon = option.icon;
@@ -507,7 +520,7 @@ export function SandboxSelector({
               className="w-full flex items-center gap-2.5 p-2 rounded-md text-left text-sm hover:bg-muted transition-colors"
             >
               <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <span className="flex-1">Add remote control</span>
+              <span className="flex-1">{t("sandbox.addRemoteControl")}</span>
             </button>
           </div>
         </div>

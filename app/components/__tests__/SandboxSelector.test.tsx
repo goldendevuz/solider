@@ -1,6 +1,24 @@
 import "@testing-library/jest-dom";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const thisComputer = translate(DEFAULT_LOCALE, "sandbox.thisComputer");
+const thisComputerReconnecting = translate(
+  DEFAULT_LOCALE,
+  "sandbox.thisComputerReconnecting",
+);
+const thisComputerUnavailable = translate(
+  DEFAULT_LOCALE,
+  "sandbox.thisComputerUnavailable",
+);
+const selectedComputerUnavailable = translate(
+  DEFAULT_LOCALE,
+  "sandbox.unavailableSuffix",
+  { label: translate(DEFAULT_LOCALE, "sandbox.selectedComputer") },
+);
+const cloudLabel = translate(DEFAULT_LOCALE, "sandbox.cloud");
 
 const mockGlobalState = {
   subscription: "free",
@@ -44,11 +62,9 @@ describe("SandboxSelector", () => {
   it("keeps its trigger within constrained mobile toolbars", () => {
     render(<SandboxSelector value="desktop" />);
 
-    expect(screen.getByRole("button", { name: /This computer/i })).toHaveClass(
-      "max-w-full",
-      "min-w-0",
-      "shrink",
-    );
+    expect(
+      screen.getByRole("button", { name: thisComputerReconnecting }),
+    ).toHaveClass("max-w-full", "min-w-0", "shrink");
   });
 
   beforeEach(() => {
@@ -67,7 +83,7 @@ describe("SandboxSelector", () => {
     render(<SandboxSelector value="desktop" />);
 
     expect(
-      screen.getByRole("button", { name: /This computer reconnecting/i }),
+      screen.getByRole("button", { name: thisComputerReconnecting }),
     ).toBeInTheDocument();
   });
 
@@ -75,7 +91,7 @@ describe("SandboxSelector", () => {
     mockGlobalState.desktopEnvironmentId = "this-desktop";
     render(<SandboxSelector value="desktop-environment:this-desktop" />);
     expect(
-      screen.getByRole("button", { name: /This computer reconnecting/i }),
+      screen.getByRole("button", { name: thisComputerReconnecting }),
     ).toBeInTheDocument();
   });
 
@@ -114,11 +130,9 @@ describe("SandboxSelector", () => {
     render(<SandboxSelector value="desktop" />);
 
     expect(
-      screen.getByRole("button", { name: /^This computer$/i }),
+      screen.getByRole("button", { name: thisComputer }),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByText(/This computer unavailable/i),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(thisComputerUnavailable)).not.toBeInTheDocument();
   });
 
   it("shows This computer unavailable instead of Cloud after Desktop recovery fails", () => {
@@ -130,7 +144,7 @@ describe("SandboxSelector", () => {
     render(<SandboxSelector value="desktop" />);
 
     expect(
-      screen.getByRole("button", { name: /This computer unavailable/i }),
+      screen.getByRole("button", { name: thisComputerUnavailable }),
     ).toBeInTheDocument();
   });
 
@@ -151,15 +165,15 @@ describe("SandboxSelector", () => {
   });
 
   it.each([
-    ["failed", "This computer unavailable"],
-    ["connecting", "This computer reconnecting"],
+    ["failed", thisComputerUnavailable],
+    ["connecting", thisComputerReconnecting],
   ])(
     "keeps the compact %s label short with an accessible status",
     (status, label) => {
       mockGlobalState.desktopBridgeStatus = status;
       render(<SandboxSelector value="desktop" compact />);
 
-      expect(screen.getByText("This computer")).toBeInTheDocument();
+      expect(screen.getByText(thisComputer)).toBeInTheDocument();
       expect(screen.getByRole("button", { name: label })).toHaveAttribute(
         "title",
         label,
@@ -241,11 +255,11 @@ describe("SandboxSelector", () => {
         screen.getByRole("button", {
           name:
             value === "desktop"
-              ? "This computer unavailable"
-              : "Selected computer unavailable",
+              ? thisComputerUnavailable
+              : selectedComputerUnavailable,
         }),
       );
-      fireEvent.click(await screen.findByRole("button", { name: "Cloud" }));
+      fireEvent.click(await screen.findByRole("button", { name: cloudLabel }));
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onChange).toHaveBeenCalledWith("e2b");
     },

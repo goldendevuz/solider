@@ -316,10 +316,10 @@ describe("ChatInput - Integration Tests", () => {
         mockSandboxState = { ...mockSandboxState, desktopBridgeStatus };
         rerender(ui());
         expect(
-          screen.queryByText("Your computer is disconnected."),
+          screen.queryByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
         ).not.toBeInTheDocument();
         expect(
-          screen.getByRole("button", { name: "Send message" }),
+          screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "submitStop.sendAria") }),
         ).toBeDisabled();
         fireEvent.keyDown(textarea, { key: "Enter", code: "Enter" });
         expect(mockOnSubmit).not.toHaveBeenCalled();
@@ -333,11 +333,11 @@ describe("ChatInput - Integration Tests", () => {
       };
       rerender(ui());
       expect(
-        screen.queryByText("Your computer is disconnected."),
+        screen.queryByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
       ).not.toBeInTheDocument();
       expect(toast.info).not.toHaveBeenCalled();
       expect(
-        screen.getByRole("button", { name: "Send message" }),
+        screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "submitStop.sendAria") }),
       ).toBeEnabled();
       fireEvent.keyDown(textarea, { key: "Enter", code: "Enter" });
       await waitFor(() => expect(mockOnSubmit).toHaveBeenCalledTimes(1));
@@ -355,15 +355,15 @@ describe("ChatInput - Integration Tests", () => {
       const { rerender } = render(ui());
       await screen.findByRole("textbox");
       expect(
-        screen.queryByText("Your computer is disconnected."),
+        screen.queryByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
       ).not.toBeInTheDocument();
 
       mockSandboxState = { ...mockSandboxState, desktopBridgeStatus: "failed" };
       rerender(ui());
       expect(
-        screen.getByText("Your computer is disconnected."),
+        screen.getByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
       ).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+      fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "disconnectedComputer.reconnect") }));
       expect(retryDesktopBridge).toHaveBeenCalledTimes(1);
     });
 
@@ -398,9 +398,12 @@ describe("ChatInput - Integration Tests", () => {
       rerender(ui());
       expect(toast.info).toHaveBeenCalledTimes(1);
       expect(toast.info).toHaveBeenCalledWith(
-        "Desktop sandbox disconnected.",
+        translate(DEFAULT_LOCALE, "chatInput.desktopDisconnected"),
         expect.objectContaining({
-          description: "Reconnect the Desktop sandbox to keep using Agent.",
+          description: translate(
+            DEFAULT_LOCALE,
+            "chatInput.reconnectDesktopDesc",
+          ),
         }),
       );
     });
@@ -416,10 +419,12 @@ describe("ChatInput - Integration Tests", () => {
       mockSandboxState = { ...mockSandboxState, localConnections: [] };
       rerender(ui());
       expect(toast.info).toHaveBeenCalledWith(
-        "Local sandbox disconnected.",
+        translate(DEFAULT_LOCALE, "chatInput.localDisconnected"),
         expect.objectContaining({
-          description:
-            "Reconnect the selected local runner to keep using Agent.",
+          description: translate(
+            DEFAULT_LOCALE,
+            "chatInput.reconnectLocalDesc",
+          ),
         }),
       );
     });
@@ -439,7 +444,7 @@ describe("ChatInput - Integration Tests", () => {
       rerender(ui());
       expect(setChatMode).toHaveBeenCalledWith("ask");
       expect(toast.info).toHaveBeenCalledWith(
-        "Local sandbox disconnected. Switched to Ask mode.",
+        translate(DEFAULT_LOCALE, "chatInput.localSwitchedAsk"),
         expect.any(Object),
       );
     });
@@ -457,7 +462,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByLabelText("Upload files")).not.toHaveAttribute(
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "chatInput.uploadFilesAria"))).not.toHaveAttribute(
         "accept",
       );
     });
@@ -505,9 +510,9 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByLabelText("Send message")).toBeInTheDocument();
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"))).toBeInTheDocument();
       expect(
-        screen.queryByLabelText("Stop generation"),
+        screen.queryByLabelText(translate(DEFAULT_LOCALE, "submitStop.stopAria")),
       ).not.toBeInTheDocument();
     });
 
@@ -539,9 +544,9 @@ describe("ChatInput - Integration Tests", () => {
       fireEvent.change(input, { target: { value: "Preserve this draft" } });
 
       expect(screen.getByTestId("offline-status")).toHaveTextContent(
-        "You're offline",
+        translate(DEFAULT_LOCALE, "chatInput.offlineNotice"),
       );
-      expect(screen.getByLabelText("Send message")).toBeDisabled();
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"))).toBeDisabled();
       expect(screen.getByText("evidence.txt")).toBeInTheDocument();
 
       fireEvent.keyDown(input, { key: "Enter" });
@@ -554,11 +559,11 @@ describe("ChatInput - Integration Tests", () => {
         expect(getDraftAttachmentsById("new")).toHaveLength(1);
       });
 
-      fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+      fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "disconnectedComputer.reconnect") }));
 
       await waitFor(() => {
         expect(screen.queryByTestId("offline-status")).not.toBeInTheDocument();
-        expect(screen.getByLabelText("Send message")).toBeEnabled();
+        expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"))).toBeEnabled();
       });
       expect(mockFetch).toHaveBeenCalledWith("/api/health/connectivity", {
         method: "HEAD",
@@ -589,13 +594,13 @@ describe("ChatInput - Integration Tests", () => {
 
       const input = screen.getByPlaceholderText("Savol bering, o‘rganing, fikrlashing");
       fireEvent.change(input, { target: { value: "Keep this safe" } });
-      fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+      fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "disconnectedComputer.reconnect") }));
 
       await waitFor(() => {
         expect(screen.getByTestId("offline-status")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Reconnect" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "disconnectedComputer.reconnect") })).toBeEnabled();
       });
-      expect(screen.getByLabelText("Send message")).toBeDisabled();
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"))).toBeDisabled();
       expect(input).toHaveValue("Keep this safe");
       expect(mockOnReconnect).not.toHaveBeenCalled();
     });
@@ -618,9 +623,9 @@ describe("ChatInput - Integration Tests", () => {
       fireEvent.change(input, { target: { value: "Start from landing page" } });
 
       expect(screen.queryByTestId("offline-status")).not.toBeInTheDocument();
-      expect(screen.getByLabelText("Send message")).toBeEnabled();
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"))).toBeEnabled();
 
-      fireEvent.click(screen.getByLabelText("Send message"));
+      fireEvent.click(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria")));
       expect(mockOnSubmit).toHaveBeenCalledTimes(1);
     });
 
@@ -684,7 +689,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      const stopButton = screen.getByLabelText("Stop generation");
+      const stopButton = screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.stopAria"));
       expect(stopButton).toBeInTheDocument();
       expect(screen.queryByLabelText("Queue message")).not.toBeInTheDocument();
       fireEvent.click(stopButton);
@@ -705,9 +710,9 @@ describe("ChatInput - Integration Tests", () => {
       );
 
       expect(
-        screen.queryByLabelText("Stop generation"),
+        screen.queryByLabelText(translate(DEFAULT_LOCALE, "submitStop.stopAria")),
       ).not.toBeInTheDocument();
-      expect(screen.getByLabelText("Send message")).toBeDisabled();
+      expect(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"))).toBeDisabled();
     });
 
     it("should not show queue panel in ask mode even with queued messages", () => {
@@ -751,13 +756,15 @@ describe("ChatInput - Integration Tests", () => {
           </TestWrapper>,
         );
         expect(
-          screen.queryByText("Your computer is disconnected."),
+          screen.queryByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
         ).not.toBeInTheDocument();
         expect(
-          screen.queryByRole("button", { name: "Reconnect" }),
+          screen.queryByRole("button", { name: translate(DEFAULT_LOCALE, "disconnectedComputer.reconnect") }),
         ).not.toBeInTheDocument();
         expect(
-          screen.queryByText("Choose another environment"),
+          screen.queryByText(
+            translate(DEFAULT_LOCALE, "disconnectedComputer.chooseAnother"),
+          ),
         ).not.toBeInTheDocument();
         expect(
           screen.queryByTestId("chat-input-agent-context"),
@@ -766,10 +773,10 @@ describe("ChatInput - Integration Tests", () => {
           target: { value: "Test request" },
         });
         expect(
-          screen.getByRole("button", { name: "Send message" }),
+          screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "submitStop.sendAria") }),
         ).toBeEnabled();
         expect(
-          screen.getByRole("button", { name: "Send message" }),
+          screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "submitStop.sendAria") }),
         ).not.toHaveClass("bg-red-500/10");
         fireEvent.keyDown(screen.getByRole("textbox"), {
           key: "Enter",
@@ -886,12 +893,17 @@ describe("ChatInput - Integration Tests", () => {
           `agent:${sandboxPreference}`,
         );
         expect(
-          screen.getByText("Your computer is disconnected."),
+          screen.getByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
         ).toBeInTheDocument();
-        fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+        fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "disconnectedComputer.reconnect") }));
         if (sandboxPreference === "desktop") {
           expect(
-            screen.getByText(/Open HackerAI Desktop on your selected computer/),
+            screen.getByText(
+              translate(
+                DEFAULT_LOCALE,
+                "chatInput.desktopReconnectInstructions",
+              ),
+            ),
           ).toBeInTheDocument();
           expect(settingsRequested).not.toHaveBeenCalled();
         } else {
@@ -920,7 +932,7 @@ describe("ChatInput - Integration Tests", () => {
         );
         await waitFor(() =>
           expect(
-            screen.queryByText("Your computer is disconnected."),
+            screen.queryByText(translate(DEFAULT_LOCALE, "disconnectedComputer.title")),
           ).not.toBeInTheDocument(),
         );
         fireEvent.keyDown(textarea, { key: "Enter", code: "Enter" });
@@ -954,8 +966,11 @@ describe("ChatInput - Integration Tests", () => {
         expect(
           await screen.findByText(
             isNewChat
-              ? "Reconnect or choose another environment to start."
-              : "Reconnect it to continue this task.",
+              ? translate(DEFAULT_LOCALE, "disconnectedComputer.newChatDesc")
+              : translate(
+                  DEFAULT_LOCALE,
+                  "disconnectedComputer.existingChatDesc",
+                ),
           ),
         ).toBeInTheDocument();
         expect(screen.getByRole("status")).toHaveClass(
@@ -1184,7 +1199,7 @@ describe("ChatInput - Integration Tests", () => {
       );
       const { rerender } = render(renderChatInput("streaming", null));
 
-      fireEvent.click(screen.getByLabelText("Stop generation"));
+      fireEvent.click(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.stopAria")));
       rerender(renderChatInput("streaming", approvalRequest));
 
       expect(stop).toHaveBeenCalledTimes(1);
@@ -1192,7 +1207,7 @@ describe("ChatInput - Integration Tests", () => {
         screen.queryByTestId("agent-approval-prompt"),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByText("Reconnecting to the Agent approval session..."),
+        screen.queryByText(translate(DEFAULT_LOCALE, "approval.sessionReconnecting")),
       ).not.toBeInTheDocument();
 
       await act(async () => resolveStop?.(true));
@@ -1220,12 +1235,12 @@ describe("ChatInput - Integration Tests", () => {
         await screen.findByTestId("agent-approval-prompt"),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Allow once" }),
+        screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.allowOnce") }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "More approval options" }),
+        screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.moreOptionsAria") }),
       ).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Deny" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.deny") })).toBeInTheDocument();
       expect(
         screen.getByText("Check whether the target host is reachable."),
       ).toBeInTheDocument();
@@ -1261,7 +1276,7 @@ describe("ChatInput - Integration Tests", () => {
 
       expect(
         await screen.findByTestId("agent-auto-review-summary"),
-      ).toHaveTextContent("This action needs your approval");
+      ).toHaveTextContent(translate(DEFAULT_LOCALE, "approval.needsApproval"));
       expect(screen.getByText("ping -c 4 hackerone.com")).toBeInTheDocument();
     });
 
@@ -1289,19 +1304,19 @@ describe("ChatInput - Integration Tests", () => {
 
       expect(screen.getByTestId("agent-approval-prompt")).toBeInTheDocument();
       expect(
-        screen.getByText("Reconnecting to the Agent approval session..."),
+        screen.getByText(translate(DEFAULT_LOCALE, "approval.sessionReconnecting")),
       ).toBeInTheDocument();
       expect(screen.getByText("ping -c 4 hackerone.com")).toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "Allow once" }),
+        screen.queryByRole("button", { name: translate(DEFAULT_LOCALE, "approval.allowOnce") }),
       ).not.toBeInTheDocument();
       expect(screen.queryByTestId("chat-input")).not.toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: "Stop agent" }));
+      fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.stopAgent") }));
 
       expect(mockOnStop).toHaveBeenCalledTimes(1);
       expect(
-        screen.queryByText("Reconnecting to the Agent approval session..."),
+        screen.queryByText(translate(DEFAULT_LOCALE, "approval.sessionReconnecting")),
       ).not.toBeInTheDocument();
       expect(screen.getByTestId("chat-input")).toBeInTheDocument();
     });
@@ -1390,11 +1405,11 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      fireEvent.click(screen.getByRole("button", { name: "Stop agent" }));
+      fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.stopAgent") }));
 
       await waitFor(() =>
         expect(
-          screen.getByText("Reconnecting to the Agent approval session..."),
+          screen.getByText(translate(DEFAULT_LOCALE, "approval.sessionReconnecting")),
         ).toBeInTheDocument(),
       );
       expect(failedStop).toHaveBeenCalledTimes(1);
@@ -1432,23 +1447,23 @@ describe("ChatInput - Integration Tests", () => {
       );
 
       expect(
-        screen.getByText("Could not reconnect to the Agent approval session."),
+        screen.getByText(translate(DEFAULT_LOCALE, "approval.sessionReconnectError")),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Retry connection" }),
+        screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.retryConnection") }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Stop agent" }),
+        screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.stopAgent") }),
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: "Retry connection" }));
+      fireEvent.click(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.retryConnection") }));
 
       expect(mockOnReconnect).toHaveBeenCalledTimes(1);
       await act(async () => {});
       expect(
         screen.queryByTestId("regional-subscription-offer"),
       ).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Stop agent" })).toBeVisible();
+      expect(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.stopAgent") })).toBeVisible();
     });
 
     it("keeps connected approval actions available to a free account after a stream error", async () => {
@@ -1474,9 +1489,9 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
       expect(
-        await screen.findByRole("button", { name: "Allow once" }),
+        await screen.findByRole("button", { name: translate(DEFAULT_LOCALE, "approval.allowOnce") }),
       ).toBeVisible();
-      expect(screen.getByRole("button", { name: "Deny" })).toBeVisible();
+      expect(screen.getByRole("button", { name: translate(DEFAULT_LOCALE, "approval.deny") })).toBeVisible();
       expect(
         screen.queryByTestId("regional-subscription-offer"),
       ).not.toBeInTheDocument();
@@ -1507,7 +1522,7 @@ describe("ChatInput - Integration Tests", () => {
         expect(getDraftAttachmentsById("new")).toHaveLength(1);
       });
 
-      fireEvent.click(screen.getByLabelText("Send message"));
+      fireEvent.click(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria")));
 
       await waitFor(() => {
         expect(screen.queryByAltText("screenshot.png")).not.toBeInTheDocument();
@@ -2143,7 +2158,7 @@ describe("ChatInput - Integration Tests", () => {
       );
 
       expect(await screen.findByText("pasted-text.txt")).toBeInTheDocument();
-      fireEvent.click(screen.getByLabelText("Send message"));
+      fireEvent.click(screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria")));
 
       await waitFor(() => expect(rejectedSubmit).toHaveBeenCalledTimes(1));
       const store = JSON.parse(
@@ -2175,7 +2190,7 @@ describe("ChatInput - Integration Tests", () => {
         </TestWrapper>,
       );
 
-      const submitButton = screen.getByLabelText("Send message");
+      const submitButton = screen.getByLabelText(translate(DEFAULT_LOCALE, "submitStop.sendAria"));
       expect(submitButton).toBeDisabled();
     });
 

@@ -3,6 +3,84 @@ import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { AgentBrowserPreview } from "../AgentBrowserPreview";
 import { normalizeBrowserInputBatch } from "@/lib/ai/browser-handoff/input";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const takeControlAria = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.takeControlAria",
+);
+const exitTakeoverLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.exitTakeover",
+);
+const sendAndContinueLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.sendAndContinue",
+);
+const waitingYouLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.statusWaitingYou",
+);
+const waitingControlLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.statusWaitingControl",
+);
+const hintAnotherWindow = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.hintAnotherWindow",
+);
+const pausedHandoffLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.statusPausedHandoff",
+);
+const inputDisconnectedText = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.inputDisconnected",
+);
+const sessionEndedLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.statusSessionEnded",
+);
+const hintRunEnded = translate(DEFAULT_LOCALE, "browserPreview.hintRunEnded");
+const previewSectionAria = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.previewSectionAria",
+);
+const dialogControlTitle = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.dialogControlTitle",
+);
+const requestingControlLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.requestingControl",
+);
+const closeAria = translate(DEFAULT_LOCALE, "browserPreview.closeAria");
+const viewportAlt = translate(DEFAULT_LOCALE, "browserPreview.viewportAlt");
+const typeInBrowserAria = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.typeInBrowserAria",
+);
+const reconnectControlLabel = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.reconnectControl",
+);
+const pasteLimitError = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.pasteLimitError",
+);
+const controlExpiredText = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.controlExpired",
+);
+const browserUnavailableText = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.browserUnavailable",
+);
+const showKeyboardAria = translate(
+  DEFAULT_LOCALE,
+  "browserPreview.showKeyboardAria",
+);
 
 let mockSession: Record<string, unknown> | null;
 jest.mock("convex/react", () => ({ useQuery: () => mockSession }));
@@ -39,7 +117,7 @@ async function mount() {
 async function takeControl() {
   await act(async () => {
     fireEvent.click(
-      screen.getByRole("button", { name: "Take control of Agent browser" }),
+      screen.getByRole("button", { name: takeControlAria }),
     );
   });
 }
@@ -67,7 +145,7 @@ afterEach(() => {
 it("releases control without resuming when the sidebar closes", async () => {
   const view = await mount();
   await takeControl();
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toBeEnabled();
   view.unmount();
   expect(actions.map((body) => body.action)).toEqual(["take", "release"]);
 });
@@ -75,9 +153,9 @@ it("releases control without resuming when the sidebar closes", async () => {
 it("allows takeover while the Agent is waiting for the user", async () => {
   mockSession = { sessionId: "session-a", state: "waiting" };
   await mount();
-  expect(screen.getByText("Waiting for you")).toBeInTheDocument();
+  expect(screen.getByText(waitingYouLabel)).toBeInTheDocument();
   await takeControl();
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toBeEnabled();
 });
 
 it("explains a lost control lease and offers recovery only after it expires", async () => {
@@ -87,17 +165,15 @@ it("explains a lost control lease and offers recovery only after it expires", as
     grantExpiresAt: Date.now() + 30_000,
   };
   await mount();
-  expect(screen.getByText("Waiting for browser control…")).toBeInTheDocument();
-  expect(screen.getByText(/If you just reloaded/)).toHaveTextContent(
-    "The Agent stays paused.",
-  );
+  expect(screen.getByText(waitingControlLabel)).toBeInTheDocument();
+  expect(screen.getByText(hintAnotherWindow)).toBeInTheDocument();
   await takeControl();
   expect(actions).toEqual([]);
   await act(async () => {
     jest.advanceTimersByTime(30_001);
   });
-  expect(screen.getByText("Paused for handoff")).toBeInTheDocument();
-  expect(screen.queryByText(/If you just reloaded/)).not.toBeInTheDocument();
+  expect(screen.getByText(pausedHandoffLabel)).toBeInTheDocument();
+  expect(screen.queryByText(hintAnotherWindow)).not.toBeInTheDocument();
   await takeControl();
   expect(actions.at(-1)).toMatchObject({ action: "take" });
 });
@@ -134,9 +210,9 @@ it("stops input and resume when the preview disconnects", async () => {
   fireEvent.keyDown(screen.getByRole("application", { hidden: true }), {
     key: "x",
   });
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   expect(
-    screen.getByRole("button", { name: "Send and continue" }),
+    screen.getByRole("button", { name: sendAndContinueLabel }),
   ).toBeDisabled();
   expect(actions.some((body) => body.action === "input")).toBe(false);
 });
@@ -156,9 +232,9 @@ it("waits for queued keystrokes before resuming and stops accepting new input", 
       key: "4",
     });
   });
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(actions.map((body) => body.action)).toEqual(["take", "input"]);
   fireEvent.keyDown(screen.getByRole("application", { hidden: true }), {
@@ -189,9 +265,9 @@ it("keeps recovery paused if the final queued input fails", async () => {
       key: "4",
     });
   });
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   await act(async () => {
     finishInput(response({ state: "expired" }, false));
@@ -201,7 +277,7 @@ it("keeps recovery paused if the final queued input fails", async () => {
     screen
       .getAllByRole("alert")
       .some((alert) =>
-        alert.textContent?.includes("Browser input disconnected"),
+        alert.textContent?.includes(inputDisconnectedText),
       ),
   ).toBe(true);
 });
@@ -210,9 +286,9 @@ it("allows recovery to continue with an empty optional note", async () => {
   mockSession!.state = "recovery";
   await mount();
   expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(actions.at(-1)).toMatchObject({
     action: "resume",
@@ -232,11 +308,11 @@ it("explains an ended browser run instead of removing all handoff controls", asy
       browserRequested
     />,
   );
-  expect(screen.getByRole("status")).toHaveTextContent("Session ended");
+  expect(screen.getByRole("status")).toHaveTextContent(sessionEndedLabel);
   expect(
-    screen.getByRole("button", { name: "Take control of Agent browser" }),
+    screen.getByRole("button", { name: takeControlAria }),
   ).toBeDisabled();
-  expect(screen.getByText(/Ask the Agent to reopen the page/)).toBeVisible();
+  expect(screen.getByText(hintRunEnded)).toBeVisible();
 });
 
 it.each([null, "agent", "closed"])(
@@ -248,7 +324,7 @@ it.each([null, "agent", "closed"])(
     );
     await act(async () => {});
     expect(
-      screen.queryByRole("region", { name: "Agent browser preview" }),
+      screen.queryByRole("region", { name: previewSectionAria }),
     ).not.toBeInTheDocument();
     expect(global.fetch).not.toHaveBeenCalled();
   },
@@ -272,7 +348,7 @@ it.each(["waiting", "claiming", "human", "recovery", "resuming"])(
     );
     await act(async () => {});
     expect(
-      screen.getByRole("region", { name: "Agent browser preview" }),
+      screen.getByRole("region", { name: previewSectionAria }),
     ).toBeVisible();
   },
 );
@@ -280,7 +356,7 @@ it.each(["waiting", "claiming", "human", "recovery", "resuming"])(
 it("stops preview polling on terminal selection and restores it for a browser command", async () => {
   const view = await mount();
   expect(
-    screen.getByRole("region", { name: "Agent browser preview" }),
+    screen.getByRole("region", { name: previewSectionAria }),
   ).toBeVisible();
   view.rerender(
     <AgentBrowserPreview chatId="chat" agentId="parent" liveSelection />,
@@ -290,7 +366,7 @@ it("stops preview polling on terminal selection and restores it for a browser co
     jest.advanceTimersByTime(5000);
   });
   expect(
-    screen.queryByRole("region", { name: "Agent browser preview" }),
+    screen.queryByRole("region", { name: previewSectionAria }),
   ).not.toBeInTheDocument();
   expect(global.fetch).not.toHaveBeenCalled();
   view.rerender(
@@ -303,7 +379,7 @@ it("stops preview polling on terminal selection and restores it for a browser co
   );
   await act(async () => {});
   expect(
-    screen.getByRole("button", { name: "Take control of Agent browser" }),
+    screen.getByRole("button", { name: takeControlAria }),
   ).toBeEnabled();
 });
 
@@ -313,8 +389,8 @@ it("preserves takeover and its exit note when selection changes to a terminal co
   view.rerender(
     <AgentBrowserPreview chatId="chat" agentId="parent" liveSelection />,
   );
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Finished typing." },
   });
@@ -324,7 +400,7 @@ it("preserves takeover and its exit note when selection changes to a terminal co
   );
   expect(screen.getByRole("textbox")).toHaveValue("Finished typing.");
   expect(
-    screen.getByRole("button", { name: "Send and continue" }),
+    screen.getByRole("button", { name: sendAndContinueLabel }),
   ).toBeEnabled();
 });
 
@@ -341,15 +417,15 @@ it("takes the current browser directly from earlier tool history", async () => {
   );
   await act(async () => {});
   expect(
-    screen.getByRole("button", { name: "Take control of Agent browser" }),
+    screen.getByRole("button", { name: takeControlAria }),
   ).toBeEnabled();
   await takeControl();
   expect(jump).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("application")).toBeVisible();
   expect(actions.filter((body) => body.action === "take")).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(actions.at(-1)?.action).toBe("resume");
 });
@@ -364,15 +440,15 @@ it("opens fullscreen immediately while withholding input until takeover is confi
       : Promise.resolve(response({}));
   await mount();
   await takeControl();
-  expect(screen.getByRole("dialog", { name: "Browser control" })).toBeVisible();
-  expect(screen.getByRole("status")).toHaveTextContent("Requesting control");
+  expect(screen.getByRole("dialog", { name: dialogControlTitle })).toBeVisible();
+  expect(screen.getByRole("status")).toHaveTextContent(requestingControlLabel);
   expect(screen.queryByRole("application")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toBeDisabled();
   await act(async () => {
     finish(response({ grant: "grant-a", frame }));
   });
   expect(screen.getByRole("application")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toBeEnabled();
 });
 
 it("returns to the preview with a retryable error when initial takeover fails", async () => {
@@ -380,11 +456,11 @@ it("returns to the preview with a retryable error when initial takeover fails", 
   await mount();
   await takeControl();
   expect(
-    screen.queryByRole("dialog", { name: "Browser control" }),
+    screen.queryByRole("dialog", { name: dialogControlTitle }),
   ).not.toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent("Connection failed");
   expect(
-    screen.getByRole("button", { name: "Take control of Agent browser" }),
+    screen.getByRole("button", { name: takeControlAria }),
   ).toBeEnabled();
 });
 
@@ -398,9 +474,9 @@ it("keeps a new session usable when an older resume fails late", async () => {
       : Promise.resolve(response({ grant: mockSession?.sessionId, frame }));
   const view = await mount();
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   mockSession = { sessionId: "session-b", state: "agent" };
   view.rerender(
@@ -413,7 +489,7 @@ it("keeps a new session usable when an older resume fails late", async () => {
   );
   await act(async () => {});
   expect(
-    screen.getByRole("button", { name: "Take control of Agent browser" }),
+    screen.getByRole("button", { name: takeControlAria }),
   ).toBeEnabled();
   await takeControl();
   await act(async () => {
@@ -433,9 +509,9 @@ it("ignores old resume failures before the new session's passive effects run", a
       : Promise.resolve(response({ grant: "grant-a", frame }));
   const view = await mount();
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   // Model a commit whose passive effects have not yet been scheduled by React.
   const effects: React.EffectCallback[] = [];
@@ -472,25 +548,25 @@ it("ignores old resume failures before the new session's passive effects run", a
 it("opens full-screen control with only an Exit takeover overlay and restores focus on cancel", async () => {
   await mount();
   await takeControl();
-  expect(screen.getByRole("dialog", { name: "Browser control" })).toBeVisible();
+  expect(screen.getByRole("dialog", { name: dialogControlTitle })).toBeVisible();
   expect(screen.getByRole("application", { hidden: true })).toHaveFocus();
   fireEvent.keyDown(screen.getByRole("application", { hidden: true }), {
     key: "Escape",
   });
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toHaveFocus();
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toHaveFocus();
   expect(
     screen.queryByRole("button", { name: "Back to chat" }),
   ).not.toBeInTheDocument();
   expect(
     screen.queryByText(/Agent paused. Click, type/),
   ).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
+  fireEvent.click(screen.getByRole("button", { name: closeAria }));
   await act(async () => {
     jest.advanceTimersByTime(0);
   });
   expect(screen.getByRole("application", { hidden: true })).toHaveFocus();
-  expect(screen.getByRole("dialog", { name: "Browser control" })).toBeVisible();
+  expect(screen.getByRole("dialog", { name: dialogControlTitle })).toBeVisible();
   expect(actions.map((body) => body.action)).toEqual(["take"]);
   await act(async () => {
     fireEvent.keyDown(screen.getByRole("application", { hidden: true }), {
@@ -502,9 +578,9 @@ it("opens full-screen control with only an Exit takeover overlay and restores fo
     grant: "grant-a",
     inputs: [{ kind: "text", text: "A" }],
   });
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(actions.map((body) => body.action)).toEqual([
@@ -526,7 +602,7 @@ it("maps full-screen clicks and scrolling to the displayed browser pixels", asyn
   await mount();
   await takeControl();
   const image = screen.getByRole("img", {
-    name: "Current Agent browser viewport",
+    name: viewportAlt,
   });
   image.getBoundingClientRect = () =>
     ({ left: 100, top: 50, width: 400, height: 300 }) as DOMRect;
@@ -556,7 +632,7 @@ it("maps full-screen clicks and scrolling to the displayed browser pixels", asyn
   await act(async () => {
     jest.advanceTimersByTime(250);
   });
-  screen.getByRole("button", { name: "Exit takeover" }).focus();
+  screen.getByRole("button", { name: exitTakeoverLabel }).focus();
   await act(async () => {
     fireEvent(image, down);
     fireEvent(image, up);
@@ -564,7 +640,7 @@ it("maps full-screen clicks and scrolling to the displayed browser pixels", asyn
   });
   expect(
     screen.getByRole("textbox", {
-      name: "Type in remote browser",
+      name: typeInBrowserAria,
       hidden: true,
     }),
   ).toHaveFocus();
@@ -600,9 +676,9 @@ it("batches rapid typing in order and drains the entire burst before resuming", 
       });
   });
   expect(actions.filter((body) => body.action === "input")).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   await act(async () => {
     finish[0](response({ ok: true }));
@@ -658,7 +734,7 @@ it("keeps an optional note when the run ends and starts a continuation with the 
   );
   await act(async () => {});
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Signed in as my test user." },
   });
@@ -678,7 +754,7 @@ it("keeps an optional note when the run ends and starts a continuation with the 
   expect(
     actions.filter((action) => action.action === "heartbeat"),
   ).toHaveLength(0);
-  expect(screen.queryByText(/Control expired/)).not.toBeInTheDocument();
+  expect(screen.queryByText(controlExpiredText)).not.toBeInTheDocument();
   expect(screen.getByRole("textbox")).toHaveValue("Signed in as my test user.");
   handleAction = async () =>
     response({
@@ -686,7 +762,7 @@ it("keeps an optional note when the run ends and starts a continuation with the 
       continuation: { id: "saved-note", text: "Saved context" },
     });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(actions.at(-1)).toMatchObject({
     action: "resume",
@@ -725,7 +801,7 @@ it("retains a failed continuation and reuses its request id without duplicate se
       onContinue={onContinue}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Completed the form" },
   });
@@ -735,7 +811,7 @@ it("retains a failed continuation and reuses its request id without duplicate se
       continuation: { id: "saved-note", text: "Saved context" },
     });
   await act(async () => {
-    const send = screen.getByRole("button", { name: "Send and continue" });
+    const send = screen.getByRole("button", { name: sendAndContinueLabel });
     fireEvent.click(send);
     fireEvent.click(send);
   });
@@ -743,7 +819,7 @@ it("retains a failed continuation and reuses its request id without duplicate se
   expect(screen.getByRole("textbox")).toHaveValue("Completed the form");
   const firstId = actions.at(-1)?.requestId;
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(actions.at(-1)?.requestId).toBe(firstId);
   expect(onContinue).toHaveBeenCalledTimes(2);
@@ -769,7 +845,7 @@ it("keeps a new takeover and its draft when an old continuation finishes late", 
   await takeControl();
   mockSession = null;
   view.rerender(<AgentBrowserPreview {...props} />);
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   handleAction = async (body) =>
     response(
       body.action === "resume"
@@ -777,14 +853,14 @@ it("keeps a new takeover and its draft when an old continuation finishes late", 
         : { grant: "grant-b", frame },
     );
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(onContinue).toHaveBeenCalledTimes(1);
   mockSession = { sessionId: "session-b", state: "agent" };
   view.rerender(<AgentBrowserPreview {...props} />);
   await act(async () => {});
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "New session draft!" },
   });
@@ -793,7 +869,7 @@ it("keeps a new takeover and its draft when an old continuation finishes late", 
   });
   expect(screen.getByRole("textbox")).toHaveValue("New session draft!");
   expect(
-    screen.getByRole("button", { name: "Send and continue" }),
+    screen.getByRole("button", { name: sendAndContinueLabel }),
   ).toBeEnabled();
 });
 
@@ -835,11 +911,11 @@ it("sends ordered takeover input directly to the relay instead of the command AP
 it("reconnects lost control in full screen and preserves the unsent exit note", async () => {
   await mount();
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Filled the form." },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: closeAria }));
   mockSession!.state = "human";
   mockSession!.grantExpiresAt = Date.now() + 30_000;
   handleAction = async (body) =>
@@ -852,7 +928,7 @@ it("reconnects lost control in full screen and preserves the unsent exit note", 
     });
   });
   expect(
-    screen.getByRole("button", { name: "Reconnect control" }),
+    screen.getByRole("button", { name: reconnectControlLabel }),
   ).toBeDisabled();
   await act(async () => {
     jest.advanceTimersByTime(31_000);
@@ -861,14 +937,14 @@ it("reconnects lost control in full screen and preserves the unsent exit note", 
     jest.advanceTimersByTime(1600);
   });
   expect(
-    screen.getByRole("button", { name: "Reconnect control" }),
+    screen.getByRole("button", { name: reconnectControlLabel }),
   ).toBeEnabled();
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Reconnect control" }));
+    fireEvent.click(screen.getByRole("button", { name: reconnectControlLabel }));
   });
   expect(screen.getByRole("application", { hidden: true })).toHaveFocus();
   expect(
-    screen.queryByRole("button", { name: "Reconnect control" }),
+    screen.queryByRole("button", { name: reconnectControlLabel }),
   ).not.toBeInTheDocument();
   await act(async () => {
     fireEvent.keyDown(screen.getByRole("application", { hidden: true }), {
@@ -876,7 +952,7 @@ it("reconnects lost control in full screen and preserves the unsent exit note", 
     });
   });
   expect(actions.at(-1)).toMatchObject({ action: "input", grant: "grant-b" });
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   expect(screen.getByRole("textbox")).toHaveValue("Filled the form.");
 });
 
@@ -891,7 +967,7 @@ it.each(["x".repeat(2049), "a".repeat(2047) + "😀"])(
       });
     });
     expect(actions.some((body) => body.action === "input")).toBe(false);
-    expect(screen.getByRole("alert")).toHaveTextContent("Nothing was pasted");
+    expect(screen.getByRole("alert")).toHaveTextContent(pasteLimitError);
     await act(async () => {
       fireEvent.paste(screen.getByRole("application", { hidden: true }), {
         clipboardData: { getData: () => "A.b@C-d!\r\n日本語 😀" },
@@ -907,7 +983,7 @@ it.each(["x".repeat(2049), "a".repeat(2047) + "😀"])(
 it("restores an unsent exit note after remount and clears it after successful resume", async () => {
   const first = await mount();
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Draft after reconnect." },
   });
@@ -915,10 +991,10 @@ it("restores an unsent exit note after remount and clears it after successful re
   mockSession!.state = "recovery";
   const recovered = await mount();
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   expect(screen.getByRole("textbox")).toHaveValue("Draft after reconnect.");
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   expect(actions.at(-1)).toMatchObject({
     action: "resume",
@@ -927,7 +1003,7 @@ it("restores an unsent exit note after remount and clears it after successful re
   recovered.unmount();
   await mount();
   await takeControl();
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   expect(screen.getByRole("textbox")).toHaveValue("");
 });
 
@@ -978,13 +1054,13 @@ it("can submit the note when browser storage is blocked", async () => {
   try {
     await mount();
     await takeControl();
-    fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+    fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: "Storage unavailable, context still submitted." },
     });
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: "Send and continue" }),
+        screen.getByRole("button", { name: sendAndContinueLabel }),
       );
     });
     expect(actions.at(-1)).toMatchObject({
@@ -1018,19 +1094,19 @@ it("ignores a heartbeat failure while ownership is being returned", async () => 
   await act(async () => {
     jest.advanceTimersByTime(10_000);
   });
-  fireEvent.click(screen.getByRole("button", { name: "Exit takeover" }));
+  fireEvent.click(screen.getByRole("button", { name: exitTakeoverLabel }));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: sendAndContinueLabel }));
   });
   await act(async () => {
     rejectHeartbeat(new Error("Grant revoked by resume"));
   });
-  expect(screen.queryByText(/Control expired/)).not.toBeInTheDocument();
+  expect(screen.queryByText(controlExpiredText)).not.toBeInTheDocument();
   await act(async () => {
     finishResume(response({ frame }));
   });
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  expect(screen.queryByText(/Control expired/)).not.toBeInTheDocument();
+  expect(screen.queryByText(controlExpiredText)).not.toBeInTheDocument();
 });
 
 it.each([false, true])(
@@ -1045,9 +1121,9 @@ it.each([false, true])(
         },
       }) as Response;
     await takeControl();
-    expect(screen.getByRole("alert")).toHaveTextContent("Browser unavailable");
+    expect(screen.getByRole("alert")).toHaveTextContent(browserUnavailableText);
     expect(
-      screen.getByRole("button", { name: "Take control of Agent browser" }),
+      screen.getByRole("button", { name: takeControlAria }),
     ).toBeEnabled();
   },
 );
@@ -1058,7 +1134,7 @@ it.each([null, [], "gateway error"])(
     await mount();
     handleAction = async () => response(body);
     await takeControl();
-    expect(screen.getByRole("alert")).toHaveTextContent("Browser unavailable");
+    expect(screen.getByRole("alert")).toHaveTextContent(browserUnavailableText);
   },
 );
 
@@ -1087,7 +1163,7 @@ it("resizes to the visible phone viewport and coalesces rotation before acceptin
       grant: "grant-a",
     });
     expect(
-      screen.getByRole("button", { name: "Show browser keyboard" }),
+      screen.getByRole("button", { name: showKeyboardAria }),
     ).toBeEnabled();
     await act(async () => {
       Object.assign(viewport, { width: 844, height: 390 });
@@ -1104,7 +1180,7 @@ it("resizes to the visible phone viewport and coalesces rotation before acceptin
       { action: "viewport", width: 390, height: 844, grant: "grant-a" },
       { action: "viewport", width: 844, height: 350, grant: "grant-a" },
     ]);
-    expect(screen.getByRole("dialog", { name: "Browser control" })).toHaveStyle(
+    expect(screen.getByRole("dialog", { name: dialogControlTitle })).toHaveStyle(
       { width: "844px", height: "350px" },
     );
   } finally {
@@ -1119,7 +1195,7 @@ it("commits IME text once without sending intermediate composition or Process ke
   await mount();
   await takeControl();
   const keyboard = screen.getByRole("textbox", {
-    name: "Type in remote browser",
+    name: typeInBrowserAria,
     hidden: true,
   });
   await act(async () => {
@@ -1157,7 +1233,7 @@ it("forwards soft-keyboard input, deletion and return without requiring keydown"
   await mount();
   await takeControl();
   const keyboard = screen.getByRole("textbox", {
-    name: "Type in remote browser",
+    name: typeInBrowserAria,
     hidden: true,
   });
   for (const [value, inputType] of [
@@ -1184,9 +1260,7 @@ it("scrolls touch swipes without clicking and sends a tap only on release", asyn
   await act(async () => {
     jest.advanceTimersByTime(250);
   });
-  const image = screen.getByAltText(
-    "Current Agent browser viewport",
-  ) as HTMLImageElement;
+  const image = screen.getByAltText(viewportAlt) as HTMLImageElement;
   image.getBoundingClientRect = () =>
     ({ left: 0, top: 0, width: 800, height: 600 }) as DOMRect;
   image.setPointerCapture = jest.fn();
@@ -1228,7 +1302,7 @@ it("lets Android unidentified key events reach native input instead of cancellin
   await mount();
   await takeControl();
   const keyboard = screen.getByRole("textbox", {
-    name: "Type in remote browser",
+    name: typeInBrowserAria,
     hidden: true,
   });
   const key = new KeyboardEvent("keydown", {
@@ -1257,7 +1331,7 @@ it("never leaks a keyboard placeholder into the remote input", async () => {
   await mount();
   await takeControl();
   const keyboard = screen.getByRole("textbox", {
-    name: "Type in remote browser",
+    name: typeInBrowserAria,
     hidden: true,
   }) as HTMLTextAreaElement;
   await act(async () => {
@@ -1275,7 +1349,7 @@ it("handles soft-keyboard backspace on an empty bridge before the browser drops 
   await mount();
   await takeControl();
   const keyboard = screen.getByRole("textbox", {
-    name: "Type in remote browser",
+    name: typeInBrowserAria,
     hidden: true,
   });
   const deletion = new InputEvent("beforeinput", {
@@ -1297,7 +1371,7 @@ it("preserves user-provided zero-width characters", async () => {
   await mount();
   await takeControl();
   const keyboard = screen.getByRole("textbox", {
-    name: "Type in remote browser",
+    name: typeInBrowserAria,
     hidden: true,
   });
   await act(async () => {
@@ -1330,7 +1404,7 @@ it("honors a waiting-session takeover click once, after the preview frame arrive
   );
   expect(actions).toEqual([]);
   await act(async () => resolveFrame(response({ frame })));
-  expect(screen.getByRole("button", { name: "Exit takeover" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: exitTakeoverLabel })).toBeEnabled();
   view.rerender(
     <AgentBrowserPreview
       chatId="chat"
@@ -1372,7 +1446,7 @@ it.each(["session-b", "session-a"])(
     );
     await act(async () => {});
     expect(actions).toEqual([]);
-    expect(screen.queryByRole("button", { name: "Exit takeover" })).toBeNull();
+    expect(screen.queryByRole("button", { name: exitTakeoverLabel })).toBeNull();
   },
 );
 

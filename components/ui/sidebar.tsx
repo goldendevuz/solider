@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { mainSidebarStorage, STORAGE_KEYS } from "@/lib/utils/sidebar-storage";
+import { useI18n } from "@/app/contexts/I18nContext";
 import {
   Sheet,
   SheetContent,
@@ -184,6 +185,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { t } = useI18n();
 
   if (collapsible === "none") {
     return (
@@ -216,8 +218,8 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{t("ui.sidebarTitle")}</SheetTitle>
+            <SheetDescription>{t("ui.sidebarDesc")}</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -279,6 +281,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar();
+  const { t } = useI18n();
 
   return (
     <Button
@@ -294,22 +297,23 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{t("ui.toggleSidebar")}</span>
     </Button>
   );
 }
 
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar();
+  const { t } = useI18n();
 
   return (
     <button
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label={t("ui.toggleSidebar")}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={t("ui.toggleSidebar")}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 cursor-default transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
         "[[data-side=left][data-state=collapsed]_&]:cursor-e-resize [[data-side=right][data-state=collapsed]_&]:cursor-w-resize",
@@ -328,6 +332,7 @@ function SidebarExpandArea({
   ...props
 }: React.ComponentProps<"div">) {
   const { toggleSidebar, state, isMobile } = useSidebar();
+  const { t } = useI18n();
 
   // Only show on non-mobile when collapsed
   if (isMobile || state !== "collapsed") {
@@ -345,14 +350,14 @@ function SidebarExpandArea({
       onClick={toggleSidebar}
       role="button"
       tabIndex={0}
-      aria-label="Expand sidebar"
+      aria-label={t("ui.expandSidebar")}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           toggleSidebar();
         }
       }}
-      title="Click to expand sidebar"
+      title={t("ui.clickExpandSidebar")}
       {...props}
     />
   );

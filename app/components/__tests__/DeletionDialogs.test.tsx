@@ -2,6 +2,8 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SharedLinksTab } from "../SharedLinksTab";
 import { ManageNotesDialog } from "../ManageNotesDialog";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const mockMutation = jest.fn();
 jest.mock("convex/react", () => ({
@@ -66,16 +68,28 @@ it.each([false, true])(
     const close = jest.fn();
     render(<ManageNotesDialog open onOpenChange={close} />);
     await user.click(
-      screen.getByRole("button", { name: all ? "Delete all" : "Remove note" }),
+      screen.getByRole("button", {
+        name: all
+          ? translate(DEFAULT_LOCALE, "manageNotes.deleteAll")
+          : translate(DEFAULT_LOCALE, "manageNotes.removeAria"),
+      }),
     );
     expect(
-      screen.getByRole("button", { name: all ? "Deleting…" : "Removing note" }),
+      screen.getByRole("button", {
+        name: all
+          ? translate(DEFAULT_LOCALE, "manageNotes.deleting")
+          : translate(DEFAULT_LOCALE, "manageNotes.removingAria"),
+      }),
     ).toBeDisabled();
     await user.keyboard("{Escape}");
     expect(close).not.toHaveBeenCalled();
     await act(async () => finish());
     expect(
-      screen.getByRole("button", { name: all ? "Delete all" : "Remove note" }),
+      screen.getByRole("button", {
+        name: all
+          ? translate(DEFAULT_LOCALE, "manageNotes.deleteAll")
+          : translate(DEFAULT_LOCALE, "manageNotes.removeAria"),
+      }),
     ).toBeEnabled();
     expect(mockMutation).toHaveBeenCalledTimes(1);
   },

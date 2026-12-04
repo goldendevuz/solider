@@ -132,8 +132,10 @@ export function ChatInputTextarea({
           return;
         }
 
-        toast.error("Content is too long to paste", {
-          description: `The content you're trying to paste is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Please copy a smaller amount.`,
+        toast.error(t("chatInput.pasteTooLongTitle"), {
+          description: t("chatInput.pasteTooLongDesc", {
+            count: tokenLimitStatus.tokenCount.toLocaleString(),
+          }),
         });
         return;
       }
@@ -162,6 +164,7 @@ export function ChatInputTextarea({
     handlePastedTextAttachment,
     setInput,
     subscription,
+    t,
   ]);
 
   return (
