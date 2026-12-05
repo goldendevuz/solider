@@ -20,6 +20,7 @@ import { runCommand, convexUrlFlag } from "@/lib/utils/sandbox-command";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useI18n } from "@/app/contexts/I18nContext";
 import { useNewRemoteConnection } from "@/app/hooks/useAutoSelectNewRemoteConnection";
+import { LOCAL_CONNECT_AVAILABLE } from "@/lib/desktop-availability";
 import { ISSUES_URL } from "@/lib/seo/site";
 
 interface LocalConnection {
@@ -187,7 +188,7 @@ const RemoteControlTab = () => {
                 </div>
               </div>
             ))}
-            {!showConnectSetup ? (
+            {LOCAL_CONNECT_AVAILABLE && !showConnectSetup ? (
               <Button
                 variant="outline"
                 size="sm"
@@ -207,15 +208,18 @@ const RemoteControlTab = () => {
             <p className="text-sm font-medium">
               {t("remoteControl.noConnections")}
             </p>
-            <p className="text-xs text-muted-foreground">
-              {t("remoteControl.connectBelow")}
-            </p>
+            {LOCAL_CONNECT_AVAILABLE ? (
+              <p className="text-xs text-muted-foreground">
+                {t("remoteControl.connectBelow")}
+              </p>
+            ) : null}
           </div>
         )}
       </div>
 
       {/* Quick Connect */}
-      {activeConnections.length === 0 || showConnectSetup ? (
+      {LOCAL_CONNECT_AVAILABLE &&
+      (activeConnections.length === 0 || showConnectSetup) ? (
         <div className="space-y-3">
           <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             {activeConnections.length > 0

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { hasAuthenticatedBefore } from "@/lib/utils/client-storage";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
+import { DESKTOP_DOWNLOAD_AVAILABLE } from "@/lib/desktop-availability";
 
 const getDocumentLocale = () => {
   if (typeof document === "undefined") return DEFAULT_LOCALE;
@@ -55,6 +56,10 @@ async function promptDesktopUpdate(): Promise<void> {
   toast.error(translate(locale, "chatToasts.updateDesktopTitle"), {
     description: translate(locale, "chatToasts.updateDesktopDesc"),
   });
+
+  if (!DESKTOP_DOWNLOAD_AVAILABLE) {
+    return;
+  }
 
   const opened = await openInBrowser(DESKTOP_UPDATE_URL);
   if (!opened) {
