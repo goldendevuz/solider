@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Golos_Text, Martian_Mono } from "next/font/google";
 import { cookies, headers } from "next/headers";
 import { withAuth } from "@workos-inc/authkit-nextjs";
 import "./globals.css";
@@ -40,14 +40,14 @@ import {
 import { IntercomMessenger } from "./components/IntercomMessenger";
 import { createIntercomMessengerIdentity } from "@/lib/intercom/messenger";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const golos = Golos_Text({
+  variable: "--font-golos",
+  subsets: ["latin", "latin-ext", "cyrillic"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const martian = Martian_Mono({
+  variable: "--font-martian",
+  subsets: ["latin", "latin-ext", "cyrillic"],
 });
 
 const APP_NAME = SITE_NAME;
@@ -188,7 +188,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full`}
+      className={`${golos.variable} ${martian.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

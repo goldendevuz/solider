@@ -123,6 +123,7 @@ import { useChatPerformance } from "@/app/hooks/useChatPerformance";
 import { useBrowserResponsiveness } from "@/app/hooks/useBrowserResponsiveness";
 
 import { HackingSuggestions } from "./HackingSuggestions";
+import { RecentFindings } from "./RecentFindings";
 import { isCloudAgentUnlockedForFree } from "@/lib/experiments/solider-cloud-agent";
 
 const AGENT_LONG_SILENT_COMPLETION_POLL_DELAY_MS = 5_000;
@@ -2595,14 +2596,12 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
                   )}
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col min-h-0">
-                  <div className="flex-1 flex flex-col items-center justify-center px-4 min-h-0">
-                    <div className="w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col items-center">
-                      <div className="w-full">
-                        <HackingSuggestions />
-                      </div>
+                <div className="flex-1 min-h-0 overflow-y-auto">
+                  <div className="mx-auto grid w-full max-w-[1520px] gap-3 p-3 sm:gap-4 sm:p-4 lg:h-full lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
+                    <div className="flex min-h-0 flex-col rounded-xl border border-border bg-card p-4 sm:p-5 lg:overflow-y-auto">
+                      <HackingSuggestions />
 
-                      {/* Centered input (desktop only) */}
+                      {/* Panel input (desktop only) */}
                       {!isMobile && (
                         <div className="w-full">
                           <ChatInput
@@ -2626,7 +2625,11 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
                           />
                         </div>
                       )}
+                      <p className="mt-3 rounded-lg bg-brand-soft px-3 py-2.5 text-[13px] leading-snug text-foreground">
+                        {t("landing.authorizedOnly")}
+                      </p>
                     </div>
+                    <RecentFindings />
                   </div>
 
                   {/* Footer - only show when user is not logged in */}

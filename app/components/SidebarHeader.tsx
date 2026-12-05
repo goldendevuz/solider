@@ -111,6 +111,8 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
 
   // Add keyboard shortcut for search (Cmd/Ctrl + K)
   useEffect(() => {
+    // Overlay nusxalarida yorliqni yuqori menyu boshqaradi (ikkita oyna ochilmasin).
+    if (isMobileOverlay) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -122,7 +124,7 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [isMobileOverlay]);
 
   const handleNewChat = () => {
     startNewChat();

@@ -1,15 +1,5 @@
 <svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg" x1="64" y1="48" x2="456" y2="464" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0099B5"/>
-      <stop offset="1" stop-color="#1EB53A"/>
-    </linearGradient>
-    <linearGradient id="tick" x1="190" y1="210" x2="330" y2="320" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0B6E86"/>
-      <stop offset="1" stop-color="#127A2A"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <path d="M256 92 394 144v112c0 84-58 146-138 176-80-30-138-92-138-176V144L256 92Z" fill="#fff"/>
-  <path d="m192 262 46 46 82-96" stroke="url(#tick)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="112" fill="#3B2FC4"/>
+  <path d="M136 156h240M136 256h136M136 356h240" stroke="#fff" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="368" cy="256" r="48" fill="#FF5C7C"/>
 </svg>

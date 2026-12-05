@@ -1570,7 +1570,7 @@ describe("Chat Component Integration", () => {
       expect(JSON.stringify(mockSendMessage.mock.calls)).not.toContain("STOP!");
     });
 
-    it("should render sidebar on desktop", () => {
+    it("should render the top bar on desktop", () => {
       render(
         <TestWrapper>
           <ChatLayout>
@@ -1579,7 +1579,7 @@ describe("Chat Component Integration", () => {
         </TestWrapper>,
       );
 
-      expect(screen.getByTestId("sidebar")).toBeInTheDocument();
+      expect(screen.getByTestId("top-bar")).toBeInTheDocument();
     });
 
     it("uses a bounded split pane for Computer on wide workspaces", async () => {

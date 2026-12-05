@@ -3,10 +3,8 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
-import { PanelLeft, Sparkle, SquarePen, Split, Share } from "lucide-react";
+import { Sparkle, Split, Share } from "lucide-react";
 import { useGlobalState } from "../contexts/GlobalState";
-import { useRouter } from "next/navigation";
-import { useIsMobile } from "@/hooks/use-mobile";
 import {
   Tooltip,
   TooltipContent,
@@ -43,7 +41,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   chatTitle,
   id,
   chatData,
-  chatSidebarOpen = false,
   isExistingChat = false,
   isChatNotFound = false,
   branchedFromChatTitle,
@@ -51,43 +48,20 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const { locale, t } = useI18n();
   const { user, loading } = useAuth();
   const {
-    toggleChatSidebar,
     subscription,
     isCheckingProPlan,
-    initializeNewChat,
-    closeSidebar,
-    setChatSidebarOpen,
   } = useGlobalState();
-  const router = useRouter();
-  const isMobile = useIsMobile();
   const [showShareDialog, setShowShareDialog] = useState(false);
   const taskTitle = chatTitle ? formatTaskTitle(chatTitle, locale) : chatTitle;
-
-  // Show sidebar toggle for logged-in users
-  const showSidebarToggle = user && !loading;
-
-  // Check if we're currently in a chat (use isExistingChat prop for accurate state)
-  const isInChat = isExistingChat;
 
   // Check if this is a branched chat
   const isBranchedChat = !!chatData?.branched_from_chat_id;
   const showEmptyStateHeader = !hasMessages && !hasActiveChat;
-  const handleNewChat = () => {
-    // Close computer sidebar when creating new chat
-    closeSidebar();
-
-    // Close chat sidebar when creating new chat on mobile screens
-    if (isMobile) {
-      setChatSidebarOpen(false);
-    }
-
-    // Reset chat state while current Chat is still mounted (so chatResetRef is set)
-    initializeNewChat();
-    router.push("/");
-  };
-
   // Show empty state header when no messages and no active chat
   if (showEmptyStateHeader) {
+    // Kirgan foydalanuvchida yuqori menyu bor: bo'sh sarlavha joy egallamasin.
+    if (loading || user) return null;
+
     return (
       <div className="flex-shrink-0">
         <header className="w-full px-6 max-sm:px-4 flex-shrink-0">
@@ -126,19 +100,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
 
           {/* Mobile header */}
           <div className="py-3 flex items-center justify-between md:hidden">
-            <div className="flex items-center gap-2">
-              {showSidebarToggle && !chatSidebarOpen && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("chatHeader.toggleTaskSidebar")}
-                  onClick={toggleChatSidebar}
-                  className="h-7 w-7 mr-2"
-                >
-                  <PanelLeft className="size-5" />
-                </Button>
-              )}
-            </div>
+            <div />
             <div className="flex items-center gap-2">
               {/* Show sign in/up buttons for non-logged-in users */}
               {!loading && !user && (
@@ -182,18 +144,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         <div className="px-4 bg-background flex-shrink-0">
           <div className="flex flex-row items-center justify-between pt-3 pb-1 gap-1 sticky top-0 z-10 bg-background flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              {/* Only show sidebar toggle on mobile - desktop uses collapsed sidebar logo */}
-              {showSidebarToggle && !chatSidebarOpen && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("chatHeader.openSidebar")}
-                  onClick={toggleChatSidebar}
-                  className="h-7 w-7 flex-shrink-0 md:hidden"
-                >
-                  <PanelLeft className="size-5" />
-                </Button>
-              )}
               <div className="flex flex-row items-center gap-[6px] min-w-0 text-foreground text-lg font-medium">
                 <span className="whitespace-nowrap text-ellipsis overflow-hidden flex items-center gap-2">
                   {isChatNotFound ? (
@@ -229,7 +179,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                 aria-label={t("chatHeader.share")}
                 data-testid="share-chat-button"
                 onClick={() => setShowShareDialog(true)}
-                className={`relative flex-shrink-0 rounded-full h-[34px] px-3 py-0 text-sm font-medium transition-colors hover:bg-[#ffffff1a] max-md:hidden ${
+                className={`relative flex-shrink-0 rounded-full h-[34px] px-3 py-0 text-sm font-medium transition-colors hover:bg-accent max-md:hidden ${
                   isExistingChat && id && taskTitle
                     ? ""
                     : "invisible pointer-events-none"
@@ -240,17 +190,6 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                   {t("chatHeader.share")}
                 </div>
               </button>
-              {isMobile && isInChat && showSidebarToggle && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("chatHeader.startNewTask")}
-                  onClick={handleNewChat}
-                  className="h-7 w-7"
-                >
-                  <SquarePen className="size-5" />
-                </Button>
-              )}
             </div>
           </div>
         </div>

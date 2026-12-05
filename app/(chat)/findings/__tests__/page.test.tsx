@@ -133,7 +133,7 @@ describe("FindingsPage", () => {
     expect(screen.queryByText("/api/invoices/other")).toBeNull();
     expect(screen.getByText("7.1")).toBeVisible();
     expect(screen.getByTestId("finding-severity-dot-finding-1")).toHaveClass(
-      "bg-orange-500",
+      "bg-[#e0486a]",
     );
     expect(screen.getByText(t("findings.currentResults"))).toBeVisible();
     expect(screen.queryByText("Validation Standard")).toBeNull();
