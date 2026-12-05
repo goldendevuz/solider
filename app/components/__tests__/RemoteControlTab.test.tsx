@@ -21,6 +21,7 @@ type MockConnection = {
 };
 
 let mockConnections: MockConnection[] | undefined;
+let mockLocalConnectAvailable = true;
 const mockGetToken = jest.fn<() => Promise<{ token: string }>>();
 const mockRegenerateToken = jest.fn<() => Promise<{ token: string }>>();
 const mockWriteText = jest.fn<(text: string) => Promise<void>>();
@@ -44,6 +45,12 @@ jest.mock("@/app/contexts/GlobalState", () => ({
   useGlobalState: () => ({
     localConnections: mockConnections,
   }),
+}));
+
+jest.mock("@/lib/desktop-availability", () => ({
+  get LOCAL_CONNECT_AVAILABLE() {
+    return mockLocalConnectAvailable;
+  },
 }));
 
 jest.mock("sonner", () => ({
@@ -99,6 +106,7 @@ describe("RemoteControlTab", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockConnections = [];
+    mockLocalConnectAvailable = true;
     mockGetToken.mockResolvedValue({ token: "test-token" });
     mockRegenerateToken.mockResolvedValue({ token: "regenerated-token" });
     mockWriteText.mockResolvedValue(undefined);
@@ -347,5 +355,39 @@ describe("RemoteControlTab", () => {
     });
     expect(mockWriteText).not.toHaveBeenCalled();
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("hides CLI setup and connect-another controls when local connect releases are unavailable", () => {
+    mockLocalConnectAvailable = false;
+    mockConnections = [remoteConnection];
+
+    const { rerender } = render(<RemoteControlTab />);
+
+    expect(screen.getByText("devbox")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", {
+        name: rt("remoteControl.connectAnother"),
+      }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: rt("remoteControl.copyAria") }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/--token <token>/)).not.toBeInTheDocument();
+
+    mockConnections = [];
+    rerender(<RemoteControlTab />);
+
+    expect(
+      screen.getByText(rt("remoteControl.noConnections")),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(rt("remoteControl.connectBelow")),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(rt("remoteControl.quickStart")),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: rt("remoteControl.copyAria") }),
+    ).not.toBeInTheDocument();
   });
 });

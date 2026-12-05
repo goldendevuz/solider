@@ -10,6 +10,14 @@ import {
   pickLocalFolder,
 } from "../useTauri";
 
+let mockDesktopDownloadAvailable = false;
+
+jest.mock("@/lib/desktop-availability", () => ({
+  get DESKTOP_DOWNLOAD_AVAILABLE() {
+    return mockDesktopDownloadAvailable;
+  },
+}));
+
 jest.mock("@tauri-apps/api/core", () => ({
   invoke: jest.fn(),
 }));
@@ -44,6 +52,9 @@ function setTauriEnvironment() {
 describe("navigateToAuth", () => {
   beforeEach(() => {
     setTauriEnvironment();
+    mockDesktopDownloadAvailable = false;
+    mockOpenUrl.mockReset();
+    mockToastError.mockReset();
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
     mockOpenUrl.mockResolvedValue(undefined);
   });
@@ -76,7 +87,23 @@ describe("navigateToAuth", () => {
     expect(mockToastError).not.toHaveBeenCalled();
   });
 
-  it("opens the latest desktop release when the secure auth bridge is missing", async () => {
+  it("does not open upstream HackerAI releases when Solider desktop downloads are unavailable", async () => {
+    mockDesktopDownloadAvailable = false;
+    mockInvoke.mockRejectedValue(new Error("unknown command"));
+
+    await navigateToAuth("/login");
+
+    expect(mockToastError).toHaveBeenCalledWith(
+      translate(DEFAULT_LOCALE, "chatToasts.updateDesktopTitle"),
+      expect.objectContaining({
+        description: translate(DEFAULT_LOCALE, "chatToasts.updateDesktopDesc"),
+      }),
+    );
+    expect(mockOpenUrl).not.toHaveBeenCalled();
+  });
+
+  it("opens the latest desktop release when downloads are available and the auth bridge is missing", async () => {
+    mockDesktopDownloadAvailable = true;
     mockInvoke.mockRejectedValue(new Error("unknown command"));
 
     await navigateToAuth("/login");
