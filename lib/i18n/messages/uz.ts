@@ -2245,7 +2245,6 @@ export const uz: Messages = {
     cloudComputer: "Bulutli kompyuter",
     cloudComputerDesc:
       "Mahalliy sozlashsiz, Agent uchun doim tayyor ish muhiti.",
-    upgradeCloudAgent: "Bulutli Agent uchun yangilash",
   },
   chatToasts: {
     taskNotFoundTitle: "Vazifa topilmadi",

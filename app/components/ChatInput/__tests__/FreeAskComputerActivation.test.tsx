@@ -23,9 +23,7 @@ const mobileHintText = [
   .join(" ");
 
 const mockCaptureAuthenticatedEvent = jest.fn();
-const mockCaptureUpgradeCtaImpression = jest.fn();
 const mockCaptureComputerActivationImpression = jest.fn();
-const mockRedirectToPricing = jest.fn();
 let mockIsTauri = false;
 let mockDetectedPlatform = {
   platform: "macos",
@@ -38,12 +36,6 @@ jest.mock("@/lib/analytics/client", () => ({
     mockCaptureAuthenticatedEvent(...args),
   captureComputerActivationImpression: (...args: unknown[]) =>
     mockCaptureComputerActivationImpression(...args),
-  captureUpgradeCtaImpression: (...args: unknown[]) =>
-    mockCaptureUpgradeCtaImpression(...args),
-}));
-
-jest.mock("@/app/hooks/usePricingDialog", () => ({
-  redirectToPricing: (...args: unknown[]) => mockRedirectToPricing(...args),
 }));
 
 jest.mock("@/app/hooks/useTauri", () => ({
@@ -68,8 +60,6 @@ describe("FreeAskComputerActivation", () => {
     };
     mockCaptureAuthenticatedEvent.mockClear();
     mockCaptureComputerActivationImpression.mockReset().mockReturnValue(true);
-    mockCaptureUpgradeCtaImpression.mockClear();
-    mockRedirectToPricing.mockClear();
   });
 
   afterEach(() => jest.useRealTimers());
@@ -167,13 +157,6 @@ describe("FreeAskComputerActivation", () => {
         chat_mode: "ask",
       },
     );
-    expect(mockCaptureUpgradeCtaImpression).toHaveBeenCalledWith(
-      expect.objectContaining({
-        surface: "chat_input_computer_activation",
-        from_tier: "free",
-        cta_text: "Upgrade for Cloud Agent",
-      }),
-    );
 
     const download = screen.getByTestId("free-ask-computer-download");
     expect(download).toHaveAttribute("href", "https://example.com/Solider.dmg");
@@ -194,19 +177,9 @@ describe("FreeAskComputerActivation", () => {
         platform: "macos",
       },
     );
-
-    await user.click(
-      screen.getByRole("button", {
-        name: da("desktopActivation.triggerAria"),
-      }),
-    );
-    await user.click(screen.getByTestId("free-ask-cloud-upgrade"));
-    expect(mockRedirectToPricing).toHaveBeenCalledWith({
-      surface: "chat_input_computer_activation",
-      source: "free_ask_computer_activation",
-      from_tier: "free",
-      cta_text: "Upgrade for Cloud Agent",
-    });
+    expect(
+      screen.queryByTestId("free-ask-cloud-upgrade"),
+    ).not.toBeInTheDocument();
   });
 
   it("replaces the download action with desktop guidance on mobile platforms", async () => {

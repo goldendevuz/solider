@@ -2228,7 +2228,6 @@ export const ru: Messages = {
     cloudComputer: "Облачный компьютер",
     cloudComputerDesc:
       "Всегда доступная среда для Agent без локальной настройки.",
-    upgradeCloudAgent: "Перейти на Cloud Agent",
   },
   chatToasts: {
     taskNotFoundTitle: "Задача не найдена",
