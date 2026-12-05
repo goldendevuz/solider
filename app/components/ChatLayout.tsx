@@ -173,7 +173,14 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
       <TopBar onOpenHistory={openHistory} />
 
       {/* Main content slot - pages render here */}
-      <div className="flex min-h-0 flex-1 min-w-0 flex-col relative">
+      <div
+        className={`flex min-h-0 flex-1 min-w-0 flex-col relative ${
+          pathname === "/"
+            ? ""
+            : // Chat va topilmalar bitta oq varaqda: ichidagi bg-background ham oq bo'ladi.
+              "overflow-hidden bg-card [--background:var(--card)] sm:m-3 sm:rounded-xl sm:border sm:border-border"
+        }`}
+      >
         {/* Billing status is checked on demand in Account settings. Keep the
             global layout free of billing/Stripe status requests. */}
         {children}

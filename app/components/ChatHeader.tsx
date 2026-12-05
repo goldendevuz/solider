@@ -141,10 +141,10 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           chatTitle={taskTitle || ""}
           existingShareId={chatData?.share_id}
         />
-        <div className="px-4 bg-background flex-shrink-0">
-          <div className="flex flex-row items-center justify-between pt-3 pb-1 gap-1 sticky top-0 z-10 bg-background flex-shrink-0">
+        <div className="border-b-2 border-foreground bg-background px-4 flex-shrink-0 sm:px-6">
+          <div className="flex flex-row items-center justify-between py-3 gap-1 sticky top-0 z-10 bg-background flex-shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="flex flex-row items-center gap-[6px] min-w-0 text-foreground text-lg font-medium">
+              <div className="flex flex-row items-center gap-[6px] min-w-0 text-foreground text-xl font-extrabold tracking-tight">
                 <span className="whitespace-nowrap text-ellipsis overflow-hidden flex items-center gap-2">
                   {isChatNotFound ? (
                     ""

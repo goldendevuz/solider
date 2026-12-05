@@ -126,7 +126,7 @@ const CodeHighlightImpl = ({
           >
             <ShikiHighlighter
               language={language}
-              theme="houston"
+              theme="github-light"
               delay={150}
               engine="javascript"
               addDefaultStyles={false}

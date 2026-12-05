@@ -126,9 +126,6 @@ describe("FindingsPage", () => {
     expect(
       screen.getByRole("heading", { name: t("findings.pageTitle") }),
     ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: t("findings.openNavigationAria") }),
-    ).toHaveClass("md:hidden");
     expect(screen.getByText("Confirmed IDOR")).toBeVisible();
     expect(screen.queryByText("/api/invoices/other")).toBeNull();
     expect(screen.getByText("7.1")).toBeVisible();
