@@ -514,7 +514,10 @@ export function FindingDetail({
     integrity: t("findings.cvssMetrics.integrity"),
     availability: t("findings.cvssMetrics.availability"),
   };
-  const cvssValueLabels: Record<keyof Cvss31Breakdown, Record<string, string>> = {
+  const cvssValueLabels: Record<
+    keyof Cvss31Breakdown,
+    Record<string, string>
+  > = {
     attack_vector: {
       N: t("findings.cvssValues.attack_vector.N"),
       A: t("findings.cvssValues.attack_vector.A"),
@@ -625,7 +628,7 @@ export function FindingDetail({
           <div className="flex flex-col gap-5 @min-[760px]:flex-row @min-[760px]:items-start @min-[760px]:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1.5 text-brand">
                   <ShieldCheck className="size-4" aria-hidden="true" />
                   {t("findings.vulnerabilityFinding")}
                 </span>
@@ -635,7 +638,7 @@ export function FindingDetail({
                     className={cn(
                       "size-1.5 rounded-full",
                       finding.status === "active"
-                        ? "bg-emerald-500"
+                        ? "bg-brand"
                         : "bg-muted-foreground/60",
                     )}
                     aria-hidden="true"
@@ -961,17 +964,17 @@ export function FindingDetail({
               )}
 
               <section
-                className="border-l-2 border-emerald-500/60 pl-4"
+                className="rounded-lg bg-brand-soft p-4"
                 aria-labelledby={`${sectionId("evidence")}-captured-heading`}
               >
                 <h4
                   id={`${sectionId("evidence")}-captured-heading`}
-                  className="flex items-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-400"
+                  className="flex items-center gap-2 text-sm font-semibold text-brand"
                 >
                   <CheckCircle2 className="size-4" aria-hidden="true" />
                   {t("findings.observedEvidenceHeading")}
                 </h4>
-                <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg bg-muted/30 p-4 text-xs leading-relaxed text-foreground">
+                <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-card p-4 text-xs leading-relaxed text-foreground">
                   <code translate="no">{finding.evidence}</code>
                 </pre>
               </section>
@@ -1309,9 +1312,7 @@ export function FindingDetail({
                   type="submit"
                   disabled={isSharing || !shareEmail.trim()}
                 >
-                  {isSharing
-                    ? t("findings.sending")
-                    : t("findings.sendCopy")}
+                  {isSharing ? t("findings.sending") : t("findings.sendCopy")}
                 </Button>
               </DialogFooter>
             </form>

@@ -392,7 +392,7 @@ export function SandboxSelector({
               </div>
             </div>
             {isFreeUser && !isCloudAgentUnlockedForFree() ? (
-              <span className="text-[10px] font-semibold bg-primary/10 text-primary px-1.5 py-0.5 rounded">
+              <span className="text-[10px] font-semibold bg-brand-soft text-brand px-1.5 py-0.5 rounded">
                 Pro
               </span>
             ) : (

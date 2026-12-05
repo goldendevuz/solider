@@ -1,0 +1,21 @@
+import { getFunctionName } from "convex/server";
+const F = () => window.__fixtures || {};
+const pick = (fn) => { try { const n = getFunctionName(fn); (window.__calls ||= new Set()).add(n); return F()[n]; } catch { return undefined; } };
+const noop = Object.assign(async () => null, { withOptimisticUpdate() { return noop; } });
+export const useQuery = (fn, args) => { if (args === "skip") return undefined; const v = pick(fn); return v === undefined ? null : v; };
+export const usePaginatedQuery = (fn, args) => ({ results: args === "skip" ? [] : (pick(fn) || []), status: "Exhausted", loadMore() {}, isLoading: false });
+export const useQueries = () => ({});
+export const useMutation = () => noop;
+export const useAction = () => noop;
+const client = { query: async (fn) => pick(fn) ?? null, mutation: noop, action: noop, setAuth() {}, clearAuth() {}, watchQuery: () => ({ onUpdate: () => () => {}, localQueryResult: () => undefined }), connectionState: () => ({ isWebSocketConnected: true }), subscribeToConnectionState: () => () => {} };
+export const useConvex = () => client;
+export const useConvexAuth = () => ({ isAuthenticated: !window.__guest, isLoading: false });
+export const useConvexConnectionState = () => ({ isWebSocketConnected: true, hasInflightRequests: false, connectionRetries: 0 });
+export const ConvexProvider = ({ children }) => children;
+export const ConvexProviderWithAuth = ({ children }) => children;
+export class ConvexReactClient { constructor() { return client; } }
+export const Authenticated = ({ children }) => children;
+export const Unauthenticated = () => null;
+export const AuthLoading = () => null;
+export const insertAtTop = () => {}; export const optimisticallyUpdateValueInPaginatedQuery = () => {};
+export const useStorageQuery = useQuery;

@@ -6,6 +6,7 @@ import { ChatInput } from "../components/ChatInput";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { Chat } from "../components/chat";
+import { SampleReport } from "../components/SampleReport";
 import MigratePentestgptDialog from "../components/MigratePentestgptDialog";
 import { useGlobalState } from "../contexts/GlobalState";
 import { useComposerInput } from "../contexts/ComposerState";
@@ -63,87 +64,71 @@ const UnauthenticatedContent = () => {
         <Header />
       </div>
 
-      <main className="relative flex-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-muted/50 to-transparent"
-        />
-
-        <section className="relative flex flex-col items-center px-4 sm:px-6 pt-[10vh] pb-12">
-          <ul className="mb-6 flex flex-wrap items-center justify-center gap-2 text-xs font-medium">
-            {(
-              [
-                "landing.badgeFree",
-                "landing.badgeNonProfit",
-                "landing.badgeLanguages",
-              ] as const
-            ).map((key) => (
-              <li
-                key={key}
-                className="rounded-full border border-border bg-background px-3 py-1 text-muted-foreground"
-              >
-                {t(key)}
-              </li>
-            ))}
-          </ul>
-
-          <div className="mb-6 flex flex-col items-center px-2 sm:px-4 text-center">
-            <h1 className="text-balance break-words text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-6xl md:leading-[1.1]">
+      <main className="flex-1">
+        <section className="mx-auto grid w-full max-w-6xl items-start gap-4 px-3 py-4 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <div className="rounded-xl border border-border bg-card p-4 sm:p-7">
+            <h1 className="text-balance break-words text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
               {t("landing.title")}
             </h1>
-            <p className="mt-4 max-w-2xl text-balance text-lg text-muted-foreground md:text-xl">
+            <p className="mt-3 max-w-xl text-pretty text-base text-muted-foreground sm:text-lg">
               {t("landing.subtitle")}
             </p>
-          </div>
-
-          <div className="w-full max-w-3xl">
-            <ChatInput
-              onSubmit={handleSubmit}
-              onStop={handleStop}
-              onSendNow={() => {}}
-              status="ready"
-              isCentered={true}
-              isNewChat={true}
-              clearDraftOnSubmit={false}
-              placeholder={animatedPlaceholder}
-              autoFocus={false}
-              restoreDraftAttachments={false}
-              offlineProtection={false}
-            />
-            <p
-              role="note"
-              className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground"
-            >
-              <ShieldAlert
-                className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400"
-                aria-hidden="true"
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-brand">
+              {(
+                [
+                  "landing.badgeFree",
+                  "landing.badgeNonProfit",
+                  "landing.badgeLanguages",
+                ] as const
+              ).map((key) => (
+                <li key={key}>{t(key)}</li>
+              ))}
+            </ul>
+            <div className="mt-5 [&>div:first-child]:px-0">
+              <ChatInput
+                onSubmit={handleSubmit}
+                onStop={handleStop}
+                onSendNow={() => {}}
+                status="ready"
+                isCentered={true}
+                isNewChat={true}
+                clearDraftOnSubmit={false}
+                placeholder={animatedPlaceholder}
+                autoFocus={false}
+                restoreDraftAttachments={false}
+                offlineProtection={false}
               />
-              <span>{t("landing.authorizedOnly")}</span>
-            </p>
-            <div className="mt-4 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm">
-              <p className="font-medium text-foreground">
-                {t("landing.exampleTitle")}
-              </p>
-              <p className="mt-2 break-words font-mono text-[13px] leading-relaxed text-muted-foreground">
-                {t("landing.exampleQuery")}
-                <br />
-                {t("landing.exampleResult")}
+              <p
+                role="note"
+                className="mt-3 flex items-start gap-2 rounded-lg bg-brand-soft px-3 py-2.5 text-sm text-foreground"
+              >
+                <ShieldAlert
+                  className="mt-0.5 size-4 shrink-0 text-brand"
+                  aria-hidden="true"
+                />
+                <span>{t("landing.authorizedOnly")}</span>
               </p>
             </div>
           </div>
+          <SampleReport />
         </section>
 
-        <section className="relative mx-auto grid max-w-5xl gap-x-10 gap-y-8 px-4 sm:px-6 pb-16 md:grid-cols-3">
-          {FEATURES.map(({ title, body }) => (
-            <article key={title} className="border-t border-border pt-4">
-              <h2 className="text-base font-semibold text-foreground">
-                {t(title)}
-              </h2>
-              <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-muted-foreground">
-                {t(body)}
-              </p>
-            </article>
-          ))}
+        <section className="mx-auto w-full max-w-6xl px-3 pb-8 sm:px-6">
+          <div className="divide-y divide-border rounded-xl border border-border bg-card">
+            {FEATURES.map(({ title, body }) => (
+              <article
+                key={title}
+                className="grid gap-x-8 gap-y-1 px-4 py-4 sm:px-7 md:grid-cols-[16rem_minmax(0,1fr)]"
+              >
+                <h2 className="text-base font-extrabold text-foreground">
+                  {t(title)}
+                </h2>
+                <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+                  {t(body)}
+                </p>
+              </article>
+            ))}
+          </div>
         </section>
 
         <Footer />

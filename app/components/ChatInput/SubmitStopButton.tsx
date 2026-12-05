@@ -20,7 +20,7 @@ const FREE_STOP_BUTTON_VARIANT_CLASSES: Record<ChatMode, string> = {
 
 const PAID_STOP_BUTTON_VARIANT_CLASSES: Record<ChatMode, string> = {
   agent: "bg-muted hover:bg-muted/70 text-foreground",
-  ask: "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:bg-emerald-400/10 dark:hover:bg-emerald-400/20 dark:text-emerald-400 focus-visible:ring-emerald-500",
+  ask: "bg-brand-soft hover:bg-brand/20 text-brand focus-visible:ring-brand",
 };
 
 function getStopButtonVariantClasses(

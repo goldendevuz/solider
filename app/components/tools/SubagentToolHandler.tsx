@@ -79,8 +79,8 @@ const SUBAGENT_VISUALS: readonly SubagentVisual[] = [
   },
   {
     Icon: Asterisk,
-    iconClassName: "text-emerald-400",
-    iconSurfaceClassName: "bg-emerald-500/15",
+    iconClassName: "text-brand",
+    iconSurfaceClassName: "bg-brand-soft",
   },
   {
     Icon: Hexagon,

@@ -353,7 +353,7 @@ export function AgentApprovalPrompt({
                   <Button
                     type="button"
                     disabled={!canSubmit}
-                    className="rounded-l-none rounded-r-full border-l border-primary/15 px-2"
+                    className="rounded-l-none rounded-r-full border-l border-brand/20 px-2"
                     aria-label={t("approval.moreOptionsAria")}
                   >
                     <ChevronDown aria-hidden="true" />

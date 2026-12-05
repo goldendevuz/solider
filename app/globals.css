@@ -198,7 +198,7 @@
 .chat-input-glass-surface {
   background: var(--fill-input-chat);
   border-color: var(--input);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 22%);
+  box-shadow: 0 1px 2px rgb(20 33 61 / 8%);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -206,9 +206,7 @@
 
 .chat-input-glass-surface:focus-within {
   border-color: var(--brand-line);
-  box-shadow:
-    0 12px 32px rgb(0 0 0 / 22%),
-    0 0 0 4px var(--brand-soft);
+  box-shadow: 0 0 0 4px var(--brand-soft);
 }
 
 .chat-input-glass-context {

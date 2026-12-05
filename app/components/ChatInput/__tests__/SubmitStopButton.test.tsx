@@ -131,7 +131,7 @@ describe("SubmitStopButton paid mode colors", () => {
       </TooltipProvider>,
     );
 
-    expect(screen.getByRole("button")).toHaveClass("bg-emerald-500/10");
+    expect(screen.getByRole("button")).toHaveClass("bg-brand-soft");
   });
 
   it("preserves the existing submit colors for free users", () => {

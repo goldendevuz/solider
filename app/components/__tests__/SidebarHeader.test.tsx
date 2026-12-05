@@ -100,7 +100,9 @@ describe("SidebarHeaderContent", () => {
       />,
     );
 
-    const homeLink = screen.getByRole("link", { name: "Solider bosh sahifasi" });
+    const homeLink = screen.getByRole("link", {
+      name: "Solider bosh sahifasi",
+    });
 
     expect(homeLink).toContainElement(screen.getByTestId("hackerai-svg"));
     expect(screen.queryByText("Solider")).not.toBeInTheDocument();
@@ -130,7 +132,7 @@ describe("SidebarHeaderContent", () => {
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 
-  it("uses icon-only branding and roomier spacing in the mobile overlay", () => {
+  it("shows a Tarix title and close button in the history drawer, no duplicate nav", () => {
     mockSubscription = "pro";
     const handleCloseSidebar = jest.fn();
 
@@ -142,26 +144,20 @@ describe("SidebarHeaderContent", () => {
       />,
     );
 
-    const homeLink = screen.getByRole("link", {
-      name: "Solider Pro bosh sahifasi",
-    });
-    const logo = screen.getByTestId("hackerai-svg");
-
-    expect(homeLink).toContainElement(logo);
-    expect(logo).toHaveAttribute("data-scale", "0.11");
-    expect(screen.queryByText("Solider")).not.toBeInTheDocument();
+    expect(screen.getByText("Tarix")).toBeInTheDocument();
+    expect(screen.queryByTestId("hackerai-svg")).not.toBeInTheDocument();
     expect(screen.queryByText("Pro")).not.toBeInTheDocument();
+    // Yuqori menyuda allaqachon bor: drawerda takrorlanmaydi.
+    expect(
+      screen.queryByRole("button", { name: "Yangi vazifa boshlash" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("sidebar-top-header")).toHaveClass(
       "h-14",
-      "ps-3",
+      "ps-4",
       "pe-2.5",
     );
-    expect(
-      screen.getByRole("button", { name: "Yangi vazifa boshlash" }).parentElement
-        ?.parentElement,
-    ).toHaveClass("px-2");
 
-    fireEvent.click(homeLink);
+    fireEvent.click(screen.getByRole("button", { name: "Yon panelni yopish" }));
     expect(handleCloseSidebar).toHaveBeenCalledTimes(1);
   });
 
@@ -182,7 +178,9 @@ describe("SidebarHeaderContent", () => {
       "Task search",
     );
 
-    const closeButton = screen.getByRole("button", { name: "Yon panelni yopish" });
+    const closeButton = screen.getByRole("button", {
+      name: "Yon panelni yopish",
+    });
 
     expect(closeButton).not.toHaveClass("cursor-pointer");
     expect(closeButton).not.toHaveClass("cursor-w-resize");
@@ -193,21 +191,32 @@ describe("SidebarHeaderContent", () => {
 });
 
 describe("findings navigation", () => {
-  it.each([true, false])(
-    "marks the active findings destination (collapsed=%s)",
-    (isCollapsed) => {
-      mockPathname = "/findings";
-      render(
-        <SidebarHeaderContent
-          handleCloseSidebar={jest.fn()}
-          isCollapsed={isCollapsed}
-          isMobileOverlay
-        />,
-      );
-      expect(
-        screen.getByRole("button", { name: "Topilmalarni ochish" }),
-      ).toHaveAttribute("aria-current", "page");
-      mockPathname = "/";
-    },
-  );
+  it("marks the active findings destination when collapsed", () => {
+    mockPathname = "/findings";
+    render(
+      <SidebarHeaderContent
+        handleCloseSidebar={jest.fn()}
+        isCollapsed
+        isMobileOverlay
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Topilmalarni ochish" }),
+    ).toHaveAttribute("aria-current", "page");
+    mockPathname = "/";
+  });
+
+  it("marks the active findings destination in the desktop header", () => {
+    mockPathname = "/findings";
+    render(
+      <SidebarHeaderContent
+        handleCloseSidebar={jest.fn()}
+        isCollapsed={false}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "Topilmalarni ochish" }),
+    ).toHaveAttribute("aria-current", "page");
+    mockPathname = "/";
+  });
 });

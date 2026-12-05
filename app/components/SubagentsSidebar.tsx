@@ -191,7 +191,7 @@ const StatusIcon = ({ child }: { child: ChildSummary }) => {
     );
   }
   if (child.status === "completed") {
-    return <CheckCircle2 className="h-5 w-5 text-emerald-500" aria-hidden />;
+    return <CheckCircle2 className="h-5 w-5 text-brand" aria-hidden />;
   }
   if (child.status === "canceled") {
     return <Ban className="h-5 w-5 text-muted-foreground" aria-hidden />;

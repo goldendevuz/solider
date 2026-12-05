@@ -2603,7 +2603,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
 
                       {/* Panel input (desktop only) */}
                       {!isMobile && (
-                        <div className="w-full">
+                        <div className="w-full [&>div:first-child]:px-0">
                           <ChatInput
                             onSubmit={handleSubmit}
                             onStop={handleStop}

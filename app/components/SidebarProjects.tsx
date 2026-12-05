@@ -121,7 +121,9 @@ export function SidebarProjects({
           },
         });
       } else {
-        toast.info(t("sidebarProjects.alreadyInProject", { name: project.name }));
+        toast.info(
+          t("sidebarProjects.alreadyInProject", { name: project.name }),
+        );
       }
     } catch (error) {
       console.error("Failed to move chat to project:", error);
@@ -142,7 +144,10 @@ export function SidebarProjects({
     >
       {projects === undefined ? (
         isPinnedList ? null : (
-          <div className="px-2 py-0.5" aria-label={t("sidebarProjects.loadingProjects")}>
+          <div
+            className="px-2 py-0.5"
+            aria-label={t("sidebarProjects.loadingProjects")}
+          >
             <div className="h-9 animate-pulse rounded-[10px] bg-sidebar-accent/50" />
           </div>
         )
@@ -248,7 +253,7 @@ export function SidebarProjects({
               <TooltipContent
                 side="top"
                 sideOffset={8}
-                className="border-0 bg-black px-3 py-1.5 text-sm text-white shadow-md [&_svg]:bg-black [&_svg]:fill-black"
+                className="border-0 bg-foreground px-3 py-1.5 text-sm text-background shadow-md [&_svg]:bg-foreground [&_svg]:fill-foreground"
               >
                 {t("sidebarProjects.collapseAll")}
               </TooltipContent>
@@ -271,7 +276,7 @@ export function SidebarProjects({
             <TooltipContent
               side="top"
               sideOffset={8}
-              className="border-0 bg-black px-3 py-1.5 text-sm text-white shadow-md [&_svg]:bg-black [&_svg]:fill-black"
+              className="border-0 bg-foreground px-3 py-1.5 text-sm text-background shadow-md [&_svg]:bg-foreground [&_svg]:fill-foreground"
             >
               {t("sidebarProjects.createProject")}
             </TooltipContent>

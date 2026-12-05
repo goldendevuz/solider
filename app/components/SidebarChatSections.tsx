@@ -330,7 +330,7 @@ export function SidebarChatSections({
               <TooltipContent
                 side="top"
                 sideOffset={8}
-                className="border-0 bg-black px-3 py-1.5 text-sm text-white shadow-md [&_svg]:bg-black [&_svg]:fill-black"
+                className="border-0 bg-foreground px-3 py-1.5 text-sm text-background shadow-md [&_svg]:bg-foreground [&_svg]:fill-foreground"
               >
                 {t("sidebarSections.newTask")}
               </TooltipContent>

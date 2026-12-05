@@ -609,7 +609,7 @@ export const FileUploadPreview = ({
                       onClick={() => handleRemoveUploadedFile(index)}
                       variant="secondary"
                       size="sm"
-                      className="transition-colors flex h-6 w-6 items-center justify-center rounded-full border-[rgba(0,0,0,0.1)] bg-black text-white dark:border-[rgba(255,255,255,0.1)] dark:bg-white dark:text-black p-0"
+                      className="transition-colors flex h-6 w-6 items-center justify-center rounded-full border-[rgba(0,0,0,0.1)] bg-foreground text-background dark:border-[rgba(255,255,255,0.1)] dark:bg-white dark:text-black p-0"
                       disabled={removingFile !== null}
                       aria-label={
                         removingFile === filePreview.file
