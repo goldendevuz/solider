@@ -165,7 +165,7 @@ const fileFromBase64 = (
 };
 
 export const useFileUpload = (mode: ChatMode = "ask") => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const maxFilesLimit = getMaxFilesLimitForMode(mode);
   const {
@@ -308,7 +308,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
       for (const file of filesToProcess) {
         // Basic validation (size, etc.)
-        const basicValidation = validateFile(file, { mode });
+        const basicValidation = validateFile(file, { mode, locale });
         if (!basicValidation.valid) {
           invalidFiles.push(`${file.name}: ${basicValidation.error}`);
           continue;
@@ -320,7 +320,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
           isImageFile(file) &&
           (mode !== "agent" || file.size <= MAX_IMAGE_SIZE)
         ) {
-          const imageValidation = await validateImageFile(file);
+          const imageValidation = await validateImageFile(file, locale);
           if (!imageValidation.valid) {
             invalidFiles.push(`${file.name}: ${imageValidation.error}`);
             continue;
@@ -337,7 +337,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         processedCount: filesToProcess.length,
       };
     },
-    [uploadedFiles.length, maxFilesLimit, mode],
+    [uploadedFiles.length, maxFilesLimit, mode, locale],
   );
 
   // Helper function to show feedback messages
@@ -845,13 +845,17 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             error: error instanceof Error ? error.message : String(error),
           });
           invalidFiles.push(
-            `${getFilenameFromPath(path)}: could not read file metadata`,
+            t("chatToasts.couldNotReadFileMeta", {
+              name: getFilenameFromPath(path),
+            }),
           );
           continue;
         }
         if (!metadata) {
           invalidFiles.push(
-            `${getFilenameFromPath(path)}: could not read file metadata`,
+            t("chatToasts.couldNotReadFileMeta", {
+              name: getFilenameFromPath(path),
+            }),
           );
           continue;
         }
@@ -869,7 +873,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
           size: file.size,
           hasLocalPath: Boolean(file.path),
         });
-        const validation = validateFile(file, { mode });
+        const validation = validateFile(file, { mode, locale });
         if (!validation.valid) {
           invalidFiles.push(`${file.name}: ${validation.error}`);
           continue;
@@ -883,7 +887,9 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
           const localFileData = await readLocalFile(path);
           if (!localFileData) {
-            invalidFiles.push(`${file.name}: could not read image file`);
+            invalidFiles.push(
+              t("chatToasts.couldNotReadImageFile", { name: file.name }),
+            );
             continue;
           }
           const browserFile = fileFromBase64(
@@ -892,7 +898,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             localFileData.mediaType || "application/octet-stream",
             localFileData.lastModified || Date.now(),
           );
-          const imageValidation = await validateImageFile(browserFile);
+          const imageValidation = await validateImageFile(browserFile, locale);
           if (!imageValidation.valid) {
             invalidFiles.push(`${browserFile.name}: ${imageValidation.error}`);
             continue;
@@ -923,6 +929,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       maxFilesLimit,
       startDesktopSelectedFiles,
       mode,
+      locale,
       t,
     ],
   );

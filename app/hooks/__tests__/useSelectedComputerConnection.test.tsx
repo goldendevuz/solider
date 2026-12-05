@@ -2,6 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const mockGlobalState = {
   chatMode: "agent",
@@ -92,7 +94,7 @@ describe("selected computer hydration", () => {
     });
     expect(onRecoverableError).not.toHaveBeenCalled();
     expect(container.textContent).toBe(
-      "Native:Reconnect your computer or choose another environment",
+      `Native:${translate(DEFAULT_LOCALE, "chatToasts.reconnectComputerOrChoose")}`,
     );
     act(() => root.unmount());
   });
@@ -109,7 +111,7 @@ describe("selected computer hydration", () => {
 
     expect(result.current.computerConnectionPending).toBe(true);
     expect(result.current.sendDisabledReason).toBe(
-      "Checking your computer connection",
+      translate(DEFAULT_LOCALE, "chatToasts.checkingComputerConnection"),
     );
 
     mockGlobalState.localConnections = [];
@@ -119,7 +121,7 @@ describe("selected computer hydration", () => {
 
     expect(result.current.computerConnectionPending).toBe(false);
     expect(result.current.sendDisabledReason).toBe(
-      "Reconnect your computer or choose another environment",
+      translate(DEFAULT_LOCALE, "chatToasts.reconnectComputerOrChoose"),
     );
   });
 

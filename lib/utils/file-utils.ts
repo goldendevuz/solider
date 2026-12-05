@@ -143,12 +143,15 @@ export function isTextViewableFile(file: File | LocalDesktopFile): boolean {
   return TEXT_VIEWABLE_EXTENSIONS.has(extension);
 }
 
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
 /**
  * Validate file for upload
  */
 export function validateFile(
   file: File | LocalDesktopFile,
-  options: { mode?: ChatMode } = {},
+  options: { mode?: ChatMode; locale?: Locale } = {},
 ): {
   valid: boolean;
   error?: string;
@@ -157,6 +160,7 @@ export function validateFile(
     mode: options.mode ?? "ask",
     size: file.size,
     mediaType: file.type || "application/octet-stream",
+    locale: options.locale,
   });
   return validation.valid
     ? { valid: true }
@@ -169,6 +173,7 @@ export function validateFile(
  */
 export async function validateImageFile(
   file: File,
+  locale: Locale = "en",
 ): Promise<{ valid: boolean; error?: string }> {
   if (!isSupportedImageMediaType(file.type)) {
     return { valid: true };
@@ -195,7 +200,7 @@ export async function validateImageFile(
         URL.revokeObjectURL(objectUrl);
         resolve({
           valid: false,
-          error: "Image file is corrupt or cannot be decoded",
+          error: translate(locale, "chatToasts.imageCorrupt"),
         });
       };
 
@@ -204,7 +209,9 @@ export async function validateImageFile(
   } catch (error) {
     return {
       valid: false,
-      error: `Image validation failed: ${error instanceof Error ? error.message : "Unknown error"}`,
+      error: translate(locale, "chatToasts.imageValidationFailed", {
+        detail: error instanceof Error ? error.message : "Unknown error",
+      }),
     };
   }
 }

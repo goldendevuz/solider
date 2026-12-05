@@ -5,9 +5,11 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { waitForDeletion } from "@/lib/utils/wait-for-deletion";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export function useDeletionConfirmation() {
   const convex = useConvex();
+  const { t } = useI18n();
   return async (
     start: () => Promise<unknown>,
     scope: {
@@ -15,7 +17,7 @@ export function useDeletionConfirmation() {
       projectId?: Id<"projects">;
       fileId?: Id<"files">;
     },
-    label = "Deleting…",
+    label = t("common.deleting"),
   ) => {
     // The initiating sidebar row can disappear during a batch. A global toast
     // keeps progress visible until storage and database cleanup both finish.

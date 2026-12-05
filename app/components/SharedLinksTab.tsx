@@ -38,7 +38,11 @@ const SharedLinksTab = () => {
     const shareUrl = `${window.location.origin}/share/${shareId}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success(t("sharedLinks.linkCopied", { title: formatTaskTitle(chatTitle) }));
+      toast.success(
+        t("sharedLinks.linkCopied", {
+          title: formatTaskTitle(chatTitle, locale),
+        }),
+      );
     } catch (error) {
       console.error("Failed to copy share link:", error);
       toast.error(t("sharedLinks.copyFailed"));
@@ -55,7 +59,11 @@ const SharedLinksTab = () => {
     setIsUnsharing(true);
     try {
       await unshareChat({ chatId });
-      toast.success(t("sharedLinks.unshared", { title: formatTaskTitle(chatTitle) }));
+      toast.success(
+        t("sharedLinks.unshared", {
+          title: formatTaskTitle(chatTitle, locale),
+        }),
+      );
       setUnshareTarget(null);
     } catch (error) {
       console.error("Failed to unshare chat:", error);
@@ -81,7 +89,10 @@ const SharedLinksTab = () => {
   };
 
   const formatShareDate = (timestamp: number) => {
-    return formatDistanceToNow(new Date(timestamp), { addSuffix: true, locale: dateLocale });
+    return formatDistanceToNow(new Date(timestamp), {
+      addSuffix: true,
+      locale: dateLocale,
+    });
   };
 
   // Loading state
@@ -103,7 +114,9 @@ const SharedLinksTab = () => {
       <div className="space-y-6 min-h-0">
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <Share2 className="h-12 w-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-medium mb-2">{t("sharedLinks.emptyTitle")}</h3>
+          <h3 className="text-lg font-medium mb-2">
+            {t("sharedLinks.emptyTitle")}
+          </h3>
           <p className="text-sm text-muted-foreground max-w-sm">
             {t("sharedLinks.emptyDescription")}
           </p>
@@ -145,10 +158,12 @@ const SharedLinksTab = () => {
           >
             <div className="flex-1 min-w-0 mr-4">
               <div className="font-medium truncate">
-                {formatTaskTitle(chat.title)}
+                {formatTaskTitle(chat.title, locale)}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                {t("sharedLinks.sharedDate", { time: formatShareDate(chat.share_date!) })}
+                {t("sharedLinks.sharedDate", {
+                  time: formatShareDate(chat.share_date!),
+                })}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -193,13 +208,17 @@ const SharedLinksTab = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("sharedLinks.confirmUnshareTitle")}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("sharedLinks.confirmUnshareTitle")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
               {t("sharedLinks.confirmUnshareDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isUnsharing}>{t("sharedLinks.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={isUnsharing}>
+              {t("sharedLinks.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={(event) => {
                 event.preventDefault();
@@ -215,7 +234,9 @@ const SharedLinksTab = () => {
               disabled={isUnsharing}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isUnsharing ? t("sharedLinks.unsharing") : t("sharedLinks.unshareTask")}
+              {isUnsharing
+                ? t("sharedLinks.unsharing")
+                : t("sharedLinks.unshareTask")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -229,9 +250,13 @@ const SharedLinksTab = () => {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("sharedLinks.confirmUnshareAllTitle")}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("sharedLinks.confirmUnshareAllTitle")}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {t("sharedLinks.confirmUnshareAllDescription", { count: sharedChats.length })}
+              {t("sharedLinks.confirmUnshareAllDescription", {
+                count: sharedChats.length,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -246,7 +271,9 @@ const SharedLinksTab = () => {
               disabled={isUnsharingAll}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isUnsharingAll ? t("sharedLinks.unsharing") : t("sharedLinks.unshareAll")}
+              {isUnsharingAll
+                ? t("sharedLinks.unsharing")
+                : t("sharedLinks.unshareAll")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

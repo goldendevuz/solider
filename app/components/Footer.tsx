@@ -41,7 +41,7 @@ const Footer: React.FC = () => {
         >
           {t("consent.privacy")}
         </a>
-        .
+        {t("consent.suffix")}
         {analyticsPreferencesAvailable ? (
           <>
             {" "}

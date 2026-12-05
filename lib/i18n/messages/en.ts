@@ -8,6 +8,9 @@ export const en = {
     paid: "Paid",
     language: "Language",
     close: "Close",
+    loading: "Loading",
+    loadingEllipsis: "Loading...",
+    deleting: "Deleting…",
   },
   models: {
     title: "Choose a model",
@@ -138,6 +141,13 @@ export const en = {
     after: "After",
     noteDeleted: 'Note "{title}" deleted',
     noNotesFound: "No notes found",
+    noteCategories: {
+      general: "general",
+      findings: "findings",
+      methodology: "methodology",
+      questions: "questions",
+      plan: "plan",
+    },
     previousToolExecution: "Previous tool execution",
     nextToolExecution: "Next tool execution",
     toolExecutionPosition: "Tool execution {current} of {total}",
@@ -453,8 +463,9 @@ export const en = {
     save: "Save",
     deleteTaskQuestion: "Delete task?",
     deleteTaskDescription: "This will delete {title}.",
+    deleteNotesPrefix: "Visit ",
     settings: "settings",
-    deleteNotesHint: "to delete any notes saved during this task.",
+    deleteNotesHint: " to delete any notes saved during this task.",
     deleting: "Deleting…",
   },
   personalization: {
@@ -551,6 +562,7 @@ export const en = {
     terms: "Terms",
     middle: " and have read the ",
     privacy: "Privacy Policy",
+    suffix: ".",
     cookies: "Cookie settings",
   },
   chatHeader: {
@@ -712,6 +724,8 @@ export const en = {
     executingCommand: "Executing command",
     reviewingBeforeExecution: "Reviewing before execution…",
     awaitingApproval: "Awaiting approval…",
+    processingOutput: "Processing output...",
+    renderingOutput: "Rendering output...",
   },
   diffView: {
     diff: "Diff",
@@ -964,6 +978,12 @@ export const en = {
     evidenceUnverified: "Evidence could not be verified",
     parentUpdate: "Parent update",
     parentUpdatePriority: "Parent update · {priority}",
+    priorities: {
+      low: "low",
+      normal: "normal",
+      high: "high",
+      urgent: "urgent",
+    },
     cancelFailed: "Cancel failed",
     cancelError: "Could not cancel this subagent. Try again.",
     sidebarAria: "Subagents",
@@ -1014,6 +1034,7 @@ export const en = {
   },
   chatLayout: {
     taskSidebarAria: "Task sidebar",
+    connecting: "Connecting…",
   },
   todoPanel: {
     taskProgress: "Task progress",
@@ -1201,6 +1222,19 @@ export const en = {
     allowForRun: "Allow for this run",
     allowConversation: "Allow this conversation",
     sendErrorFallback: "Failed to send approval response.",
+    noActiveSession: "No active Agent approval session.",
+    missingChatIdentity: "Agent approval is missing its chat identity.",
+    requestFailedStatus: "Agent approval request failed: {status}",
+    riskCategories: {
+      routine: "routine",
+      destructive: "destructive",
+      credential_access: "credential access",
+      data_egress: "data egress",
+      security_weakening: "security weakening",
+      scope_expansion: "scope expansion",
+      prompt_injection: "prompt injection",
+      unknown: "unknown",
+    },
     approved: "Approved",
     denied: "Denied",
     sending: "Sending...",
@@ -1627,6 +1661,27 @@ export const en = {
     sharedInvalidLinkDesc:
       "This share link appears to be malformed. Please check the URL and try again.",
     sharedLoading: "Loading shared task...",
+    sharedPageTitle: "Shared Task | Solider",
+    sharedPageDesc: "View a shared conversation from Solider",
+    proxyNoRequests: "No requests captured.",
+    proxyRequestsOne: "{total} request (showing {returned})",
+    proxyRequestsMany: "{total} requests (showing {returned})",
+    proxyMatchesOne: '{total} match for "{pattern}"{truncated}',
+    proxyMatchesMany: '{total} matches for "{pattern}"{truncated}',
+    proxyTruncated: " (truncated)",
+    proxyLinesPage: "[Lines {lines}, page {page}/{totalPages}]",
+    proxyBodyTruncated: "(truncated -- {bytes} bytes total)",
+    proxyAllow: "allow",
+    proxyDeny: "deny",
+    proxyNoScopes: "No scopes defined.",
+    proxyScopesOne: "{count} scope",
+    proxyScopesMany: "{count} scopes",
+    proxyNoSitemapEntries: "No sitemap entries.",
+    proxyEntriesOne: "{total} entry ({showing})",
+    proxyEntriesMany: "{total} entries ({showing})",
+    proxyPort: "{scheme} port {port}",
+    proxyRelatedRequests: "Related requests ({total} total)",
+    proxyErrorPrefix: "Error: {error}",
     sharedNotFoundTitle: "Task not found",
     sharedNotFoundDesc:
       "This shared task doesn’t exist or is no longer available. It may have been unshared by the owner.",
@@ -1864,6 +1919,40 @@ export const en = {
       "Latest {count} corrections. Earlier report content is not retained here.",
     historyChanged: "Changed:",
     historyNoFieldsChanged: "No report fields changed",
+    csvHeaders: {
+      title: "Title",
+      target: "Target",
+      category: "Category",
+      severity: "Severity",
+      cvss: "CVSS",
+      status: "Status",
+      found: "Found",
+    },
+    fieldLabels: {
+      title: "title",
+      target: "target",
+      category: "category",
+      severity: "severity",
+      cvss_score: "CVSS score",
+      cvss_vector: "CVSS vector",
+      status: "status",
+      description: "description",
+      impact: "impact",
+      remediation: "remediation",
+      evidence: "evidence",
+      evidence_refs: "evidence references",
+      steps_to_reproduce: "steps to reproduce",
+      endpoint: "endpoint",
+      method: "method",
+      parameter: "parameter",
+      confidence: "confidence",
+      confidence_rationale: "confidence rationale",
+      counterevidence: "counterevidence",
+      severity_change_conditions: "severity change conditions",
+      cwe: "CWE",
+      cve: "CVE",
+      references: "references",
+    },
     historyMeta:
       "Severity: {prevSeverity} ({prevScore}) → {severity} ({score}). Confidence: {prevConfidence} → {confidence}.",
     viewCorrectionMessage: "View correction message",
@@ -2151,6 +2240,138 @@ export const en = {
     readLocalFileFailed: "Failed to read local file",
     readPastedLocalFailed: "Failed to read pasted text attachment",
     fileNotFound: "File not found",
+    loadingComputerSelection: "Loading the task's computer selection",
+    checkingComputerConnection: "Checking your computer connection",
+    reconnectComputerOrChoose:
+      "Reconnect your computer or choose another environment",
+    sandboxFallbackCloud: "Cloud",
+    localSandboxUnavailableFallback:
+      "Local sandbox unavailable. Using {name}; host files, drives, localhost, and private networks are unavailable until local reconnects.",
+    selectedSandboxDisconnectedFallback:
+      "Selected sandbox disconnected. Switched to {name}. Commands run there, not on the selected host.",
+    genericError: "An error occurred.",
+    continuationAlreadyStarting: "A continuation is already starting.",
+    browserContinueAgentStartFailed:
+      "Your note is saved, but the Agent could not start. Try Send and continue again.",
+    queuedCheckRunFailed: "Could not check the Agent run. Try again.",
+    queuedReloadBeforeRetry:
+      "Reload this chat and review its saved progress before sending this message again.",
+    queuedNewerMessageSent:
+      "A newer message was sent. Review the chat before sending this message again.",
+    couldNotReadFileMeta: "{name}: could not read file metadata",
+    couldNotReadImageFile: "{name}: could not read image file",
+    fileTooLarge: "File size must be less than {sizeMb}MB.",
+    fileTooLargeWithAgentTip:
+      "File size must be less than {sizeMb}MB. Switch to Agent mode to upload larger files for sandbox analysis.",
+    imageTooLargeWithAgentTip:
+      "Image size must be less than {sizeMb}MB. Switch to Agent mode to upload larger files for sandbox analysis.",
+    imageCorrupt: "Image file is corrupt or cannot be decoded",
+    imageValidationFailed: "Image validation failed: {detail}",
+    branchTooLarge:
+      "This task is too large to branch at this message. Try branching from an earlier message. Your original task is unchanged.",
+    branchFailed: "Failed to branch task. Please try again.",
+  },
+  duration: {
+    daysHours: "{days}d {hours}h",
+    days: "{days}d",
+    hoursMinutes: "{hours}h {minutes}m",
+    hours: "{hours}h",
+    minutes: "{minutes}m",
+    seconds: "{seconds}s",
+  },
+  authError: {
+    codes: {
+      "429": {
+        title: "Too Many Requests",
+        description:
+          "Too many login attempts. Please wait a moment before trying again.",
+      },
+      "401": {
+        title: "Session Expired",
+        description:
+          "Your session has expired or the login link is no longer valid. Please sign in again.",
+      },
+      "403": {
+        title: "Access Denied",
+        description:
+          "You don't have permission to access this resource. Please sign in with a different account.",
+      },
+      "500": {
+        title: "Authentication Failed",
+        description:
+          "Something went wrong during sign in. This can happen when multiple browser tabs try to authenticate at the same time.",
+      },
+      "502": {
+        title: "Service Unavailable",
+        description:
+          "Our authentication service is temporarily unavailable. Please try again in a few minutes.",
+      },
+      "503": {
+        title: "Service Unavailable",
+        description:
+          "Our authentication service is temporarily unavailable. Please try again in a few minutes.",
+      },
+      "504": {
+        title: "Request Timeout",
+        description:
+          "The authentication request timed out. Please check your connection and try again.",
+      },
+      default: {
+        title: "Authentication Error",
+        description:
+          "An unexpected error occurred during sign in. Please try again.",
+      },
+    },
+    errorCode: "Error code: {code}",
+    tryAgain: "Try Again",
+    goHome: "Go Home",
+    retrying: "Retrying...",
+    retryingIn: "Retrying in {seconds}s...",
+  },
+  signupPage: {
+    title: "Create your account",
+    bonusHeadingOne: "Sign up and get {count} extra free request",
+    bonusHeadingMany: "Sign up and get {count} extra free requests",
+    referralHeading: "Sign up through a referral link",
+    referralLineNamed:
+      "You're signing up through {name}'s referral link. Create your account to redeem your starter requests.",
+    referralLineGeneric:
+      "You're signing up through a custom referral link. Create your account to redeem your starter requests.",
+    continue: "Continue to sign up",
+    alreadyHaveAccount: "Already have an account?",
+    logIn: "Log in",
+    termsPrefix: "By continuing, you agree to the ",
+    termsLink: "Terms of Service",
+    termsAnd: " and ",
+    privacyLink: "Privacy Policy",
+    termsLearnPrefix: ". Learn how we handle your data on our ",
+    trustLink: "Security & Trust",
+    termsLearnSuffix: " page.",
+  },
+  desktopCallback: {
+    redirectTitle: "Redirecting to Solider...",
+    openingTitle: "Opening Solider Desktop...",
+    openingDesc:
+      "If the app doesn't open automatically, click the button below.",
+    openSolider: "Open Solider",
+    authErrorTitle: "Authentication Error",
+    returnToApp: "Return to App",
+    home: "Home",
+    tryAgain: "Try Again",
+    authFailed: "Authentication failed. Please try again.",
+    invalidRequest: "Invalid authentication request. Please try again.",
+    sessionExpired: "Authentication session expired. Please try again.",
+    serverConfigError: "Server configuration error. Please try again later.",
+    transferFailed: "Failed to create session transfer. Please try again.",
+    signInRequiredTitle: "Sign In Required",
+    signInRequiredDesc: "You need to sign in to access this page.",
+    noTokenDesc:
+      "No authentication token was provided. Please try signing in again.",
+    invalidOriginDesc:
+      "This sign-in request was not started from this desktop app. Please try signing in again.",
+    expiredSessionTitle: "Session Expired",
+    expiredSessionDesc:
+      "Your authentication session has expired. Please try signing in again.",
   },
 } as const;
 

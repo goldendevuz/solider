@@ -4,6 +4,8 @@ import { Chat } from "@ai-sdk/react";
 import type { ChatMessage, QueuedMessage } from "@/types/chat";
 import { useQueuedMessageDelivery } from "../useQueuedMessageDelivery";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("@/lib/chat/agent-long-transport", () => ({
   getPendingAgentLongRunStart: jest.fn(),
@@ -212,7 +214,7 @@ it("does not retry outside the bounded deduplication window", async () => {
   await act(() => result.current.send(message.id, {}));
   expect(sendMessage).not.toHaveBeenCalled();
   expect(toast.error).toHaveBeenCalledWith(
-    expect.stringContaining("Reload this chat"),
+    translate(DEFAULT_LOCALE, "chatToasts.queuedReloadBeforeRetry"),
   );
 });
 

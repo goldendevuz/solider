@@ -1,4 +1,6 @@
 import { AGENT_APPROVAL_ENDPOINT } from "@/lib/api/agent-endpoints";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const APPROVAL_SESSION_SEND_TIMEOUT_MS = 30_000;
 
@@ -28,6 +30,7 @@ export async function sendAgentApprovalSessionInput({
   partId,
   value,
   signal,
+  locale = "en",
 }: {
   chatId?: string;
   sessionId: string;
@@ -35,10 +38,11 @@ export async function sendAgentApprovalSessionInput({
   partId: string;
   value: unknown;
   signal?: AbortSignal;
+  locale?: Locale;
   onAccessTokenRefreshed?: (accessToken: string) => void;
 }): Promise<void> {
   if (!chatId) {
-    throw new Error("Agent approval is missing its chat identity.");
+    throw new Error(translate(locale, "approval.missingChatIdentity"));
   }
 
   const sendAbort = createSendAbortController(signal);
@@ -62,6 +66,10 @@ export async function sendAgentApprovalSessionInput({
   }
 
   if (!response.ok) {
-    throw new Error(`Agent approval request failed: ${response.status}`);
+    throw new Error(
+      translate(locale, "approval.requestFailedStatus", {
+        status: response.status,
+      }),
+    );
   }
 }

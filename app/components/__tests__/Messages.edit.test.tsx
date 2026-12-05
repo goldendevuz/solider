@@ -197,11 +197,11 @@ describe("Messages virtualized row invalidation", () => {
   it.each([
     [
       new ConvexError({ code: "BRANCH_HISTORY_TOO_LARGE" }),
-      "Try branching from an earlier message.",
+      translate(DEFAULT_LOCALE, "chatToasts.branchTooLarge"),
     ],
     [
       new Error("BRANCH_HISTORY_TOO_LARGE private details"),
-      "Failed to branch task. Please try again.",
+      translate(DEFAULT_LOCALE, "chatToasts.branchFailed"),
     ],
   ])(
     "handles errors from an alternate branch callback (%#)",
@@ -435,7 +435,11 @@ describe("Messages virtualized row invalidation", () => {
       </DataStreamProvider>,
     );
 
-    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", {
+        name: translate(DEFAULT_LOCALE, "common.loading"),
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByTestId("messages-timeline-footer")).toHaveClass(
       "min-h-20",
     );
@@ -477,7 +481,9 @@ describe("Messages virtualized row invalidation", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("reasoning-chevron")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("status", { name: "Loading" }),
+      screen.queryByRole("status", {
+        name: translate(DEFAULT_LOCALE, "common.loading"),
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -506,7 +512,11 @@ describe("Messages virtualized row invalidation", () => {
     expect(
       screen.queryByTestId("pending-agent-reasoning"),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("status", {
+        name: translate(DEFAULT_LOCALE, "common.loading"),
+      }),
+    ).toBeInTheDocument();
   });
 
   it("starts tool groups already present on page load collapsed", () => {

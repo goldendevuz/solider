@@ -6,6 +6,9 @@ export const uz: Messages = {
     paid: "Pullik",
     language: "Til",
     close: "Yopish",
+    loading: "Yuklanmoqda",
+    loadingEllipsis: "Yuklanmoqda...",
+    deleting: "O‘chirilmoqda…",
   },
   models: {
     title: "Modelni tanlang",
@@ -139,6 +142,13 @@ export const uz: Messages = {
     after: "Keyin",
     noteDeleted: '"{title}" qaydi o‘chirildi',
     noNotesFound: "Qaydlar topilmadi",
+    noteCategories: {
+      general: "umumiy",
+      findings: "topilmalar",
+      methodology: "metodologiya",
+      questions: "savollar",
+      plan: "reja",
+    },
     previousToolExecution: "Oldingi vosita bajarilishi",
     nextToolExecution: "Keyingi vosita bajarilishi",
     toolExecutionPosition: "Vosita bajarilishi: {current}/{total}",
@@ -459,9 +469,10 @@ export const uz: Messages = {
     save: "Saqlash",
     deleteTaskQuestion: "Vazifa o‘chirilsinmi?",
     deleteTaskDescription: "{title} vazifasi o‘chiriladi.",
+    deleteNotesPrefix:
+      "Bu vazifa davomida saqlangan qaydlarni o‘chirish uchun ",
     settings: "sozlamalar",
-    deleteNotesHint:
-      "orqali bu vazifa davomida saqlangan qaydlarni o‘chirishingiz mumkin.",
+    deleteNotesHint: " bo‘limiga o‘ting.",
     deleting: "O‘chirilmoqda…",
   },
   personalization: {
@@ -548,9 +559,9 @@ export const uz: Messages = {
     applyFailed: "Tarmoq sozlamalarini qo‘llab bo‘lmadi.",
     updated: "Tarmoq sozlamalari yangilandi.",
     invalidHost:
-      "Yaroqli xost nomi, wildcard, IPv4 manzil yoki IPv4 CIDR kiriting. URL va portlardan foydalanib bo‘lmaydi.",
+      "Yaroqli xost nomi, shablon, IPv4 manzil yoki IPv4 CIDR kiriting. URL va portlardan foydalanib bo‘lmaydi.",
     invalidCidr:
-      "Xost nomi, wildcard, IPv4 manzil yoki IPv4 CIDR kiriting. URL va portlardan foydalanib bo‘lmaydi.",
+      "Xost nomi, shablon, IPv4 manzil yoki IPv4 CIDR kiriting. URL va portlardan foydalanib bo‘lmaydi.",
     canonicalIp: "IPv4 manzilni standart shaklda kiriting.",
     ipv6Unsupported: "Bu sozlama IPv6 ni qo‘llamaydi.",
     protectedDestination:
@@ -562,10 +573,11 @@ export const uz: Messages = {
     invalidDestinations: "Ruxsat berilgan manzillarni to‘g‘ri kiriting.",
   },
   consent: {
-    prefix: "Solider’ga xabar yuborib, siz ",
-    terms: "Shartlar",
-    middle: " bilan rozi bo‘lasiz va ",
+    prefix: "Solider’ga xabar yuborish orqali siz ",
+    terms: "Foydalanish shartlari",
+    middle: " va ",
     privacy: "Maxfiylik siyosati",
+    suffix: " bilan roziligingizni tasdiqlaysiz.",
     cookies: "Cookie sozlamalari",
   },
   chatHeader: {
@@ -679,7 +691,7 @@ export const uz: Messages = {
     captureError: "Javobingizni saqlab bo‘lmadi. Qayta urinib ko‘ring.",
     options: {
       bug_bounty: "Bug bounty",
-      pentesting: "Penetration testing",
+      pentesting: "Penetratsiya testi",
       learning: "Xavfsizlikni o‘rganish / CTF",
       building: "Vositalar yaratish yoki sozlash",
       other: "Boshqa maqsad",
@@ -711,7 +723,7 @@ export const uz: Messages = {
     workedFor: "{duration} davomida ishladi",
     worked: "Ishladi",
     seconds: "{seconds}s",
-    minutesSeconds: "{minutes}m {seconds}s",
+    minutesSeconds: "{minutes} daq {seconds}s",
   },
   markdownTable: {
     downloadCsv: "CSV sifatida yuklab olish",
@@ -731,6 +743,8 @@ export const uz: Messages = {
     executingCommand: "Buyruq bajarilmoqda",
     reviewingBeforeExecution: "Bajarishdan oldin ko‘rib chiqilmoqda…",
     awaitingApproval: "Tasdiq kutilmoqda…",
+    processingOutput: "Chiqish qayta ishlanmoqda...",
+    renderingOutput: "Chiqish ko‘rsatilmoqda...",
   },
   diffView: {
     diff: "Farq",
@@ -937,7 +951,7 @@ export const uz: Messages = {
     dialogControlTitle: "Brauzer boshqaruvi",
     dialogControlDesc:
       "Agent to‘xtatilgan paytda Agent brauzeri bilan ishlang. Agentni davom ettirish uchun Boshqaruvdan chiqish tugmasini tanlang.",
-    tellSoliderTitle: "Solidarga nima qilganingizni ayting",
+    tellSoliderTitle: "Solider’ga nima qilganingizni ayting",
     closeAria: "Yopish",
     noteDialogDesc:
       "Solider davom etishiga yordam berish uchun ixtiyoriy eslatma (masalan, “Hisobga kirdim”) qo‘shing yoki eslatmasiz davom eting.",
@@ -993,6 +1007,12 @@ export const uz: Messages = {
     evidenceUnverified: "Dalilni tasdiqlab bo‘lmadi",
     parentUpdate: "Asosiy agent yangilanishi",
     parentUpdatePriority: "Asosiy agent yangilanishi · {priority}",
+    priorities: {
+      low: "past",
+      normal: "oddiy",
+      high: "yuqori",
+      urgent: "shoshilinch",
+    },
     cancelFailed: "Bekor qilib bo‘lmadi",
     cancelError: "Bu subagentni bekor qilib bo‘lmadi. Qayta urinib ko‘ring.",
     sidebarAria: "Subagentlar",
@@ -1035,7 +1055,7 @@ export const uz: Messages = {
     connectMyComputer: "Kompyuterimni ulash",
     myComputer: "Mening kompyuterim",
     downloadAppHint:
-      "Solidarga kompyuteringizga kirish ruxsati berish uchun desktop ilovasini yuklab oling.",
+      "Solider’ga kompyuteringizga kirish ruxsati berish uchun desktop ilovasini yuklab oling.",
     downloadForPlatform: "{platform} uchun yuklab olish",
     downloadDesktop: "Desktop ilovasini yuklab olish",
     remoteControl: "Masofaviy boshqaruv",
@@ -1043,6 +1063,7 @@ export const uz: Messages = {
   },
   chatLayout: {
     taskSidebarAria: "Vazifalar yon paneli",
+    connecting: "Ulanmoqda…",
   },
   todoPanel: {
     taskProgress: "Vazifa jarayoni",
@@ -1072,7 +1093,7 @@ export const uz: Messages = {
     deleteAllError: "Barcha eslatmalarni o‘chirib bo‘lmadi",
     title: "Saqlangan eslatmalar",
     subtitle:
-      "Eslatmalar barcha vazifalaringiz bo‘ylab saqlanadi va Solidarga yanada moslashtirilgan yordam berishga ko‘maklashadi.",
+      "Eslatmalar barcha vazifalaringiz bo‘ylab saqlanadi va Solider’ga yanada moslashtirilgan yordam berishga ko‘maklashadi.",
     loading: "Eslatmalar yuklanmoqda...",
     emptyTitle: "Hozircha eslatmalar saqlanmagan",
     emptySubtitle:
@@ -1139,7 +1160,7 @@ export const uz: Messages = {
   migratePentestgpt: {
     title: "Ko‘chirishni tasdiqlash",
     description:
-      "Ko‘chirish faol PentestGPT obunangizni Solidarga o‘tkazadi. PentestGPT’dagi tarifingizga kirish huquqini yo‘qotasiz. Davom etishni xohlaysizmi?",
+      "Ko‘chirish faol PentestGPT obunangizni Solider’ga o‘tkazadi. PentestGPT’dagi tarifingizga kirish huquqini yo‘qotasiz. Davom etishni xohlaysizmi?",
     cancel: "Bekor qilish",
     migrating: "Ko‘chirilmoqda...",
     confirm: "Tasdiqlash",
@@ -1242,6 +1263,20 @@ export const uz: Messages = {
     allowForRun: "Shu bajarilish uchun ruxsat berish",
     allowConversation: "Shu suhbat davomida ruxsat berish",
     sendErrorFallback: "Tasdiq javobini yuborib bo‘lmadi.",
+    noActiveSession: "Faol Agent tasdiqlash sessiyasi yo‘q.",
+    missingChatIdentity: "Agent tasdiqlash so‘rovida chat identifikatori yo‘q.",
+    requestFailedStatus:
+      "Agent tasdiqlash so‘rovi muvaffaqiyatsiz tugadi: {status}",
+    riskCategories: {
+      routine: "oddiy amal",
+      destructive: "buzuvchi amal",
+      credential_access: "kirish ma’lumotlariga kirish",
+      data_egress: "ma’lumotlarni tashqariga uzatish",
+      security_weakening: "xavfsizlikni zaiflashtirish",
+      scope_expansion: "doirani kengaytirish",
+      prompt_injection: "prompt in’yeksiyasi",
+      unknown: "noma’lum",
+    },
     approved: "Tasdiqlandi",
     denied: "Rad etildi",
     sending: "Yuborilmoqda...",
@@ -1675,6 +1710,27 @@ export const uz: Messages = {
     sharedInvalidLinkDesc:
       "Ushbu ulashish havolasi noto‘g‘ri ko‘rinadi. URL’ni tekshirib, qayta urinib ko‘ring.",
     sharedLoading: "Ulashilgan vazifa yuklanmoqda...",
+    sharedPageTitle: "Ulashilgan vazifa | Solider",
+    sharedPageDesc: "Solider’dagi ulashilgan suhbatni ko‘rish",
+    proxyNoRequests: "So‘rovlar ushlanmagan.",
+    proxyRequestsOne: "{total} ta so‘rov ({returned} tasi ko‘rsatilmoqda)",
+    proxyRequestsMany: "{total} ta so‘rov ({returned} tasi ko‘rsatilmoqda)",
+    proxyMatchesOne: "“{pattern}” uchun {total} ta moslik{truncated}",
+    proxyMatchesMany: "“{pattern}” uchun {total} ta moslik{truncated}",
+    proxyTruncated: " (qisqartirilgan)",
+    proxyLinesPage: "[Qatorlar: {lines}, sahifa {page}/{totalPages}]",
+    proxyBodyTruncated: "(qisqartirilgan — jami {bytes} bayt)",
+    proxyAllow: "ruxsat",
+    proxyDeny: "taqiq",
+    proxyNoScopes: "Doiralar belgilanmagan.",
+    proxyScopesOne: "{count} ta doira",
+    proxyScopesMany: "{count} ta doira",
+    proxyNoSitemapEntries: "Sayt xaritasi yozuvlari yo‘q.",
+    proxyEntriesOne: "{total} ta yozuv ({showing})",
+    proxyEntriesMany: "{total} ta yozuv ({showing})",
+    proxyPort: "{scheme} port {port}",
+    proxyRelatedRequests: "Bog‘liq so‘rovlar (jami {total})",
+    proxyErrorPrefix: "Xatolik: {error}",
     sharedNotFoundTitle: "Vazifa topilmadi",
     sharedNotFoundDesc:
       "Ushbu ulashilgan vazifa mavjud emas yoki endi ochiq emas. Egasi ulashishni bekor qilgan bo‘lishi mumkin.",
@@ -1915,6 +1971,40 @@ export const uz: Messages = {
       "So‘nggi {count} ta tuzatish. Avvalgi hisobot mazmuni bu yerda saqlanmaydi.",
     historyChanged: "O‘zgartirilgan:",
     historyNoFieldsChanged: "Hisobot maydonlari o‘zgarmagan",
+    csvHeaders: {
+      title: "Sarlavha",
+      target: "Nishon",
+      category: "Toifa",
+      severity: "Xavflilik",
+      cvss: "CVSS",
+      status: "Holat",
+      found: "Topilgan",
+    },
+    fieldLabels: {
+      title: "sarlavha",
+      target: "nishon",
+      category: "toifa",
+      severity: "xavflilik",
+      cvss_score: "CVSS balli",
+      cvss_vector: "CVSS vektori",
+      status: "holat",
+      description: "tavsif",
+      impact: "ta’sir",
+      remediation: "bartaraf etish",
+      evidence: "dalillar",
+      evidence_refs: "dalil havolalari",
+      steps_to_reproduce: "takrorlash qadamlari",
+      endpoint: "nuqta",
+      method: "usul",
+      parameter: "parametr",
+      confidence: "ishonchlilik",
+      confidence_rationale: "ishonchlilik asosi",
+      counterevidence: "qarshi dalillar",
+      severity_change_conditions: "xavflilik o‘zgarish shartlari",
+      cwe: "CWE",
+      cve: "CVE",
+      references: "manbalar",
+    },
     historyMeta:
       "Xavflilik: {prevSeverity} ({prevScore}) → {severity} ({score}). Ishonchlilik: {prevConfidence} → {confidence}.",
     viewCorrectionMessage: "Tuzatish xabarini ko‘rish",
@@ -1940,7 +2030,7 @@ export const uz: Messages = {
       access_control: "Kirish nazorati / IDOR",
       authentication_session: "Autentifikatsiya / Seans",
       injection: "In’yeksiya",
-      cross_site_scripting: "Cross-site Scripting (XSS)",
+      cross_site_scripting: "Saytlararo skripting (XSS)",
       request_forgery: "So‘rov qalbakilashtirish",
       file_path_access: "Fayl / Yo‘lga kirish",
       data_exposure: "Ma’lumotlar oshkor bo‘lishi",
@@ -2214,5 +2304,140 @@ export const uz: Messages = {
     readLocalFileFailed: "Mahalliy faylni o‘qib bo‘lmadi",
     readPastedLocalFailed: "Qo‘yilgan matn biriktirmasini o‘qib bo‘lmadi",
     fileNotFound: "Fayl topilmadi",
+    loadingComputerSelection: "Vazifa uchun tanlangan kompyuter yuklanmoqda",
+    checkingComputerConnection: "Kompyuteringiz ulanishi tekshirilmoqda",
+    reconnectComputerOrChoose:
+      "Kompyuteringizni qayta ulang yoki boshqa muhit tanlang",
+    sandboxFallbackCloud: "Bulut",
+    localSandboxUnavailableFallback:
+      "Mahalliy muhit mavjud emas. {name} ishlatilmoqda; mahalliy ulanish tiklanmaguncha xost fayllari, disklar, localhost va yopiq tarmoqlar mavjud bo‘lmaydi.",
+    selectedSandboxDisconnectedFallback:
+      "Tanlangan muhit uzildi. {name} muhitiga o‘tildi. Buyruqlar tanlangan xostda emas, shu yerda bajariladi.",
+    genericError: "Xatolik yuz berdi.",
+    continuationAlreadyStarting: "Davom ettirish allaqachon boshlanmoqda.",
+    browserContinueAgentStartFailed:
+      "Eslatmangiz saqlandi, lekin Agent ishga tusha olmadi. «Yuborish va davom etish» tugmasini qayta bosing.",
+    queuedCheckRunFailed:
+      "Agent bajarilishini tekshirib bo‘lmadi. Qayta urinib ko‘ring.",
+    queuedReloadBeforeRetry:
+      "Bu xabarni qayta yuborishdan oldin chatni yangilang va saqlangan jarayonni ko‘rib chiqing.",
+    queuedNewerMessageSent:
+      "Yangi xabar yuborilgan. Bu xabarni qayta yuborishdan oldin chatni ko‘rib chiqing.",
+    couldNotReadFileMeta: "{name}: fayl ma’lumotlarini o‘qib bo‘lmadi",
+    couldNotReadImageFile: "{name}: rasm faylini o‘qib bo‘lmadi",
+    fileTooLarge: "Fayl hajmi {sizeMb} MB dan kichik bo‘lishi kerak.",
+    fileTooLargeWithAgentTip:
+      "Fayl hajmi {sizeMb} MB dan kichik bo‘lishi kerak. Kattaroq fayllarni tahlil qilish uchun Agent rejimiga o‘ting.",
+    imageTooLargeWithAgentTip:
+      "Rasm hajmi {sizeMb} MB dan kichik bo‘lishi kerak. Kattaroq fayllarni tahlil qilish uchun Agent rejimiga o‘ting.",
+    imageCorrupt: "Rasm fayli shikastlangan yoki o‘qib bo‘lmaydi",
+    imageValidationFailed: "Rasmni tekshirib bo‘lmadi: {detail}",
+    branchTooLarge:
+      "Bu vazifa ushbu xabardan ajratish uchun juda katta. Avvalroq xabardan ajratishga urinib ko‘ring. Asl vazifangiz o‘zgarishsiz qoldi.",
+    branchFailed: "Vazifadan nusxa ajratib bo‘lmadi. Qayta urinib ko‘ring.",
+  },
+  duration: {
+    daysHours: "{days}k {hours}s",
+    days: "{days}k",
+    hoursMinutes: "{hours}s {minutes} daq",
+    hours: "{hours}s",
+    minutes: "{minutes} daq",
+    seconds: "{seconds} son",
+  },
+  authError: {
+    codes: {
+      "429": {
+        title: "Juda ko‘p so‘rov",
+        description:
+          "Kirish urinishlari juda ko‘p. Biroz kutib, qayta urinib ko‘ring.",
+      },
+      "401": {
+        title: "Seans muddati tugadi",
+        description:
+          "Seansingiz muddati tugagan yoki kirish havolasi endi yaroqsiz. Qayta kiring.",
+      },
+      "403": {
+        title: "Kirish taqiqlangan",
+        description:
+          "Bu resursga kirish uchun ruxsatingiz yo‘q. Boshqa hisob bilan kiring.",
+      },
+      "500": {
+        title: "Kirish amalga oshmadi",
+        description:
+          "Kirish vaqtida xatolik yuz berdi. Bu bir vaqtda bir nechta brauzer oynasida kirishga urinilganda sodir bo‘lishi mumkin.",
+      },
+      "502": {
+        title: "Xizmat vaqtincha mavjud emas",
+        description:
+          "Kirish xizmati vaqtincha ishlamayapti. Bir necha daqiqadan so‘ng qayta urinib ko‘ring.",
+      },
+      "503": {
+        title: "Xizmat vaqtincha mavjud emas",
+        description:
+          "Kirish xizmati vaqtincha ishlamayapti. Bir necha daqiqadan so‘ng qayta urinib ko‘ring.",
+      },
+      "504": {
+        title: "So‘rov vaqti tugadi",
+        description:
+          "Kirish so‘rovi vaqti tugadi. Internet aloqangizni tekshirib, qayta urinib ko‘ring.",
+      },
+      default: {
+        title: "Kirishda xatolik",
+        description:
+          "Kirish vaqtida kutilmagan xatolik yuz berdi. Qayta urinib ko‘ring.",
+      },
+    },
+    errorCode: "Xatolik kodi: {code}",
+    tryAgain: "Qayta urinish",
+    goHome: "Bosh sahifa",
+    retrying: "Qayta urinilmoqda...",
+    retryingIn: "{seconds} soniyadan keyin qayta uriniladi...",
+  },
+  signupPage: {
+    title: "Hisob yaratish",
+    bonusHeadingOne:
+      "Ro‘yxatdan o‘ting va {count} ta qo‘shimcha bepul so‘rov oling",
+    bonusHeadingMany:
+      "Ro‘yxatdan o‘ting va {count} ta qo‘shimcha bepul so‘rov oling",
+    referralHeading: "Taklif havolasi orqali ro‘yxatdan o‘tish",
+    referralLineNamed:
+      "Siz {name} taklif havolasi orqali ro‘yxatdan o‘tyapsiz. Boshlang‘ich so‘rovlarni olish uchun hisobingizni yarating.",
+    referralLineGeneric:
+      "Siz maxsus taklif havolasi orqali ro‘yxatdan o‘tyapsiz. Boshlang‘ich so‘rovlarni olish uchun hisobingizni yarating.",
+    continue: "Ro‘yxatdan o‘tishni davom ettirish",
+    alreadyHaveAccount: "Hisobingiz bormi?",
+    logIn: "Kirish",
+    termsPrefix: "Davom etish orqali siz ",
+    termsLink: "Foydalanish shartlari",
+    termsAnd: " va ",
+    privacyLink: "Maxfiylik siyosati",
+    termsLearnPrefix:
+      "ga rozilik bildirasiz. Ma’lumotlaringiz qanday ishlanishini ",
+    trustLink: "Xavfsizlik va ishonch",
+    termsLearnSuffix: " sahifasida ko‘ring.",
+  },
+  desktopCallback: {
+    redirectTitle: "Solider’ga yo‘naltirilmoqda...",
+    openingTitle: "Solider Desktop ochilmoqda...",
+    openingDesc: "Agar ilova avtomatik ochilmasa, quyidagi tugmani bosing.",
+    openSolider: "Solider’ni ochish",
+    authErrorTitle: "Kirishda xatolik",
+    returnToApp: "Ilovaga qaytish",
+    home: "Bosh sahifa",
+    tryAgain: "Qayta urinish",
+    authFailed: "Kirish amalga oshmadi. Qayta urinib ko‘ring.",
+    invalidRequest: "Noto‘g‘ri kirish so‘rovi. Qayta urinib ko‘ring.",
+    sessionExpired: "Kirish seansi muddati tugadi. Qayta urinib ko‘ring.",
+    serverConfigError:
+      "Server sozlamalarida xatolik. Keyinroq qayta urinib ko‘ring.",
+    transferFailed: "Seansni uzatib bo‘lmadi. Qayta urinib ko‘ring.",
+    signInRequiredTitle: "Kirish talab qilinadi",
+    signInRequiredDesc: "Bu sahifani ochish uchun hisobga kirishingiz kerak.",
+    noTokenDesc: "Kirish tokeni topilmadi. Qayta kirishga urinib ko‘ring.",
+    invalidOriginDesc:
+      "Bu kirish so‘rovi ushbu desktop ilovasidan boshlanmagan. Qayta kirishga urinib ko‘ring.",
+    expiredSessionTitle: "Seans muddati tugadi",
+    expiredSessionDesc:
+      "Kirish seansingiz muddati tugagan. Qayta kirishga urinib ko‘ring.",
   },
 };

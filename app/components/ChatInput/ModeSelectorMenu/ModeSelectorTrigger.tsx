@@ -4,11 +4,11 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MessageSquare, Infinity, ChevronDown } from "lucide-react";
 import type { ChatMode } from "@/types/chat";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const FREE_MODE_VARIANT_CLASSES: Record<ChatMode, string> = {
   ask: "bg-muted hover:bg-muted/50",
-  agent:
-    "bg-brand-soft text-brand hover:bg-brand-soft hover:brightness-110",
+  agent: "bg-brand-soft text-brand hover:bg-brand-soft hover:brightness-110",
 };
 
 const PAID_MODE_VARIANT_CLASSES: Record<ChatMode, string> = {
@@ -28,6 +28,7 @@ export function ModeSelectorTrigger({
   chatMode,
   isPaid,
 }: ModeSelectorTriggerProps) {
+  const { t } = useI18n();
   const modeVariantClasses = isPaid
     ? PAID_MODE_VARIANT_CLASSES
     : FREE_MODE_VARIANT_CLASSES;
@@ -43,12 +44,16 @@ export function ModeSelectorTrigger({
         {chatMode === "agent" ? (
           <>
             <Infinity className="w-3 h-3 md:mr-1" />
-            <span className="hidden md:inline">Agent</span>
+            <span className="hidden md:inline">
+              {t("modeSelector.agentTitle")}
+            </span>
           </>
         ) : (
           <>
             <MessageSquare className="w-3 h-3 md:mr-1" />
-            <span className="hidden md:inline">Ask</span>
+            <span className="hidden md:inline">
+              {t("modeSelector.askTitle")}
+            </span>
           </>
         )}
         <ChevronDown className="w-3 h-3 ml-1" />

@@ -49,21 +49,21 @@ export function BrowserHandoffEntry({
 
   const { isAuthenticated } = useConvexAuth();
   const { sidebarOpen, openSidebar } = useGlobalState();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const session = useQuery(
     api.browserHandoffs.getForUser,
     isAuthenticated && chatId ? { chatId, agentId: "parent" } : "skip",
   );
   const browserTool = useMemo(
     () =>
-      extractAllSidebarContent(messages)
+      extractAllSidebarContent(messages, locale)
         .reverse()
         .find(
           (content) =>
             isSidebarTerminal(content) &&
             /\bagent-browser\b/.test(content.command),
         ),
-    [messages],
+    [messages, locale],
   );
 
   if (sidebarOpen || !session || !browserTool || preference?.chatId !== chatId)

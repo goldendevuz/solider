@@ -4,9 +4,22 @@ import {
   createDesktopTransferToken,
   verifyAndConsumeOAuthState,
 } from "@/lib/desktop-auth";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  pickLocaleFromAcceptLanguage,
+  type Locale,
+} from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { workos } from "@/app/api/workos";
 
 const DESKTOP_AUTH_STATE_REGEX = /^[a-f0-9]{64}$/;
+
+function resolveRequestLocale(request: NextRequest): Locale {
+  const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
+  if (isLocale(cookieLocale)) return cookieLocale;
+  return pickLocaleFromAcceptLanguage(request.headers.get("accept-language"));
+}
 
 type DesktopAuthSession = {
   accessToken: string;
@@ -32,14 +45,16 @@ export async function GET(request: NextRequest) {
   const error = url.searchParams.get("error");
   const state = url.searchParams.get("state");
 
+  const locale = resolveRequestLocale(request);
+
   const noStoreHeaders = {
-    "Content-Type": "text/html",
+    "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
   };
 
   if (error || !code) {
     return new Response(
-      renderErrorPage("Authentication failed. Please try again."),
+      renderErrorPage(translate(locale, "desktopCallback.authFailed"), locale),
       {
         status: 400,
         headers: noStoreHeaders,
@@ -50,7 +65,10 @@ export async function GET(request: NextRequest) {
   if (!state) {
     console.warn("[Desktop Auth] Missing OAuth state parameter");
     return new Response(
-      renderErrorPage("Invalid authentication request. Please try again."),
+      renderErrorPage(
+        translate(locale, "desktopCallback.invalidRequest"),
+        locale,
+      ),
       {
         status: 400,
         headers: noStoreHeaders,
@@ -63,7 +81,10 @@ export async function GET(request: NextRequest) {
   if (!isValidState) {
     console.warn("[Desktop Auth] Invalid or expired OAuth state");
     return new Response(
-      renderErrorPage("Authentication session expired. Please try again."),
+      renderErrorPage(
+        translate(locale, "desktopCallback.sessionExpired"),
+        locale,
+      ),
       {
         status: 400,
         headers: noStoreHeaders,
@@ -77,7 +98,10 @@ export async function GET(request: NextRequest) {
   ) {
     console.warn("[Desktop Auth] Missing desktop auth state metadata");
     return new Response(
-      renderErrorPage("Invalid authentication request. Please try again."),
+      renderErrorPage(
+        translate(locale, "desktopCallback.invalidRequest"),
+        locale,
+      ),
       {
         status: 400,
         headers: noStoreHeaders,
@@ -91,7 +115,10 @@ export async function GET(request: NextRequest) {
   if (!clientId || !cookiePassword) {
     console.error("[Desktop Auth] Missing required environment variables");
     return new Response(
-      renderErrorPage("Server configuration error. Please try again later."),
+      renderErrorPage(
+        translate(locale, "desktopCallback.serverConfigError"),
+        locale,
+      ),
       {
         status: 500,
         headers: noStoreHeaders,
@@ -163,7 +190,10 @@ export async function GET(request: NextRequest) {
 
     if (!transferToken) {
       return new Response(
-        renderErrorPage("Failed to create session transfer. Please try again."),
+        renderErrorPage(
+          translate(locale, "desktopCallback.transferFailed"),
+          locale,
+        ),
         {
           status: 500,
           headers: noStoreHeaders,
@@ -176,21 +206,21 @@ export async function GET(request: NextRequest) {
     // In dev mode, redirect to local HTTP server instead of deep link
     if (stateMetadata?.devCallbackPort) {
       const devCallbackUrl = `http://localhost:${stateMetadata.devCallbackPort}/auth-callback?token=${encodeURIComponent(transferToken)}&origin=${encodeURIComponent(origin)}&desktop_state=${encodeURIComponent(stateMetadata.desktopAuthState)}`;
-      return new Response(renderSuccessPage(devCallbackUrl), {
+      return new Response(renderSuccessPage(devCallbackUrl, locale), {
         status: 200,
         headers: noStoreHeaders,
       });
     }
 
     const deepLinkUrl = `hackerai://auth?token=${encodeURIComponent(transferToken)}&origin=${encodeURIComponent(origin)}&desktop_state=${encodeURIComponent(stateMetadata.desktopAuthState)}`;
-    return new Response(renderSuccessPage(deepLinkUrl), {
+    return new Response(renderSuccessPage(deepLinkUrl, locale), {
       status: 200,
       headers: noStoreHeaders,
     });
   } catch (err) {
     console.error("[Desktop Auth] Failed to authenticate:", err);
     return new Response(
-      renderErrorPage("Authentication failed. Please try again."),
+      renderErrorPage(translate(locale, "desktopCallback.authFailed"), locale),
       {
         status: 500,
         headers: noStoreHeaders,
@@ -199,15 +229,25 @@ export async function GET(request: NextRequest) {
   }
 }
 
-function renderSuccessPage(deepLinkUrl: string): string {
+function renderSuccessPage(deepLinkUrl: string, locale: Locale): string {
   const safeUrlForHtml = escapeHtml(deepLinkUrl);
   const safeUrlForJs = JSON.stringify(deepLinkUrl);
+  const safeTitle = escapeHtml(
+    translate(locale, "desktopCallback.redirectTitle"),
+  );
+  const safeHeading = escapeHtml(
+    translate(locale, "desktopCallback.openingTitle"),
+  );
+  const safeDesc = escapeHtml(translate(locale, "desktopCallback.openingDesc"));
+  const safeAction = escapeHtml(
+    translate(locale, "desktopCallback.openSolider"),
+  );
   return `
 <!DOCTYPE html>
-<html>
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
-  <title>Redirecting to Solider...</title>
+  <title>${safeTitle}</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -237,9 +277,9 @@ function renderSuccessPage(deepLinkUrl: string): string {
 </head>
 <body>
   <div class="container">
-    <h1>Opening Solider Desktop...</h1>
-    <p>If the app doesn't open automatically, click the button below.</p>
-    <a href="${safeUrlForHtml}">Open Solider</a>
+    <h1>${safeHeading}</h1>
+    <p>${safeDesc}</p>
+    <a href="${safeUrlForHtml}">${safeAction}</a>
   </div>
   <script>
     window.location.href = ${safeUrlForJs};
@@ -248,14 +288,20 @@ function renderSuccessPage(deepLinkUrl: string): string {
 </html>`;
 }
 
-function renderErrorPage(message: string): string {
+function renderErrorPage(message: string, locale: Locale): string {
   const safeMessage = escapeHtml(message);
+  const safeTitle = escapeHtml(
+    translate(locale, "desktopCallback.authErrorTitle"),
+  );
+  const safeReturn = escapeHtml(
+    translate(locale, "desktopCallback.returnToApp"),
+  );
   return `
 <!DOCTYPE html>
-<html>
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
-  <title>Authentication Error</title>
+  <title>${safeTitle}</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -285,9 +331,9 @@ function renderErrorPage(message: string): string {
 </head>
 <body>
   <div class="container">
-    <h1>Authentication Error</h1>
+    <h1>${safeTitle}</h1>
     <p>${safeMessage}</p>
-    <a href="hackerai://auth?error=auth_failed">Return to App</a>
+    <a href="hackerai://auth?error=auth_failed">${safeReturn}</a>
   </div>
 </body>
 </html>`;

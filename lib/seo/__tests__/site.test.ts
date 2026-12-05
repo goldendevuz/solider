@@ -16,6 +16,9 @@ describe("public site metadata", () => {
       alternates: { canonical: "/product" },
     });
     expect(formatPublicPageDate("2026-09-01")).toBe("September 1, 2026");
+    expect(formatPublicPageDate("2026-12-02", "en")).toBe("December 2, 2026");
+    expect(formatPublicPageDate("2026-12-02", "ru")).not.toContain("December");
+    expect(formatPublicPageDate("2026-12-02", "uz")).not.toContain("December");
   });
 
   it.each([

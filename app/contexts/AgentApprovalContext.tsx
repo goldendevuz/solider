@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { sendAgentApprovalSessionInput } from "@/lib/chat/agent-approval-session";
+import { useI18n } from "@/app/contexts/I18nContext";
 import type {
   AgentToolApprovalDecision,
   AgentToolApprovalGrant,
@@ -66,6 +67,7 @@ const AgentApprovalContext = createContext<AgentApprovalContextValue | null>(
 );
 
 export function AgentApprovalProvider({ children }: { children: ReactNode }) {
+  const { locale, t } = useI18n();
   const [session, setAgentApprovalSession] =
     useState<AgentApprovalSession | null>(null);
   const [activeToolApprovalRequest, setActiveToolApprovalRequestState] =
@@ -158,7 +160,7 @@ export function AgentApprovalProvider({ children }: { children: ReactNode }) {
       message,
     }: SendAgentToolApprovalArgs) => {
       if (!session) {
-        throw new Error("No active Agent approval session.");
+        throw new Error(t("approval.noActiveSession"));
       }
       const currentState = toolApprovalSendStates[approvalId];
       if (
@@ -193,6 +195,7 @@ export function AgentApprovalProvider({ children }: { children: ReactNode }) {
           accessToken: session.publicAccessToken,
           partId: `agent-tool-approval:${approvalId}:${decision}:${grant}`,
           value: record,
+          locale,
           onAccessTokenRefreshed: (publicAccessToken) => {
             setAgentApprovalSession((currentSession) =>
               currentSession?.sessionId === session.sessionId &&
@@ -214,7 +217,7 @@ export function AgentApprovalProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     },
-    [session, toolApprovalSendStates],
+    [locale, session, t, toolApprovalSendStates],
   );
 
   const value = useMemo<AgentApprovalContextValue>(

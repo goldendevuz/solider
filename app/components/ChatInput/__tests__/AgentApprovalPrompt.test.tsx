@@ -14,10 +14,7 @@ const denyLabel = translate(DEFAULT_LOCALE, "approval.deny");
 const moreOptionsAria = translate(DEFAULT_LOCALE, "approval.moreOptionsAria");
 const exactActionAria = translate(DEFAULT_LOCALE, "approval.exactActionAria");
 const needsApproval = translate(DEFAULT_LOCALE, "approval.needsApproval");
-const autoReviewFailed = translate(
-  DEFAULT_LOCALE,
-  "approval.autoReviewFailed",
-);
+const autoReviewFailed = translate(DEFAULT_LOCALE, "approval.autoReviewFailed");
 const allowConversation = translate(
   DEFAULT_LOCALE,
   "approval.allowConversation",
@@ -193,7 +190,9 @@ describe("AgentApprovalPrompt", () => {
       needsApproval,
     );
     expect(screen.getByTestId("agent-auto-review-summary")).toHaveTextContent(
-      riskLabel("scope expansion"),
+      riskLabel(
+        translate(DEFAULT_LOCALE, "approval.riskCategories.scope_expansion"),
+      ),
     );
     expect(screen.getByTestId("agent-auto-review-summary")).toHaveTextContent(
       "The requested scan exceeds the authorized scope.",

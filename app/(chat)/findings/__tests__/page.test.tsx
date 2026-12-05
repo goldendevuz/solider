@@ -210,9 +210,7 @@ describe("FindingsPage", () => {
     });
 
     fireEvent.click(screen.getByLabelText(t("findings.filterByStatusAria")));
-    fireEvent.click(
-      screen.getByRole("option", { name: t("findings.closed") }),
-    );
+    fireEvent.click(screen.getByRole("option", { name: t("findings.closed") }));
     await waitFor(() => {
       expect(mockUsePaginatedQuery).toHaveBeenLastCalledWith(
         expect.anything(),
@@ -243,7 +241,7 @@ describe("FindingsPage", () => {
           filename: expect.stringMatching(/^findings-\d{4}-\d{2}-\d{2}\.csv$/),
           mimeType: "text/csv;charset=utf-8",
           content: expect.stringContaining(
-            '"Confirmed IDOR","https://app.example.test","Access Control / IDOR","high","7.1","active"',
+            `"Confirmed IDOR","https://app.example.test","${t("findings.categories.access_control")}","${t("findings.severities.high")}","7.1","${t("findings.active")}"`,
           ),
         }),
       );
@@ -304,9 +302,7 @@ describe("FindingsPage", () => {
     render(<Page />);
 
     expect(screen.getByText(t("findings.noFindingsTitle"))).toBeVisible();
-    expect(
-      screen.getByText(t("findings.noFindingsDesc")),
-    ).toBeVisible();
+    expect(screen.getByText(t("findings.noFindingsDesc"))).toBeVisible();
 
     fireEvent.click(
       screen.getByRole("button", { name: t("findings.startFirstScan") }),

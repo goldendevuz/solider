@@ -1,5 +1,7 @@
 import { X } from "lucide-react";
 import { useI18n } from "@/app/contexts/I18nContext";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import type { ChatMode, SubscriptionTier } from "@/types";
 import type { LimitCapReason } from "@/lib/limit-pressure";
 import type { AgentRunSpendCapBasis } from "@/lib/chat/agent-run-spend-cap";
@@ -64,15 +66,26 @@ interface RateLimitWarningProps {
 export const formatDuration = (
   resetTime: Date,
   now = new Date(),
+  locale: Locale = "en",
 ): string | null => {
   const diff = resetTime.getTime() - now.getTime();
   if (diff <= 0) return null;
   const days = Math.floor(diff / 86_400_000);
   const hours = Math.floor((diff % 86_400_000) / 3_600_000);
   const minutes = Math.floor((diff % 3_600_000) / 60_000);
-  if (days >= 1) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
-  if (hours >= 1) return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
-  return `${Math.max(minutes, 1)}m`;
+  if (days >= 1) {
+    return hours > 0
+      ? translate(locale, "duration.daysHours", { days, hours })
+      : translate(locale, "duration.days", { days });
+  }
+  if (hours >= 1) {
+    return minutes > 0
+      ? translate(locale, "duration.hoursMinutes", { hours, minutes })
+      : translate(locale, "duration.hours", { hours });
+  }
+  return translate(locale, "duration.minutes", {
+    minutes: Math.max(minutes, 1),
+  });
 };
 
 const WARNING_STYLES = "bg-input-chat border-black/8 dark:border-border";
@@ -86,8 +99,8 @@ export const RateLimitWarning = ({
   onDismiss,
   compact = false,
 }: RateLimitWarningProps) => {
-  const { t } = useI18n();
-  const duration = formatDuration(data.resetTime);
+  const { locale, t } = useI18n();
+  const duration = formatDuration(data.resetTime, undefined, locale);
   const time = duration
     ? t("limits.resetsIn", { time: duration })
     : t("limits.resetsNow");

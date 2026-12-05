@@ -48,7 +48,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   isChatNotFound = false,
   branchedFromChatTitle,
 }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { user, loading } = useAuth();
   const {
     toggleChatSidebar,
@@ -61,7 +61,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
   const router = useRouter();
   const isMobile = useIsMobile();
   const [showShareDialog, setShowShareDialog] = useState(false);
-  const taskTitle = chatTitle ? formatTaskTitle(chatTitle) : chatTitle;
+  const taskTitle = chatTitle ? formatTaskTitle(chatTitle, locale) : chatTitle;
 
   // Show sidebar toggle for logged-in users
   const showSidebarToggle = user && !loading;
@@ -208,13 +208,16 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                             </TooltipTrigger>
                             <TooltipContent>
                               <p className="text-xs">
-                                {t("chatHeader.branchedFrom", { title: branchedFromChatTitle })}
+                                {t("chatHeader.branchedFrom", {
+                                  title: branchedFromChatTitle,
+                                })}
                               </p>
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
                       )}
-                      {taskTitle || (isExistingChat ? " " : t("chatHeader.newTask"))}
+                      {taskTitle ||
+                        (isExistingChat ? " " : t("chatHeader.newTask"))}
                     </>
                   )}
                 </span>

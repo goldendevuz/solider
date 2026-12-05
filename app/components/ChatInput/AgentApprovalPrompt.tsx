@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { deriveAgentApprovalTargetGrant } from "@/lib/chat/agent-approval-grants";
 import { useI18n } from "@/app/contexts/I18nContext";
+import type { MessageKey } from "@/lib/i18n/translate";
 
 type AgentApprovalPromptProps = {
   request: ActiveAgentToolApprovalRequest;
@@ -63,8 +64,22 @@ const getReusableApprovalDescription = (
   return t("approval.grantFileChanges", { path: grant.path });
 };
 
-const formatRiskCategory = (value: string): string =>
-  value.replaceAll("_", " ");
+const formatRiskCategory = (
+  value: string,
+  t: (key: MessageKey) => string,
+): string => {
+  const keyMap: Record<string, MessageKey> = {
+    routine: "approval.riskCategories.routine",
+    destructive: "approval.riskCategories.destructive",
+    credential_access: "approval.riskCategories.credential_access",
+    data_egress: "approval.riskCategories.data_egress",
+    security_weakening: "approval.riskCategories.security_weakening",
+    scope_expansion: "approval.riskCategories.scope_expansion",
+    prompt_injection: "approval.riskCategories.prompt_injection",
+    unknown: "approval.riskCategories.unknown",
+  };
+  return keyMap[value] ? t(keyMap[value]) : value.replaceAll("_", " ");
+};
 
 const normalizeApprovalText = (value: string): string =>
   value
@@ -250,7 +265,7 @@ export function AgentApprovalPrompt({
           </p>
           <div className="mt-1 text-xs capitalize text-muted-foreground/80">
             {t("approval.riskLabel", {
-              risk: formatRiskCategory(request.autoReview.riskCategory),
+              risk: formatRiskCategory(request.autoReview.riskCategory, t),
             })}
           </div>
         </div>

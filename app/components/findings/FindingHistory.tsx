@@ -5,6 +5,33 @@ import type { FindingDetailRecord } from "@/types/finding";
 import { useI18n } from "@/app/contexts/I18nContext";
 import { getSourceMessageHref } from "@/lib/findings/source-message";
 import type { Locale } from "@/lib/i18n/locales";
+import type { MessageKey } from "@/lib/i18n/translate";
+
+const FIELD_LABEL_KEYS: Record<string, MessageKey> = {
+  title: "findings.fieldLabels.title",
+  target: "findings.fieldLabels.target",
+  category: "findings.fieldLabels.category",
+  severity: "findings.fieldLabels.severity",
+  cvss_score: "findings.fieldLabels.cvss_score",
+  cvss_vector: "findings.fieldLabels.cvss_vector",
+  status: "findings.fieldLabels.status",
+  description: "findings.fieldLabels.description",
+  impact: "findings.fieldLabels.impact",
+  remediation: "findings.fieldLabels.remediation",
+  evidence: "findings.fieldLabels.evidence",
+  evidence_refs: "findings.fieldLabels.evidence_refs",
+  steps_to_reproduce: "findings.fieldLabels.steps_to_reproduce",
+  endpoint: "findings.fieldLabels.endpoint",
+  method: "findings.fieldLabels.method",
+  parameter: "findings.fieldLabels.parameter",
+  confidence: "findings.fieldLabels.confidence",
+  confidence_rationale: "findings.fieldLabels.confidence_rationale",
+  counterevidence: "findings.fieldLabels.counterevidence",
+  severity_change_conditions: "findings.fieldLabels.severity_change_conditions",
+  cwe: "findings.fieldLabels.cwe",
+  cve: "findings.fieldLabels.cve",
+  references: "findings.fieldLabels.references",
+};
 
 const INTL_LOCALES: Record<Locale, string> = {
   uz: "uz-UZ",
@@ -58,7 +85,11 @@ export function FindingHistory({ finding }: { finding: FindingDetailRecord }) {
             <p className="text-xs text-muted-foreground">
               {t("findings.historyChanged")}{" "}
               {revision.changed_fields
-                .map((field) => field.replaceAll("_", " "))
+                .map((field) =>
+                  FIELD_LABEL_KEYS[field]
+                    ? t(FIELD_LABEL_KEYS[field])
+                    : field.replaceAll("_", " "),
+                )
                 .join(", ") || t("findings.historyNoFieldsChanged")}
             </p>
             <p className="text-xs">

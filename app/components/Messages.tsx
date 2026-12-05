@@ -529,11 +529,11 @@ export const Messages = ({
           await onBranchMessage(messageId);
         } catch (error) {
           console.error("Failed to branch message:", error);
-          toast.error(getBranchErrorMessage(error));
+          toast.error(getBranchErrorMessage(error, locale));
         }
       }
     },
-    [onBranchMessage],
+    [locale, onBranchMessage],
   );
 
   const [timelineInstance, setTimelineInstance] =

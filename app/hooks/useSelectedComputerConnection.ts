@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { useGlobalState } from "@/app/contexts/GlobalState";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { isTauriEnvironment } from "./useTauri";
 import { isAgentMode } from "@/lib/utils/mode-helpers";
 import { useInitialConnectionPending } from "./useInitialConnectionPending";
@@ -14,6 +15,7 @@ const getServerEnvironment = () => false;
 
 /** Share connection readiness between the composer and all Agent send paths. */
 export function useSelectedComputerConnection() {
+  const { t } = useI18n();
   const {
     chatMode,
     sandboxPreference,
@@ -50,8 +52,8 @@ export function useSelectedComputerConnection() {
     isAgentMode(chatMode) && sandboxPreference !== "e2b" && !connected;
   const sendDisabledReason = selectedComputerUnavailable
     ? computerConnectionPending
-      ? "Checking your computer connection"
-      : "Reconnect your computer or choose another environment"
+      ? t("chatToasts.checkingComputerConnection")
+      : t("chatToasts.reconnectComputerOrChoose")
     : undefined;
 
   return {

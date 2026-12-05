@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getConvexClient } from "@/lib/db/convex-client";
 import { ArrowRight, Gift } from "lucide-react";
@@ -9,6 +10,12 @@ import {
   getReferralRewardConfig,
   isValidReferralCode,
 } from "@/lib/referrals/config";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  pickLocaleFromAcceptLanguage,
+} from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { workos } from "@/app/api/workos";
 
 export const runtime = "nodejs";
@@ -108,6 +115,15 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
     );
   }
 
+  const [cookieStore, requestHeaders] = await Promise.all([
+    cookies(),
+    headers(),
+  ]);
+  const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(cookieLocale)
+    ? cookieLocale
+    : pickLocaleFromAcceptLanguage(requestHeaders.get("accept-language"));
+
   const authHref = buildAuthHref({
     ...params,
     referral_code: referralCode,
@@ -115,11 +131,19 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
   const bonusUnits = getReferralRewardConfig().referredSignupBonusUnits;
   const bonusHeading =
     bonusUnits > 0
-      ? `Sign up and get ${bonusUnits} extra free request${bonusUnits === 1 ? "" : "s"}`
-      : "Sign up through a referral link";
+      ? translate(
+          locale,
+          bonusUnits === 1
+            ? "signupPage.bonusHeadingOne"
+            : "signupPage.bonusHeadingMany",
+          { count: bonusUnits },
+        )
+      : translate(locale, "signupPage.referralHeading");
   const referralLine = invite.referrerName
-    ? `You're signing up through ${invite.referrerName}'s referral link. Create your account to redeem your starter requests.`
-    : "You're signing up through a custom referral link. Create your account to redeem your starter requests.";
+    ? translate(locale, "signupPage.referralLineNamed", {
+        name: invite.referrerName,
+      })
+    : translate(locale, "signupPage.referralLineGeneric");
 
   return (
     <main className="bg-background text-foreground flex min-h-dvh items-center justify-center px-5 py-10">
@@ -129,7 +153,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
         </div>
 
         <h1 className="text-4xl font-semibold tracking-normal md:text-5xl">
-          Create your account
+          {translate(locale, "signupPage.title")}
         </h1>
 
         <div className="border-border bg-muted/25 mt-8 rounded-2xl border p-6">
@@ -148,38 +172,38 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
 
         <Button asChild size="lg" className="mt-6 h-12 w-full text-base">
           <Link href={authHref}>
-            Continue to sign up
+            {translate(locale, "signupPage.continue")}
             <ArrowRight className="size-4" />
           </Link>
         </Button>
 
         <p className="text-muted-foreground mt-8 text-center text-base">
-          Already have an account?{" "}
+          {translate(locale, "signupPage.alreadyHaveAccount")}{" "}
           <Link
             className="text-foreground underline underline-offset-4"
             href="/login"
           >
-            Log in
+            {translate(locale, "signupPage.logIn")}
           </Link>
         </p>
 
         <p className="text-muted-foreground mx-auto mt-8 max-w-md text-center text-sm leading-relaxed">
-          By continuing, you agree to the{" "}
+          {translate(locale, "signupPage.termsPrefix")}
           <Link
             className="underline underline-offset-4"
             href="/terms-of-service"
           >
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link className="underline underline-offset-4" href="/privacy-policy">
-            Privacy Policy
+            {translate(locale, "signupPage.termsLink")}
           </Link>
-          . Learn how we handle your data on our{" "}
+          {translate(locale, "signupPage.termsAnd")}
+          <Link className="underline underline-offset-4" href="/privacy-policy">
+            {translate(locale, "signupPage.privacyLink")}
+          </Link>
+          {translate(locale, "signupPage.termsLearnPrefix")}
           <Link className="underline underline-offset-4" href="/trust">
-            Security &amp; Trust
-          </Link>{" "}
-          page.
+            {translate(locale, "signupPage.trustLink")}
+          </Link>
+          {translate(locale, "signupPage.termsLearnSuffix")}
         </p>
       </div>
     </main>
