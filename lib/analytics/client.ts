@@ -5,7 +5,6 @@ import { v5 as uuidv5 } from "uuid";
 import {
   PAID_FUNNEL_EVENTS,
   UPGRADE_CTA_IMPRESSION_DEDUPE,
-  createCheckoutAttemptId,
   paidFunnelProperties,
   upgradeCtaImpressionInsertId,
 } from "@/lib/analytics/paid-funnel";
@@ -390,44 +389,6 @@ export function captureUpgradeCtaClick(properties: CtaAnalyticsProperties) {
     PAID_FUNNEL_EVENTS.upgradeCtaClicked,
     paidFunnelProperties(properties),
   );
-}
-
-export function captureAddCreditCtaImpression(
-  properties: CtaAnalyticsProperties,
-) {
-  return captureAuthenticatedEvent(
-    PAID_FUNNEL_EVENTS.addCreditCtaImpressed,
-    paidFunnelProperties(properties),
-  );
-}
-
-export function captureAddCreditCtaClick(properties: CtaAnalyticsProperties) {
-  return captureAuthenticatedEvent(
-    PAID_FUNNEL_EVENTS.addCreditCtaClicked,
-    paidFunnelProperties(properties),
-  );
-}
-
-export function capturePaidDailyFreeAllowanceImpression(
-  properties: CtaAnalyticsProperties,
-) {
-  return captureAuthenticatedEvent(
-    PAID_FUNNEL_EVENTS.paidDailyFreeAllowanceImpressed,
-    paidFunnelProperties(properties),
-  );
-}
-
-export function capturePaidDailyFreeAllowanceClick(
-  properties: CtaAnalyticsProperties,
-) {
-  return captureAuthenticatedEvent(
-    PAID_FUNNEL_EVENTS.paidDailyFreeAllowanceClicked,
-    paidFunnelProperties(properties),
-  );
-}
-
-export function newCheckoutAttemptId() {
-  return createCheckoutAttemptId();
 }
 
 export function getPostHogRequestHeaders(): HeadersInit {

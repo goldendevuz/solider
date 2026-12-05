@@ -97,24 +97,6 @@ describe("suspensions", () => {
     }
   });
 
-  it("blocks billing transactions while any suspension is active", async () => {
-    mockQuery.mockResolvedValueOnce({
-      user_id: "user_123",
-      status: "active",
-      category: "dispute_billing_hold",
-      source: "stripe",
-      source_id: "dp_123",
-    } as never);
-    const { assertUserCanStartBillingTransaction } =
-      await import("../suspensions");
-
-    await expect(
-      assertUserCanStartBillingTransaction("user_123"),
-    ).rejects.toThrow(
-      "Billing is disabled while this account has an active payment dispute or fraud hold.",
-    );
-  });
-
   it("blocks chat-history access for fraudulent disputes", async () => {
     const { assertUserCanAccessChatHistory } = await import("../suspensions");
 
@@ -261,11 +243,10 @@ describe("web suspension-gate transport recovery", () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
-  it("keeps worker, billing, and history checks at their existing read budgets", async () => {
+  it("keeps worker and history checks at their existing read budgets", async () => {
     const guards = await import("../suspensions");
     for (const guard of [
       guards.assertUserCanMakeCostIncurringRequest,
-      guards.assertUserCanStartBillingTransaction,
       guards.assertUserCanAccessChatHistory,
     ]) {
       mockQuery.mockReset();
