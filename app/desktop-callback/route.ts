@@ -69,6 +69,7 @@ function renderErrorPage(
 <html lang="${locale}">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${safeTitle}</title>
   <style>
     body {
@@ -82,10 +83,10 @@ function renderErrorPage(
       background: #0a0a0a;
       color: #fff;
     }
-    .container { text-align: center; max-width: 400px; padding: 2rem; }
-    h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #ef4444; }
-    p { color: #888; margin-bottom: 2rem; line-height: 1.6; }
-    .buttons { display: flex; gap: 1rem; justify-content: center; }
+    .container { text-align: center; width: 100%; max-width: 400px; padding: 1.5rem; box-sizing: border-box; }
+    h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #ef4444; overflow-wrap: break-word; }
+    p { color: #888; margin-bottom: 2rem; line-height: 1.6; overflow-wrap: anywhere; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
     button {
       padding: 0.75rem 1.5rem;
       background: #22c55e;

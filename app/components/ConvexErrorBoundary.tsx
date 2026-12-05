@@ -39,12 +39,12 @@ function ConvexErrorFallback({
               ? t("convexBoundary.accountSuspended")
               : t("convexBoundary.somethingWrong")}
           </h1>
-          <p className="text-muted-foreground mb-6">
+          <p className="text-muted-foreground mb-6 break-words [overflow-wrap:anywhere]">
             {isSuspended
               ? localizedErrorMessage || t("convexBoundary.suspendedBody")
               : t("convexBoundary.unexpectedFallback")}
           </p>
-          <div className="flex gap-3 justify-center">
+          <div className="flex flex-wrap gap-3 justify-center">
             {isSuspended ? (
               <a
                 href={ISSUES_URL}

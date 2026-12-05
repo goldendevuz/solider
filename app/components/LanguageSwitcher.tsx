@@ -11,7 +11,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <div
       role="group"
       aria-label={t("common.language")}
-      className={`inline-flex items-center rounded-lg border border-border p-0.5 text-xs ${className ?? ""}`}
+      className={`inline-flex max-w-full flex-wrap items-center rounded-lg border border-border p-0.5 text-xs ${className ?? ""}`}
     >
       {LOCALES.map((code) => (
         <button

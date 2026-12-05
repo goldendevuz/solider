@@ -17,12 +17,12 @@ const AccountTab = () => {
         {t("settings.accountHint")}
       </p>
 
-      <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="font-medium">{t("settings.language")}</div>
         <LanguageSwitcher />
       </div>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="font-medium">{t("settings.deleteAccount")}</div>
         <Button
           data-testid="delete-account-button"
