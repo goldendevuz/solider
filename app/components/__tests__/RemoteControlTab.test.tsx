@@ -1,6 +1,11 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const rt = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
 
 type MockConnection = {
   connectionId: string;
@@ -108,10 +113,10 @@ describe("RemoteControlTab", () => {
     const { rerender } = render(<RemoteControlTab />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Connect another machine" }),
+      screen.getByRole("button", { name: rt("remoteControl.connectAnother") }),
     );
     expect(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     ).toBeInTheDocument();
 
     mockConnections = [remoteConnection, secondRemoteConnection];
@@ -119,11 +124,13 @@ describe("RemoteControlTab", () => {
 
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Connect another machine" }),
+        screen.getByRole("button", {
+          name: rt("remoteControl.connectAnother"),
+        }),
       ).toBeInTheDocument(),
     );
     expect(
-      screen.queryByRole("button", { name: "Copy connect command" }),
+      screen.queryByRole("button", { name: rt("remoteControl.copyAria") }),
     ).not.toBeInTheDocument();
   });
 
@@ -137,7 +144,9 @@ describe("RemoteControlTab", () => {
     await waitFor(() => {
       expect(screen.getByText("devbox")).toBeInTheDocument();
     });
-    expect(screen.queryByText("Quick Start")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(rt("remoteControl.quickStart")),
+    ).not.toBeInTheDocument();
   });
 
   it("shows a desktop bridge as an active connection", () => {
@@ -146,26 +155,34 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     expect(screen.getByText("bobbys-mac")).toBeInTheDocument();
-    expect(screen.getByText("Desktop app connected")).toBeInTheDocument();
-    expect(screen.queryByText("No active connections")).not.toBeInTheDocument();
+    expect(
+      screen.getByText(rt("remoteControl.desktopConnected")),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(rt("remoteControl.noConnections")),
+    ).not.toBeInTheDocument();
   });
 
   it("replaces setup with a connect-another action when already connected", () => {
     mockConnections = [remoteConnection];
     render(<RemoteControlTab />);
 
-    expect(screen.queryByText("Quick Start")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Copy connect command" }),
+      screen.queryByText(rt("remoteControl.quickStart")),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: rt("remoteControl.copyAria") }),
     ).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Connect another machine" }),
+      screen.getByRole("button", { name: rt("remoteControl.connectAnother") }),
     );
 
-    expect(screen.getByText("Connect Another Machine")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByText(rt("remoteControl.connectAnotherHeading")),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     ).toBeInTheDocument();
   });
 
@@ -173,10 +190,12 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     expect(screen.getByText(/--token <token>/)).toBeInTheDocument();
-    expect(screen.getByText("Copy command")).toBeInTheDocument();
+    expect(
+      screen.getByText(rt("remoteControl.copyCommand")),
+    ).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     );
 
     await waitFor(() => {
@@ -185,12 +204,10 @@ describe("RemoteControlTab", () => {
       );
     });
     expect(mockGetToken).toHaveBeenCalledTimes(1);
-    expect(toast.success).toHaveBeenCalledWith(
-      "Connect command copied. Paste it into your terminal.",
-    );
+    expect(toast.success).toHaveBeenCalledWith(rt("remoteControl.copiedToast"));
     expect(
-      screen.getByRole("button", { name: "Connect command copied" }),
-    ).toHaveTextContent("Copied");
+      screen.getByRole("button", { name: rt("remoteControl.copiedAria") }),
+    ).toHaveTextContent(rt("remoteControl.copied"));
     expect(screen.queryByText(/test-token/)).not.toBeInTheDocument();
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -199,7 +216,7 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     const copyButton = screen.getByRole("button", {
-      name: "Copy connect command",
+      name: rt("remoteControl.copyAria"),
     });
     fireEvent.click(copyButton);
     await waitFor(() => expect(mockWriteText).toHaveBeenCalledTimes(1));
@@ -224,13 +241,13 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     const copyButton = screen.getByRole("button", {
-      name: "Copy connect command",
+      name: rt("remoteControl.copyAria"),
     });
     fireEvent.click(copyButton);
 
     expect(copyButton).toBeDisabled();
     expect(
-      screen.getByText("Preparing connect command..."),
+      screen.getByText(rt("remoteControl.preparingDesc")),
     ).toBeInTheDocument();
 
     resolveToken?.({ token: "test-token" });
@@ -241,16 +258,16 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     );
     const resetButton = await screen.findByRole("button", {
-      name: "Reset token",
+      name: rt("remoteControl.resetToken"),
     });
     fireEvent.click(resetButton);
 
     await waitFor(() => expect(mockRegenerateToken).toHaveBeenCalledTimes(1));
     expect(toast.success).toHaveBeenLastCalledWith(
-      "Access token reset. Existing connections were stopped.",
+      rt("remoteControl.tokenResetToast"),
     );
   });
 
@@ -258,10 +275,10 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     );
     const resetButton = await screen.findByRole("button", {
-      name: "Reset token",
+      name: rt("remoteControl.resetToken"),
     });
 
     let resolveClipboard: (() => void) | undefined;
@@ -272,7 +289,7 @@ describe("RemoteControlTab", () => {
         }),
     );
     const copyButton = screen.getByRole("button", {
-      name: "Connect command copied",
+      name: rt("remoteControl.copiedAria"),
     });
     fireEvent.click(copyButton);
 
@@ -291,7 +308,7 @@ describe("RemoteControlTab", () => {
     fireEvent.click(resetButton);
 
     expect(copyButton).toBeDisabled();
-    expect(resetButton).toHaveTextContent("Resetting...");
+    expect(resetButton).toHaveTextContent(rt("remoteControl.resetting"));
     await waitFor(() => expect(mockRegenerateToken).toHaveBeenCalledTimes(1));
     resolveReset?.({ token: "regenerated-token" });
     await waitFor(() => expect(copyButton).toBeEnabled());
@@ -304,12 +321,12 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     );
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(
-        "Failed to copy connect command",
+        rt("remoteControl.copyFailedToast"),
       );
     });
     expect(toast.success).not.toHaveBeenCalled();
@@ -320,12 +337,12 @@ describe("RemoteControlTab", () => {
     render(<RemoteControlTab />);
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Copy connect command" }),
+      screen.getByRole("button", { name: rt("remoteControl.copyAria") }),
     );
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(
-        "Failed to copy connect command",
+        rt("remoteControl.copyFailedToast"),
       );
     });
     expect(mockWriteText).not.toHaveBeenCalled();

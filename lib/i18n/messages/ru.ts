@@ -2035,4 +2035,172 @@ export const ru: Messages = {
       },
     },
   },
+  remoteControl: {
+    title: "Удалённое управление",
+    learnMore: "Подробнее",
+    connections: "Подключения",
+    desktopConnected: "Приложение Desktop подключено",
+    remoteConnected: "Удалённое управление подключено",
+    connectAnother: "Подключить ещё один компьютер",
+    noConnections: "Нет активных подключений",
+    connectBelow: "Подключитесь с помощью команды ниже",
+    connectAnotherHeading: "Подключить ещё один компьютер",
+    quickStart: "Быстрый старт",
+    preparingAria: "Подготовка команды подключения",
+    copiedAria: "Команда подключения скопирована",
+    copyAria: "Скопировать команду подключения",
+    preparing: "Подготовка...",
+    copied: "Скопировано",
+    copyCommand: "Скопировать команду",
+    preparingDesc: "Подготовка команды подключения...",
+    tokenIncludedDesc: "Секретный токен добавляется автоматически при копировании.",
+    pasteRunHint:
+      "Вставьте и выполните в терминале, чтобы подключить этот компьютер.",
+    resetting: "Сброс...",
+    resetToken: "Сбросить токен",
+    securityLabel: "Безопасность:",
+    securityNotice:
+      "Команды выполняются напрямую в вашей ОС. Остановите в любой момент через Ctrl+C.",
+    copiedToast: "Команда подключения скопирована. Вставьте её в терминал.",
+    copyFailedToast: "Не удалось скопировать команду подключения",
+    tokenResetToast:
+      "Токен доступа сброшен. Существующие подключения остановлены.",
+    tokenResetFailedToast: "Не удалось сбросить токен доступа",
+  },
+  desktopActivation: {
+    triggerAria: "Настроить Solider Desktop для режима Agent",
+    triggerTitle: "Настроить Solider Desktop",
+    useYourComputer: "Используйте свой компьютер",
+    useYourComputerDesc:
+      "Позвольте Agent работать с файлами и терминалом на вашем компьютере.",
+    mobileDownloadHintPrefix: "Используйте компьютер для загрузки",
+    mobileDownloadHintSuffix: "для macOS, Windows или Linux.",
+    downloadPrefix: "Скачать",
+    cloudComputer: "Облачный компьютер",
+    cloudComputerDesc:
+      "Всегда доступная среда для Agent без локальной настройки.",
+    upgradeCloudAgent: "Перейти на Cloud Agent",
+  },
+  chatToasts: {
+    taskNotFoundTitle: "Задача не найдена",
+    taskNotFoundDesc:
+      "Эта задача не существует или у вас нет прав на её просмотр.",
+    loadingTask: "Загрузка задачи…",
+    cloudTimeout:
+      "Время ожидания облачного подключения истекло. Рабочая среда сохранена. Попробуйте отправить сообщение снова чуть позже.",
+    editMessageFailed: "Не удалось изменить сообщение. Попробуйте снова.",
+    queueFullTitle: "Очередь заполнена",
+    queueFullDesc:
+      "Дождитесь отправки сообщений из очереди, прежде чем добавлять новые.",
+    referralBonusTitle: "Реферальный бонус добавлен",
+    referralBonusDescOne: "Вы получили {count} дополнительный бесплатный запрос.",
+    referralBonusDescMany: "Вы получили {count} дополнительных бесплатных запросов.",
+    referralRewardTitle: "Реферальная награда добавлена",
+    referralRewardFreeDesc:
+      "Вы получили {amount} в кредитах использования. Они применятся после перехода на платный тариф.",
+    referralRewardPaidDesc:
+      "Вы получили {amount} в дополнительных кредитах использования.",
+    localMachineConnectedAgent:
+      "Локальный компьютер подключён и выбран. Переключено в режим Agent.",
+    localMachineConnected: "Локальный компьютер подключён и выбран.",
+    desktopSandboxConnectFailed: "Не удалось подключить песочницу Desktop.",
+    desktopSandboxConnectFailedDesc:
+      "Повторите локальное подключение, чтобы использовать режим Agent.",
+    stopLocalFailed:
+      "Не удалось остановить локальную команду. Попробуйте нажать «Стоп» ещё раз.",
+    stopWaitingTitle: "Остановка ожидает подключения",
+    stopWaitingDesc:
+      "Отмена будет повторена автоматически. Не закрывайте приложение.",
+    agentRunChangedTitle: "Запуск Agent изменился",
+    agentRunChangedDesc:
+      "Переподключение к текущему запуску вместо его отмены.",
+    reconnectAgentFailed: "Не удалось переподключиться к текущему запуску Agent.",
+    restartAgentFailed:
+      "Не удалось перезапустить Agent. Пожалуйста, попробуйте снова.",
+    offlineTitle: "Вы офлайн",
+    offlineDesc: "Черновик сохранён. Восстановите соединение перед отправкой.",
+    localAttachmentUnavailableTitle: "Локальное вложение недоступно",
+    localAttachmentUnavailableDesc:
+      "Откройте этот черновик на устройстве Desktop, где был создан файл, или удалите вложение перед отправкой.",
+    pastedTextUnavailableAskTitle: "Вставленный текст недоступен в режиме Ask",
+    pastedTextUnavailableAskDesc:
+      "Переключитесь в режим Agent, покажите его в поле ввода или удалите вложение.",
+    cannotSendFilesModeTitle: "Нельзя отправить файлы в этом режиме",
+    cannotSendFilesModeDesc:
+      "Допускается максимум {limit} файлов. Удалите часть файлов или переключите режим.",
+    localAttachmentsDesktopOnlyTitle:
+      "Локальные вложения требуют режима Desktop Agent",
+    localAttachmentsDesktopOnlyDesc:
+      "Вернитесь в режим Agent с песочницей Desktop или прикрепите файл заново для загрузки.",
+    steerAgentFailed: "Не удалось скорректировать запуск Agent. Попробуйте снова.",
+    cannotSendFilesAskTitle: "Нельзя отправить файлы в режиме Ask",
+    cannotSendFilesAskDesc:
+      "Файлы превышают лимит токенов режима Ask ({tokens}/{maxTokens} токенов). Совет: переключитесь в режим Agent или удалите крупные файлы.",
+    messageTooLongTitle: "Сообщение слишком длинное",
+    messageTooLongDesc:
+      "Ваше сообщение слишком велико ({tokens} токенов). Пожалуйста, сократите его.",
+    messageTooLongWithFilesDesc:
+      "Ваше сообщение слишком велико ({tokens} токенов). Сократите его или удалите часть файлов.",
+    stopAgentFailed: "Не удалось остановить запуск Agent. Попробуйте снова.",
+    resumeFailed:
+      "Не удалось возобновить. Сохранённый прогресс по-прежнему доступен.",
+    checkSavedRequestFailed:
+      "Не удалось проверить сохранённый запрос. Повторите попытку.",
+    onlyLatestEditable:
+      "Редактировать можно только последнее сообщение пользователя.",
+    partialSaveWarning:
+      "Часть последнего вывода не удалось сохранить. Возобновление с последнего сохранённого состояния.",
+    queuedSendFailed:
+      "Не удалось отправить сообщение из очереди. Попробуйте снова.",
+    feedbackUnavailable: "Это сообщение больше недоступно.",
+    feedbackThanks: "Спасибо за ваш отзыв!",
+    feedbackSaveFailed: "Не удалось сохранить отзыв",
+    feedbackSaveFailedRetry:
+      "Не удалось сохранить отзыв. Пожалуйста, попробуйте снова.",
+    feedbackDetailsFailed: "Не удалось сохранить подробности отзыва",
+    feedbackDetailsFailedRetry:
+      "Не удалось сохранить подробности отзыва. Пожалуйста, попробуйте снова.",
+    uploadsRemaining:
+      "У вас осталось {remaining} загрузок файлов. Сброс через {time}.",
+    maxFilesAllowed:
+      "Допускается максимум {limit} файлов. Удалите часть файлов перед добавлением новых.",
+    truncatedFilesAdded:
+      "Добавлено только {count} файлов. Допускается максимум {limit} файлов.",
+    invalidFilesList: "Некоторые файлы недопустимы:\n{files}",
+    fileExceedsTokenLimit:
+      "{name} превышает лимит токенов ({tokens}/{maxTokens} токенов). Совет: переключитесь в режим Agent для загрузки крупных файлов.",
+    localFallbackAdded:
+      "{name} добавлен для доступа в Desktop Agent. Облачный предпросмотр временно ограничен.",
+    uploadFailed: "Ошибка загрузки",
+    uploadInterrupted:
+      "Загрузка прервана. Удалите и прикрепите файл заново.",
+    removingFile: "Удаление файла…",
+    removePastedAttachmentFailed:
+      "Не удалось удалить вложение со вставленным текстом",
+    deleteFileFailed: "Не удалось удалить файл из хранилища",
+    savePastedLocalFailed: "Не удалось сохранить вставленный текст локально",
+    openFilePickerFailed: "Не удалось открыть выбор файлов",
+    pastedAdded: "Вставленный текст добавлен как вложение",
+    noReadablePaste: "Вставленный фрагмент не содержит читаемого текста.",
+    moveUndone: "Перемещение отменено",
+    undoMoveFailed: "Не удалось отменить перемещение",
+    removedFromProject: "Удалено из проекта",
+    movedToProject: "Перемещено в {name}",
+    alreadyInTasks: "Уже в разделе «Задачи»",
+    alreadyInProject: "Уже в проекте {name}",
+    moveTaskFailed: "Не удалось переместить задачу",
+    undo: "Отменить",
+    tryAgain: "Пожалуйста, попробуйте снова.",
+    migrationComplete: "Перенос завершён. Обновляем ваш аккаунт...",
+    migrationFailed: "Ошибка переноса",
+    migrationUnexpectedError: "Во время переноса произошла непредвиденная ошибка",
+    updateDesktopTitle: "Обновите Solider Desktop для входа",
+    updateDesktopDesc:
+      "В этой версии отсутствует защищённый мост входа. Открываем загрузку последней версии в браузере.",
+    openFolderPickerFailed: "Не удалось открыть выбор папки",
+    readLocalMetaFailed: "Не удалось прочитать метаданные локального файла",
+    readLocalFileFailed: "Не удалось прочитать локальный файл",
+    readPastedLocalFailed: "Не удалось прочитать вложение со вставленным текстом",
+    fileNotFound: "Файл не найден",
+  },
 };

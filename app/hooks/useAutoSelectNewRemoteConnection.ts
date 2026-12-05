@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 import type { SetSandboxPreference } from "./useSandboxPreference";
 import {
   connectionMatchesPreference,
@@ -122,6 +123,7 @@ export function useAutoSelectNewRemoteConnection({
   selectedModel,
   setSelectedModel,
 }: UseAutoSelectNewRemoteConnectionArgs) {
+  const { t } = useI18n();
   const pendingReconnectRef = useRef<RemoteConnectionSelectionRequest | null>(
     null,
   );
@@ -205,11 +207,9 @@ export function useAutoSelectNewRemoteConnection({
 
       if (chatMode !== "agent") {
         setChatMode("agent");
-        toast.success(
-          "Local machine connected and selected. Switched to Agent mode.",
-        );
+        toast.success(t("chatToasts.localMachineConnectedAgent"));
       } else {
-        toast.success("Local machine connected and selected.");
+        toast.success(t("chatToasts.localMachineConnected"));
       }
     },
     [
@@ -223,6 +223,7 @@ export function useAutoSelectNewRemoteConnection({
       setSandboxPreference,
       setSelectedModel,
       subscription,
+      t,
       freeSubscriptionResolved,
     ],
   );

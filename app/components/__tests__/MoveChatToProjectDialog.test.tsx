@@ -79,9 +79,16 @@ describe("MoveChatToProjectDialog", () => {
       });
     });
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(mockToast.success).toHaveBeenCalledWith("Moved to Acme target", {
-      action: expect.objectContaining({ label: "Undo" }),
-    });
+    expect(mockToast.success).toHaveBeenCalledWith(
+      translate(DEFAULT_LOCALE, "chatToasts.movedToProject", {
+        name: "Acme target",
+      }),
+      {
+        action: expect.objectContaining({
+          label: translate(DEFAULT_LOCALE, "chatToasts.undo"),
+        }),
+      },
+    );
   });
 
   it("removes a task from its project and can undo", async () => {
@@ -109,7 +116,8 @@ describe("MoveChatToProjectDialog", () => {
       });
     });
     const successOptions = mockToast.success.mock.calls.find(
-      ([message]) => message === "Removed from project",
+      ([message]) =>
+        message === translate(DEFAULT_LOCALE, "chatToasts.removedFromProject"),
     )?.[1] as { action?: { onClick?: () => void } } | undefined;
     act(() => successOptions?.action?.onClick?.());
 
@@ -118,7 +126,9 @@ describe("MoveChatToProjectDialog", () => {
         chatId: "chat-1",
         projectId: "project-1",
       });
-      expect(mockToast.success).toHaveBeenCalledWith("Move undone");
+      expect(mockToast.success).toHaveBeenCalledWith(
+        translate(DEFAULT_LOCALE, "chatToasts.moveUndone"),
+      );
     });
   });
 
@@ -135,13 +145,18 @@ describe("MoveChatToProjectDialog", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Acme target" }));
+    const movedToAcme = translate(DEFAULT_LOCALE, "chatToasts.movedToProject", {
+      name: "Acme target",
+    });
     await waitFor(() => {
-      expect(mockToast.success).toHaveBeenCalledWith("Moved to Acme target", {
-        action: expect.objectContaining({ label: "Undo" }),
+      expect(mockToast.success).toHaveBeenCalledWith(movedToAcme, {
+        action: expect.objectContaining({
+          label: translate(DEFAULT_LOCALE, "chatToasts.undo"),
+        }),
       });
     });
     const undo = mockToast.success.mock.calls.find(
-      ([message]) => message === "Moved to Acme target",
+      ([message]) => message === movedToAcme,
     )?.[1]?.action?.onClick as (() => void) | undefined;
     expect(undo).toBeDefined();
 
@@ -182,7 +197,11 @@ describe("MoveChatToProjectDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "Acme target" }));
 
     await waitFor(() => {
-      expect(mockToast.info).toHaveBeenCalledWith("Already in Acme target");
+      expect(mockToast.info).toHaveBeenCalledWith(
+        translate(DEFAULT_LOCALE, "chatToasts.alreadyInProject", {
+          name: "Acme target",
+        }),
+      );
     });
     expect(mockToast.success).not.toHaveBeenCalled();
   });
@@ -204,9 +223,12 @@ describe("MoveChatToProjectDialog", () => {
       fireEvent.click(screen.getByRole("button", { name: "Acme target" }));
 
       await waitFor(() => {
-        expect(mockToast.error).toHaveBeenCalledWith("Failed to move task", {
-          description: "Move failed",
-        });
+        expect(mockToast.error).toHaveBeenCalledWith(
+          translate(DEFAULT_LOCALE, "chatToasts.moveTaskFailed"),
+          {
+            description: "Move failed",
+          },
+        );
       });
       expect(onOpenChange).not.toHaveBeenCalled();
       expect(mockToast.success).not.toHaveBeenCalled();

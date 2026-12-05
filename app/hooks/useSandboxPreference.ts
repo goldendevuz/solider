@@ -14,6 +14,14 @@ import {
 import { isEnvironmentPreference } from "@/lib/sandbox/environment";
 import { isUnauthenticatedConvexError } from "@/lib/auth/expected-auth-errors";
 import { DesktopRelayTelemetry } from "@/lib/analytics/desktop-relay";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const getDocumentLocale = () => {
+  if (typeof document === "undefined") return DEFAULT_LOCALE;
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+};
 
 export type DesktopBridgeStatus =
   "idle" | "connecting" | "connected" | "failed";
@@ -454,8 +462,12 @@ export function useSandboxPreference(
         }
         console.error("[DesktopSandboxBridge] Failed to start:", error);
         publishBridgeState(false, "failed");
-        toast.error("Desktop sandbox failed to connect.", {
-          description: "Retry the local connection to use Agent mode.",
+        const locale = getDocumentLocale();
+        toast.error(translate(locale, "chatToasts.desktopSandboxConnectFailed"), {
+          description: translate(
+            locale,
+            "chatToasts.desktopSandboxConnectFailedDesc",
+          ),
         });
       }
     }

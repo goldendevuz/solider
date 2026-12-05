@@ -2,6 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import {
   DESKTOP_UPDATE_URL,
   navigateToAuth,
@@ -80,9 +82,9 @@ describe("navigateToAuth", () => {
     await navigateToAuth("/login");
 
     expect(mockToastError).toHaveBeenCalledWith(
-      "Update Solider Desktop to sign in",
+      translate(DEFAULT_LOCALE, "chatToasts.updateDesktopTitle"),
       expect.objectContaining({
-        description: expect.stringContaining("secure sign-in bridge"),
+        description: translate(DEFAULT_LOCALE, "chatToasts.updateDesktopDesc"),
       }),
     );
     expect(mockOpenUrl).toHaveBeenCalledTimes(1);

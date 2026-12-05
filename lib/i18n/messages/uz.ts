@@ -2043,4 +2043,171 @@ export const uz: Messages = {
       },
     },
   },
+  remoteControl: {
+    title: "Masofaviy boshqaruv",
+    learnMore: "Batafsil",
+    connections: "Ulanishlar",
+    desktopConnected: "Desktop ilova ulangan",
+    remoteConnected: "Masofaviy boshqaruv ulangan",
+    connectAnother: "Boshqa kompyuter ulash",
+    noConnections: "Faol ulanishlar yo‘q",
+    connectBelow: "Quyidagi buyruq orqali ulang",
+    connectAnotherHeading: "Boshqa kompyuter ulash",
+    quickStart: "Tez boshlash",
+    preparingAria: "Ulash buyrug‘i tayyorlanmoqda",
+    copiedAria: "Ulash buyrug‘i nusxalandi",
+    copyAria: "Ulash buyrug‘ini nusxalash",
+    preparing: "Tayyorlanmoqda...",
+    copied: "Nusxalandi",
+    copyCommand: "Buyruqni nusxalash",
+    preparingDesc: "Ulash buyrug‘i tayyorlanmoqda...",
+    tokenIncludedDesc: "Nusxalanganda maxfiy token avtomatik qo‘shiladi.",
+    pasteRunHint:
+      "Bu kompyuterni ulash uchun terminalga qo‘yib ishga tushiring.",
+    resetting: "Qayta tiklanmoqda...",
+    resetToken: "Tokenni yangilash",
+    securityLabel: "Xavfsizlik:",
+    securityNotice:
+      "Buyruqlar bevosita OT’da bajariladi. Istalgan vaqt Ctrl+C bilan to‘xtating.",
+    copiedToast: "Ulash buyrug‘i nusxalandi. Uni terminalga qo‘ying.",
+    copyFailedToast: "Ulash buyrug‘ini nusxalab bo‘lmadi",
+    tokenResetToast: "Kirish tokeni yangilandi. Mavjud ulanishlar to‘xtatildi.",
+    tokenResetFailedToast: "Kirish tokenini yangilab bo‘lmadi",
+  },
+  desktopActivation: {
+    triggerAria: "Agent rejimi uchun Solider Desktop’ni sozlash",
+    triggerTitle: "Solider Desktop’ni sozlash",
+    useYourComputer: "Kompyuteringizdan foydalaning",
+    useYourComputerDesc:
+      "Agent kompyuteringizdagi fayllar va terminal vositalari bilan ishlashiga ruxsat bering.",
+    mobileDownloadHintPrefix: "Kompyuterdan foydalanib",
+    mobileDownloadHintSuffix:
+      "ilovasini macOS, Windows yoki Linux uchun yuklab oling.",
+    downloadPrefix: "Yuklab olish:",
+    cloudComputer: "Bulutli kompyuter",
+    cloudComputerDesc:
+      "Mahalliy sozlashsiz, Agent uchun doim tayyor ish muhiti.",
+    upgradeCloudAgent: "Bulutli Agent uchun yangilash",
+  },
+  chatToasts: {
+    taskNotFoundTitle: "Vazifa topilmadi",
+    taskNotFoundDesc:
+      "Bu vazifa mavjud emas yoki uni ko‘rish uchun ruxsatingiz yo‘q.",
+    loadingTask: "Vazifa yuklanmoqda…",
+    cloudTimeout:
+      "Bulut ulanishi vaqti tugadi. Ish muhitingiz saqlandi. Birozdan so‘ng xabaringizni qayta yuborib ko‘ring.",
+    editMessageFailed: "Xabarni tahrirlab bo‘lmadi. Qayta urinib ko‘ring.",
+    queueFullTitle: "Navbat to‘la",
+    queueFullDesc:
+      "Yana qo‘shishdan oldin navbatdagi xabarlar yuborilishini kuting.",
+    referralBonusTitle: "Tavsiya bonusi qo‘shildi",
+    referralBonusDescOne: "Sizga {count} ta qo‘shimcha bepul so‘rov berildi.",
+    referralBonusDescMany: "Sizga {count} ta qo‘shimcha bepul so‘rov berildi.",
+    referralRewardTitle: "Tavsiya mukofoti qo‘shildi",
+    referralRewardFreeDesc:
+      "Siz {amount} foydalanish krediti oldingiz. U tarif yangilangach qo‘llanadi.",
+    referralRewardPaidDesc:
+      "Siz {amount} qo‘shimcha foydalanish krediti oldingiz.",
+    localMachineConnectedAgent:
+      "Mahalliy kompyuter ulandi va tanlandi. Agent rejimiga o‘tkazildi.",
+    localMachineConnected: "Mahalliy kompyuter ulandi va tanlandi.",
+    desktopSandboxConnectFailed: "Desktop sandbox ulana olmadi.",
+    desktopSandboxConnectFailedDesc:
+      "Agent rejimidan foydalanish uchun mahalliy ulanishni qayta urinib ko‘ring.",
+    stopLocalFailed:
+      "Mahalliy buyruqni to‘xtatib bo‘lmadi. To‘xtatishni qayta bosing.",
+    stopWaitingTitle: "To‘xtatish ulanishni kutmoqda",
+    stopWaitingDesc:
+      "Bekor qilish avtomatik qayta uriniladi. Ilovani ochiq tuting.",
+    agentRunChangedTitle: "Agent jarayoni o‘zgardi",
+    agentRunChangedDesc:
+      "Bekor qilish o‘rniga joriy jarayonga qayta ulanilmoqda.",
+    reconnectAgentFailed: "Joriy Agent jarayoniga qayta ulanib bo‘lmadi.",
+    restartAgentFailed:
+      "Agent jarayonini qayta boshlab bo‘lmadi. Qayta urinib ko‘ring.",
+    offlineTitle: "Siz oflaynsiz",
+    offlineDesc: "Qoralamangiz saqlandi. Yuborishdan oldin tarmoqqa ulaning.",
+    localAttachmentUnavailableTitle: "Mahalliy biriktirma mavjud emas",
+    localAttachmentUnavailableDesc:
+      "Ushbu qoralamani fayl yaratilgan Desktop qurilmada oching yoki yuborishdan oldin biriktirmani olib tashlang.",
+    pastedTextUnavailableAskTitle: "Qo‘yilgan matn Ask rejimida mavjud emas",
+    pastedTextUnavailableAskDesc:
+      "Agent rejimiga o‘ting, matn maydonida ko‘rsating yoki biriktirmani olib tashlang.",
+    cannotSendFilesModeTitle: "Bu rejimda fayl yuborib bo‘lmaydi",
+    cannotSendFilesModeDesc:
+      "Maksimum {limit} ta faylga ruxsat etiladi. Ayrim fayllarni olib tashlang yoki rejimni almashtiring.",
+    localAttachmentsDesktopOnlyTitle:
+      "Mahalliy biriktirmalar Desktop Agent rejimini talab qiladi",
+    localAttachmentsDesktopOnlyDesc:
+      "Desktop sandbox bilan Agent rejimiga qayting yoki faylni qayta yuklang.",
+    steerAgentFailed:
+      "Agent jarayonini boshqarib bo‘lmadi. Qayta urinib ko‘ring.",
+    cannotSendFilesAskTitle: "Ask rejimida fayl yuborib bo‘lmaydi",
+    cannotSendFilesAskDesc:
+      "Fayllar Ask rejimi token limitidan oshdi ({tokens}/{maxTokens} token). Maslahat: Agent rejimiga o‘ting yoki katta fayllarni olib tashlang.",
+    messageTooLongTitle: "Xabar juda uzun",
+    messageTooLongDesc:
+      "Xabaringiz juda katta ({tokens} token). Iltimos, uni qisqartiring.",
+    messageTooLongWithFilesDesc:
+      "Xabaringiz juda katta ({tokens} token). Iltimos, uni qisqartiring yoki ayrim fayllarni olib tashlang.",
+    stopAgentFailed:
+      "Agent jarayonini to‘xtatib bo‘lmadi. Qayta urinib ko‘ring.",
+    resumeFailed: "Davom ettirib bo‘lmadi. Saqlangan jarayon hali mavjud.",
+    checkSavedRequestFailed:
+      "Saqlangan so‘rovni tekshirib bo‘lmadi. Qayta urinib ko‘ring.",
+    onlyLatestEditable: "Faqat oxirgi foydalanuvchi xabarini tahrirlash mumkin.",
+    partialSaveWarning:
+      "Ayrim oxirgi chiqishlar saqlanmadi. Oxirgi saqlangan joydan davom ettirilmoqda.",
+    queuedSendFailed:
+      "Navbatdagi xabarni yuborib bo‘lmadi. Qayta urinib ko‘ring.",
+    feedbackUnavailable: "Bu xabar endi mavjud emas.",
+    feedbackThanks: "Fikringiz uchun rahmat!",
+    feedbackSaveFailed: "Fikrni saqlab bo‘lmadi",
+    feedbackSaveFailedRetry: "Fikrni saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    feedbackDetailsFailed: "Fikr tafsilotlarini saqlab bo‘lmadi",
+    feedbackDetailsFailedRetry:
+      "Fikr tafsilotlarini saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    uploadsRemaining:
+      "Sizda {remaining} ta fayl yuklash qoldi. {time} dan keyin yangilanadi.",
+    maxFilesAllowed:
+      "Maksimum {limit} ta faylga ruxsat etiladi. Yana qo‘shishdan oldin ayrimlarini olib tashlang.",
+    truncatedFilesAdded:
+      "Faqat {count} ta fayl qo‘shildi. Maksimum {limit} ta faylga ruxsat etiladi.",
+    invalidFilesList: "Ayrim fayllar yaroqsiz:\n{files}",
+    fileExceedsTokenLimit:
+      "{name} token limitidan oshdi ({tokens}/{maxTokens} token). Maslahat: Katta fayllarni yuklash uchun Agent rejimiga o‘ting.",
+    localFallbackAdded:
+      "{name} Desktop Agent kirishi uchun qo‘shildi. Bulut ko‘rinishi vaqtincha cheklangan.",
+    uploadFailed: "Yuklab bo‘lmadi",
+    uploadInterrupted:
+      "Yuklash uzilib qoldi. Faylni olib tashlab qayta biriktiring.",
+    removingFile: "Fayl olib tashlanmoqda…",
+    removePastedAttachmentFailed:
+      "Qo‘yilgan matn biriktirmasini olib tashlab bo‘lmadi",
+    deleteFileFailed: "Faylni xotiradan o‘chirib bo‘lmadi",
+    savePastedLocalFailed: "Qo‘yilgan matnni mahalliy saqlab bo‘lmadi",
+    openFilePickerFailed: "Fayl tanlash oynasini ochib bo‘lmadi",
+    pastedAdded: "Qo‘yilgan matn biriktirma sifatida qo‘shildi",
+    noReadablePaste: "Qo‘yilgan matndan o‘qiladigan matn topilmadi.",
+    moveUndone: "Ko‘chirish bekor qilindi",
+    undoMoveFailed: "Ko‘chirishni bekor qilib bo‘lmadi",
+    removedFromProject: "Loyihadan chiqarildi",
+    movedToProject: "{name} loyihasiga ko‘chirildi",
+    alreadyInTasks: "Allaqachon Vazifalar bo‘limida",
+    alreadyInProject: "Allaqachon {name} loyihasida",
+    moveTaskFailed: "Vazifani ko‘chirib bo‘lmadi",
+    undo: "Bekor qilish",
+    tryAgain: "Qayta urinib ko‘ring.",
+    migrationComplete: "Ko‘chirish yakunlandi. Hisobingiz yangilanmoqda...",
+    migrationFailed: "Ko‘chirish amalga oshmadi",
+    migrationUnexpectedError: "Ko‘chirish vaqtida kutilmagan xato yuz berdi",
+    updateDesktopTitle: "Kirish uchun Solider Desktop’ni yangilang",
+    updateDesktopDesc:
+      "Bu versiyada xavfsiz kirish ko‘prigi mavjud emas. Brauzerda oxirgi Desktop yuklab olish sahifasi ochilmoqda.",
+    openFolderPickerFailed: "Jild tanlash oynasini ochib bo‘lmadi",
+    readLocalMetaFailed: "Mahalliy fayl ma’lumotlarini o‘qib bo‘lmadi",
+    readLocalFileFailed: "Mahalliy faylni o‘qib bo‘lmadi",
+    readPastedLocalFailed: "Qo‘yilgan matn biriktirmasini o‘qib bo‘lmadi",
+    fileNotFound: "Fayl topilmadi",
+  },
 };

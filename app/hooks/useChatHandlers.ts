@@ -126,7 +126,7 @@ export const useChatHandlers = ({
   resetAutoContinueCount,
   sendDisabledReason,
 }: UseChatHandlersProps) => {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const { setIsAutoResuming } = useDataStreamDispatch();
   const sendDisabledReasonRef = useCommittedRef(sendDisabledReason);
   const {
@@ -243,7 +243,7 @@ export const useChatHandlers = ({
     const stopLocalRun = (runId: string) => {
       void cancelDesktopRunLocally(chatId, runId).catch((error) => {
         console.error("Failed to stop local commands:", error);
-        toast.error("Could not stop the local command. Please try Stop again.");
+        toast.error(t("chatToasts.stopLocalFailed"));
       });
     };
     // Do not wait for an HTTP request or stream teardown before local IPC.
@@ -278,9 +278,8 @@ export const useChatHandlers = ({
       chatId,
       expectedTriggerRunId,
       () => {
-        retryToast = toast.info("Stop is waiting for a connection", {
-          description:
-            "Your cancellation will retry automatically. Keep the app open.",
+        retryToast = toast.info(t("chatToasts.stopWaitingTitle"), {
+          description: t("chatToasts.stopWaitingDesc"),
           duration: Infinity,
         });
       },
@@ -342,8 +341,8 @@ export const useChatHandlers = ({
       return;
     }
 
-    toast.info("Agent run changed", {
-      description: "Reconnecting to the current run instead of cancelling it.",
+    toast.info(t("chatToasts.agentRunChangedTitle"), {
+      description: t("chatToasts.agentRunChangedDesc"),
     });
 
     if (!resumeActiveRun) {
@@ -357,7 +356,7 @@ export const useChatHandlers = ({
     } catch (error) {
       setIsAutoResuming(false);
       console.error("Failed to resume the current Agent run:", error);
-      toast.error("Could not reconnect to the current Agent run.");
+      toast.error(t("chatToasts.reconnectAgentFailed"));
     }
   };
 
@@ -464,7 +463,7 @@ export const useChatHandlers = ({
         "Failed to cancel trigger.dev run before replacement:",
         triggerCancelResult.reason,
       );
-      toast.error("Could not restart the Agent run. Please try again.");
+      toast.error(t("chatToasts.restartAgentFailed"));
       throw triggerCancelResult.reason;
     }
     if (streamStopResult.status === "rejected") {
@@ -511,8 +510,8 @@ export const useChatHandlers = ({
     // The visible composer normally blocks this path while offline. Check the
     // browser snapshot again here so a connectivity race cannot clear a draft.
     if (!getOnlineStatusSnapshot()) {
-      toast.info("You're offline", {
-        description: "Your draft is saved. Reconnect before sending.",
+      toast.info(t("chatToasts.offlineTitle"), {
+        description: t("chatToasts.offlineDesc"),
       });
       return false;
     }
@@ -534,9 +533,8 @@ export const useChatHandlers = ({
         (file.unavailable || !file.localAttachmentId || !file.localPath),
     );
     if (hasUnavailableLocalFiles) {
-      toast.error("Local attachment is unavailable", {
-        description:
-          "Open this draft on the Desktop device where the file was created, or remove the attachment before sending.",
+      toast.error(t("chatToasts.localAttachmentUnavailableTitle"), {
+        description: t("chatToasts.localAttachmentUnavailableDesc"),
       });
       return false;
     }
@@ -544,9 +542,8 @@ export const useChatHandlers = ({
       (file) => !isPastedTextAttachmentAvailableInMode(file, currentChatMode),
     );
     if (hasUnavailablePastedText) {
-      toast.error("Pasted text is unavailable in Ask", {
-        description:
-          "Switch to Agent mode, show it in the text field, or remove the attachment.",
+      toast.error(t("chatToasts.pastedTextUnavailableAskTitle"), {
+        description: t("chatToasts.pastedTextUnavailableAskDesc"),
       });
       return false;
     }
@@ -558,8 +555,10 @@ export const useChatHandlers = ({
 
     const maxFilesLimit = getMaxFilesLimitForMode(chatMode);
     if (uploadedFiles.length > maxFilesLimit) {
-      toast.error("Cannot send files in this mode", {
-        description: `Maximum ${maxFilesLimit} files allowed. Please remove some files or switch modes.`,
+      toast.error(t("chatToasts.cannotSendFilesModeTitle"), {
+        description: t("chatToasts.cannotSendFilesModeDesc", {
+          limit: maxFilesLimit,
+        }),
       });
       return false;
     }
@@ -577,9 +576,8 @@ export const useChatHandlers = ({
               `desktop-environment:${desktopEnvironmentIdRef.current}`)
         ))
     ) {
-      toast.error("Local attachments require desktop Agent mode", {
-        description:
-          "Switch back to Agent mode with the desktop sandbox or reattach the file for upload.",
+      toast.error(t("chatToasts.localAttachmentsDesktopOnlyTitle"), {
+        description: t("chatToasts.localAttachmentsDesktopOnlyDesc"),
       });
       return false;
     }
@@ -611,7 +609,7 @@ export const useChatHandlers = ({
             "Failed to stop the active run before steering:",
             error,
           );
-          toast.error("Could not steer the Agent run. Please try again.");
+          toast.error(t("chatToasts.steerAgentFailed"));
           return false;
         }
         // Continue to send the new message immediately below (don't return)
@@ -631,8 +629,11 @@ export const useChatHandlers = ({
       );
       const maxFileTokens = getMaxFileTokens(subscription);
       if (fileTokens > maxFileTokens) {
-        toast.error("Cannot send files in Ask mode", {
-          description: `Files exceed Ask mode token limit (${fileTokens.toLocaleString()}/${maxFileTokens.toLocaleString()} tokens). Tip: Switch to Agent mode or remove large files.`,
+        toast.error(t("chatToasts.cannotSendFilesAskTitle"), {
+          description: t("chatToasts.cannotSendFilesAskDesc", {
+            tokens: fileTokens.toLocaleString(),
+            maxTokens: maxFileTokens.toLocaleString(),
+          }),
         });
         return false;
       }
@@ -645,8 +646,13 @@ export const useChatHandlers = ({
     );
     if (tokenLimitStatus.exceedsLimit) {
       const hasFiles = uploadedFiles.length > 0;
-      toast.error("Message is too long", {
-        description: `Your message is too large (${tokenLimitStatus.tokenCount.toLocaleString()} tokens). Please make it shorter${hasFiles ? " or remove some files" : ""}.`,
+      toast.error(t("chatToasts.messageTooLongTitle"), {
+        description: t(
+          hasFiles
+            ? "chatToasts.messageTooLongWithFilesDesc"
+            : "chatToasts.messageTooLongDesc",
+          { tokens: tokenLimitStatus.tokenCount.toLocaleString() },
+        ),
       });
       return false;
     }
@@ -743,7 +749,7 @@ export const useChatHandlers = ({
         "Failed to cancel trigger.dev run:",
         triggerCancelResult.reason,
       );
-      toast.error("Could not stop the Agent run. Please try again.");
+      toast.error(t("chatToasts.stopAgentFailed"));
     }
     if (streamStopResult.status === "rejected") {
       console.error("Error in handleStop:", streamStopResult.reason);
@@ -872,9 +878,7 @@ export const useChatHandlers = ({
         try {
           await continueSavedTask(options);
         } catch {
-          toast.error(
-            "Could not resume. Your saved progress is still available.",
-          );
+          toast.error(t("chatToasts.resumeFailed"));
         }
         return;
       }
@@ -887,7 +891,7 @@ export const useChatHandlers = ({
             ? !(await isUserMessagePersisted(lastUserId))
             : !isExistingChat;
         } catch {
-          toast.error("Could not check the saved request. Please retry.");
+          toast.error(t("chatToasts.checkSavedRequestFailed"));
           return;
         }
       }
@@ -969,7 +973,7 @@ export const useChatHandlers = ({
       lastUserMessageIndex === undefined ||
       messages[lastUserMessageIndex]?.id !== messageId
     ) {
-      toast.error("Only the latest user message can be edited.");
+      toast.error(t("chatToasts.onlyLatestEditable"));
       return;
     }
 
@@ -1006,7 +1010,7 @@ export const useChatHandlers = ({
       });
     } catch (error) {
       if (getConvexErrorCode(error) === "MESSAGE_NOT_EDITABLE") {
-        toast.error("Only the latest user message can be edited.");
+        toast.error(t("chatToasts.onlyLatestEditable"));
         return;
       }
 
@@ -1108,9 +1112,7 @@ export const useChatHandlers = ({
         if (!isCurrentRequest() || sendDisabledReasonRef.current) return;
       }
       if (partialSaveRejected) {
-        toast.warning(
-          "Some recent output could not be saved. Resuming from the last saved progress.",
-        );
+        toast.warning(t("chatToasts.partialSaveWarning"));
       }
       hasManuallyStoppedRef.current = false;
       setIsAutoResuming(false);
@@ -1222,7 +1224,7 @@ export const useChatHandlers = ({
       );
     } catch (error) {
       console.error("Failed to send queued message:", error);
-      toast.error("Could not steer the Agent run. Please try again.");
+      toast.error(t("chatToasts.steerAgentFailed"));
     } finally {
       // Clear flag after a brief delay to allow status to change
       setTimeout(() => {

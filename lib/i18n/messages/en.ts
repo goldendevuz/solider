@@ -1998,6 +1998,162 @@ export const en = {
       },
     },
   },
+  remoteControl: {
+    title: "Remote Control",
+    learnMore: "Learn more",
+    connections: "Connections",
+    desktopConnected: "Desktop app connected",
+    remoteConnected: "Remote Control connected",
+    connectAnother: "Connect another machine",
+    noConnections: "No active connections",
+    connectBelow: "Connect using the commands below",
+    connectAnotherHeading: "Connect Another Machine",
+    quickStart: "Quick Start",
+    preparingAria: "Preparing connect command",
+    copiedAria: "Connect command copied",
+    copyAria: "Copy connect command",
+    preparing: "Preparing...",
+    copied: "Copied",
+    copyCommand: "Copy command",
+    preparingDesc: "Preparing connect command...",
+    tokenIncludedDesc: "Secure token included automatically when copied.",
+    pasteRunHint: "Paste and run it in your terminal to connect this machine.",
+    resetting: "Resetting...",
+    resetToken: "Reset token",
+    securityLabel: "Security:",
+    securityNotice: "Commands run directly on your OS. Stop anytime with Ctrl+C.",
+    copiedToast: "Connect command copied. Paste it into your terminal.",
+    copyFailedToast: "Failed to copy connect command",
+    tokenResetToast: "Access token reset. Existing connections were stopped.",
+    tokenResetFailedToast: "Failed to reset access token",
+  },
+  desktopActivation: {
+    triggerAria: "Set up Solider Desktop for Agent mode",
+    triggerTitle: "Set up Solider Desktop",
+    useYourComputer: "Use Your Computer",
+    useYourComputerDesc:
+      "Let Agent work with files and terminal tools on your computer.",
+    mobileDownloadHintPrefix: "Use a desktop computer to download",
+    mobileDownloadHintSuffix: "for macOS, Windows, or Linux.",
+    downloadPrefix: "Download",
+    cloudComputer: "Cloud Computer",
+    cloudComputerDesc:
+      "An always-available workspace for Agent, with no local setup.",
+    upgradeCloudAgent: "Upgrade for Cloud Agent",
+  },
+  chatToasts: {
+    taskNotFoundTitle: "Task Not Found",
+    taskNotFoundDesc:
+      "This task doesn't exist or you don't have permission to view it.",
+    loadingTask: "Loading task…",
+    cloudTimeout:
+      "Cloud connection timed out. Your workspace is preserved. Try sending your message again shortly.",
+    editMessageFailed: "Failed to edit message. Please try again.",
+    queueFullTitle: "Queue is full",
+    queueFullDesc:
+      "Please wait for queued messages to send before adding more.",
+    referralBonusTitle: "Referral bonus added",
+    referralBonusDescOne: "You got {count} extra free request.",
+    referralBonusDescMany: "You got {count} extra free requests.",
+    referralRewardTitle: "Referral reward added",
+    referralRewardFreeDesc:
+      "You earned {amount} in usage credits. They apply after you upgrade.",
+    referralRewardPaidDesc: "You earned {amount} in extra usage credits.",
+    localMachineConnectedAgent:
+      "Local machine connected and selected. Switched to Agent mode.",
+    localMachineConnected: "Local machine connected and selected.",
+    desktopSandboxConnectFailed: "Desktop sandbox failed to connect.",
+    desktopSandboxConnectFailedDesc:
+      "Retry the local connection to use Agent mode.",
+    stopLocalFailed: "Could not stop the local command. Please try Stop again.",
+    stopWaitingTitle: "Stop is waiting for a connection",
+    stopWaitingDesc:
+      "Your cancellation will retry automatically. Keep the app open.",
+    agentRunChangedTitle: "Agent run changed",
+    agentRunChangedDesc:
+      "Reconnecting to the current run instead of cancelling it.",
+    reconnectAgentFailed: "Could not reconnect to the current Agent run.",
+    restartAgentFailed: "Could not restart the Agent run. Please try again.",
+    offlineTitle: "You're offline",
+    offlineDesc: "Your draft is saved. Reconnect before sending.",
+    localAttachmentUnavailableTitle: "Local attachment is unavailable",
+    localAttachmentUnavailableDesc:
+      "Open this draft on the Desktop device where the file was created, or remove the attachment before sending.",
+    pastedTextUnavailableAskTitle: "Pasted text is unavailable in Ask",
+    pastedTextUnavailableAskDesc:
+      "Switch to Agent mode, show it in the text field, or remove the attachment.",
+    cannotSendFilesModeTitle: "Cannot send files in this mode",
+    cannotSendFilesModeDesc:
+      "Maximum {limit} files allowed. Please remove some files or switch modes.",
+    localAttachmentsDesktopOnlyTitle:
+      "Local attachments require desktop Agent mode",
+    localAttachmentsDesktopOnlyDesc:
+      "Switch back to Agent mode with the desktop sandbox or reattach the file for upload.",
+    steerAgentFailed: "Could not steer the Agent run. Please try again.",
+    cannotSendFilesAskTitle: "Cannot send files in Ask mode",
+    cannotSendFilesAskDesc:
+      "Files exceed Ask mode token limit ({tokens}/{maxTokens} tokens). Tip: Switch to Agent mode or remove large files.",
+    messageTooLongTitle: "Message is too long",
+    messageTooLongDesc:
+      "Your message is too large ({tokens} tokens). Please make it shorter.",
+    messageTooLongWithFilesDesc:
+      "Your message is too large ({tokens} tokens). Please make it shorter or remove some files.",
+    stopAgentFailed: "Could not stop the Agent run. Please try again.",
+    resumeFailed:
+      "Could not resume. Your saved progress is still available.",
+    checkSavedRequestFailed: "Could not check the saved request. Please retry.",
+    onlyLatestEditable: "Only the latest user message can be edited.",
+    partialSaveWarning:
+      "Some recent output could not be saved. Resuming from the last saved progress.",
+    queuedSendFailed: "Could not send the queued message. Try again.",
+    feedbackUnavailable: "That message is no longer available.",
+    feedbackThanks: "Thank you for your feedback!",
+    feedbackSaveFailed: "Failed to save feedback",
+    feedbackSaveFailedRetry: "Failed to save feedback. Please try again.",
+    feedbackDetailsFailed: "Failed to save feedback details",
+    feedbackDetailsFailedRetry:
+      "Failed to save feedback details. Please try again.",
+    uploadsRemaining:
+      "You have {remaining} file uploads remaining. Resets in {time}.",
+    maxFilesAllowed:
+      "Maximum {limit} files allowed. Please remove some files before adding more.",
+    truncatedFilesAdded:
+      "Only {count} files were added. Maximum {limit} files allowed.",
+    invalidFilesList: "Some files were invalid:\n{files}",
+    fileExceedsTokenLimit:
+      "{name} exceeds token limit ({tokens}/{maxTokens} tokens). Tip: Switch to Agent mode to upload larger files.",
+    localFallbackAdded:
+      "{name} was added for desktop Agent access. Cloud preview is temporarily limited.",
+    uploadFailed: "Upload failed",
+    uploadInterrupted: "Upload interrupted. Remove and attach the file again.",
+    removingFile: "Removing file…",
+    removePastedAttachmentFailed: "Failed to remove pasted text attachment",
+    deleteFileFailed: "Failed to delete file from storage",
+    savePastedLocalFailed: "Failed to save pasted text locally",
+    openFilePickerFailed: "Failed to open file picker",
+    pastedAdded: "Pasted text added as an attachment",
+    noReadablePaste: "No readable text was added from the paste.",
+    moveUndone: "Move undone",
+    undoMoveFailed: "Failed to undo move",
+    removedFromProject: "Removed from project",
+    movedToProject: "Moved to {name}",
+    alreadyInTasks: "Already in Tasks",
+    alreadyInProject: "Already in {name}",
+    moveTaskFailed: "Failed to move task",
+    undo: "Undo",
+    tryAgain: "Please try again.",
+    migrationComplete: "Migration complete. Updating your account...",
+    migrationFailed: "Migration failed",
+    migrationUnexpectedError: "An unexpected error occurred during migration",
+    updateDesktopTitle: "Update Solider Desktop to sign in",
+    updateDesktopDesc:
+      "This version is missing the secure sign-in bridge. Opening the latest desktop download in your browser.",
+    openFolderPickerFailed: "Failed to open folder picker",
+    readLocalMetaFailed: "Failed to read local file metadata",
+    readLocalFileFailed: "Failed to read local file",
+    readPastedLocalFailed: "Failed to read pasted text attachment",
+    fileNotFound: "File not found",
+  },
 } as const;
 
 type Widen<T> = T extends string

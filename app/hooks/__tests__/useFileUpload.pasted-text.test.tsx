@@ -1,6 +1,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useFileUpload } from "../useFileUpload";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const addUploadedFile = jest.fn();
 const updateUploadedFile = jest.fn();
@@ -253,7 +255,7 @@ describe("useFileUpload generated pasted text attachments", () => {
     expect(event.preventDefault).toHaveBeenCalledTimes(1);
     expect(addUploadedFile).not.toHaveBeenCalled();
     expect(toast.info).toHaveBeenCalledWith(
-      "No readable text was added from the paste.",
+      translate(DEFAULT_LOCALE, "chatToasts.noReadablePaste"),
     );
   });
 

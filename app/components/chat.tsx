@@ -1131,10 +1131,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
           }));
           const data = dataPart.data as { code?: unknown };
           if (data?.code === "timeout") {
-            toast.error(
-              "Cloud connection timed out. Your workspace is preserved. Try sending your message again shortly.",
-              { duration: 10_000 },
-            );
+            toast.error(t("chatToasts.cloudTimeout"), { duration: 10_000 });
           }
           break;
         }
@@ -2520,11 +2517,10 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
                   <div className="w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col items-center space-y-8">
                     <div className="text-center">
                       <h1 className="text-2xl font-bold text-foreground mb-2">
-                        Task Not Found
+                        {t("chatToasts.taskNotFoundTitle")}
                       </h1>
                       <p className="text-muted-foreground">
-                        This task doesn&apos;t exist or you don&apos;t have
-                        permission to view it.
+                        {t("chatToasts.taskNotFoundDesc")}
                       </p>
                     </div>
                   </div>
@@ -2541,7 +2537,10 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
                       role="status"
                       data-testid="chat-timeline-loading"
                     >
-                      <SlowLoadingNotice key={chatId} label="Loading task…" />
+                      <SlowLoadingNotice
+                        key={chatId}
+                        label={t("chatToasts.loadingTask")}
+                      />
                     </div>
                   ) : (
                     <Messages

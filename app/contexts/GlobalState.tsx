@@ -43,6 +43,7 @@ import { resolveSubscriptionTier } from "@/lib/auth/entitlements";
 import { clearSharedToken, setSharedToken } from "@/lib/auth/shared-token";
 import { chatSidebarStorage } from "@/lib/utils/sidebar-storage";
 import { useMutation, useQuery } from "convex/react";
+import { useI18n } from "@/app/contexts/I18nContext";
 import { api } from "@/convex/_generated/api";
 import type { SubscriptionTier } from "@/types";
 import { v4 as uuidv4 } from "uuid";
@@ -257,6 +258,7 @@ interface LocalSandboxConnection {
 const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
   children,
 }) => {
+  const { t } = useI18n();
   const { clearInput, getInput } = useComposerActions();
   const {
     user,
@@ -379,15 +381,20 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
           body.starterBonusUnitsAwarded &&
           bonusUnits > 0
         ) {
-          toast.success("Referral bonus added", {
-            description: `You got ${bonusUnits} extra free request${bonusUnits === 1 ? "" : "s"}.`,
+          toast.success(t("chatToasts.referralBonusTitle"), {
+            description: t(
+              bonusUnits === 1
+                ? "chatToasts.referralBonusDescOne"
+                : "chatToasts.referralBonusDescMany",
+              { count: bonusUnits },
+            ),
           });
         }
       })
       .catch(() => {
         // Referral attribution is best-effort and must never block app startup.
       });
-  }, [user]);
+  }, [t, user]);
 
   const unreadReferralRewardNotifications = useQuery(
     api.referrals.getUnreadRewardNotifications,
@@ -425,16 +432,17 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
 
     const description =
       subscription === "free"
-        ? `You earned ${amountLabel} in usage credits. They apply after you upgrade.`
-        : `You earned ${amountLabel} in extra usage credits.`;
+        ? t("chatToasts.referralRewardFreeDesc", { amount: amountLabel })
+        : t("chatToasts.referralRewardPaidDesc", { amount: amountLabel });
 
-    toast.success("Referral reward added", { description });
+    toast.success(t("chatToasts.referralRewardTitle"), { description });
     void markReferralRewardNotificationsSeen({ rewardIds }).catch(() => {
       // The toast is non-critical; the next app load can retry marking it seen.
     });
   }, [
     markReferralRewardNotificationsSeen,
     subscription,
+    t,
     unreadReferralRewardNotifications,
     user,
   ]);
@@ -1176,9 +1184,8 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
       setMessageQueue((prev) => {
         // Limit queue size to 10 messages
         if (prev.length >= 10) {
-          toast.error("Queue is full", {
-            description:
-              "Please wait for queued messages to send before adding more.",
+          toast.error(t("chatToasts.queueFullTitle"), {
+            description: t("chatToasts.queueFullDesc"),
           });
           return prev;
         }
@@ -1192,7 +1199,7 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
         return [...prev, newMessage];
       });
     },
-    [],
+    [t],
   );
 
   const removeQueuedMessage = useCallback((id: string) => {
