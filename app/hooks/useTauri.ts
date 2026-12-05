@@ -206,7 +206,9 @@ export async function pickLocalFiles(): Promise<string[]> {
     return Array.isArray(selected) ? selected : [selected];
   } catch (err) {
     console.error("[Tauri] Failed to pick local files:", err);
-    toast.error(translate(getDocumentLocale(), "chatToasts.openFilePickerFailed"));
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.openFilePickerFailed"),
+    );
     return [];
   }
 }
@@ -223,7 +225,9 @@ export async function pickLocalFolder(): Promise<string | null> {
     return typeof selected === "string" ? selected : null;
   } catch (err) {
     console.error("[Tauri] Failed to pick local folder:", err);
-    toast.error(translate(getDocumentLocale(), "chatToasts.openFolderPickerFailed"));
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.openFolderPickerFailed"),
+    );
     return null;
   }
 }
@@ -240,7 +244,9 @@ export async function getLocalFileMetadata(
     });
   } catch (err) {
     console.error("[Tauri] Failed to read local file metadata:", err);
-    toast.error(translate(getDocumentLocale(), "chatToasts.readLocalMetaFailed"));
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.readLocalMetaFailed"),
+    );
     return null;
   }
 }
@@ -257,7 +263,9 @@ export async function readLocalFile(
     });
   } catch (err) {
     console.error("[Tauri] Failed to read local file:", err);
-    toast.error(translate(getDocumentLocale(), "chatToasts.readLocalFileFailed"));
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.readLocalFileFailed"),
+    );
     return null;
   }
 }
@@ -294,7 +302,9 @@ export async function writeGeneratedTextAttachment(
     });
   } catch (err) {
     console.error("[Tauri] Failed to write generated text attachment:", err);
-    toast.error(translate(getDocumentLocale(), "chatToasts.savePastedLocalFailed"));
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.savePastedLocalFailed"),
+    );
     return null;
   }
 }
@@ -313,7 +323,9 @@ export async function readGeneratedTextAttachment(
     });
   } catch (err) {
     console.error("[Tauri] Failed to read generated text attachment:", err);
-    toast.error(translate(getDocumentLocale(), "chatToasts.readPastedLocalFailed"));
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.readPastedLocalFailed"),
+    );
     return null;
   }
 }

@@ -800,8 +800,7 @@ export const ru: Messages = {
     stepRebootConnected: "Проверка доступа к терминалу и файлам…",
     stepInventoryObserved: "Создание резервной копии…",
     stepBackupCreated: "Сохранение восстановленной среды…",
-    stepRecoveredStatePaused:
-      "Проверка сохранности после перезапуска…",
+    stepRecoveredStatePaused: "Проверка сохранности после перезапуска…",
     stepNormalResumeVerified: "Завершение проверки…",
     stepFinalStatePaused: "Восстановление доступа…",
     stepReconnecting: "Повторное подключение пространства…",
@@ -906,13 +905,11 @@ export const ru: Messages = {
     waitingBrowser: "Ожидание браузера Agent…",
     sessionClosed: "Сессия браузера закрыта",
     browserChanged: "Браузер сменился. Ожидание нового кадра…",
-    previewDisconnected:
-      "Предпросмотр браузера отключён. Ввод приостановлен.",
+    previewDisconnected: "Предпросмотр браузера отключён. Ввод приостановлен.",
     showKeyboardAria: "Показать клавиатуру браузера",
     keyboard: "Клавиатура",
     exitTakeover: "Выйти из управления",
-    hintChecking:
-      "Проверяем, есть ли у этого Agent активная сессия браузера.",
+    hintChecking: "Проверяем, есть ли у этого Agent активная сессия браузера.",
     hintWaitOpen:
       "Управление станет доступно, когда подходящий Cloud Agent откроет браузер.",
     hintRunEnded:
@@ -926,8 +923,7 @@ export const ru: Messages = {
     hintClickType:
       "Перехватите управление для кликов и ввода. Действия Agent в браузере приостановлены до продолжения.",
     returnLiveBrowser: "Вернуться к живому браузеру",
-    waitingRelease:
-      "Ожидание освобождения предыдущей сессии управления…",
+    waitingRelease: "Ожидание освобождения предыдущей сессии управления…",
     controlDisconnected:
       "Управление браузером отключено. Переподключитесь для кликов и ввода.",
     reconnecting: "Переподключение…",
@@ -1014,8 +1010,7 @@ export const ru: Messages = {
     askLabel: "Спрашивать подтверждение",
     askDesc: "Всегда спрашивать перед командами и изменениями файлов.",
     autoReviewLabel: "Подтверждать за меня",
-    autoReviewDesc:
-      "Спрашивать только для потенциально небезопасных действий.",
+    autoReviewDesc: "Спрашивать только для потенциально небезопасных действий.",
     fullAccessLabel: "Полный доступ",
     fullAccessDesc: "Выполнять команды и редактировать файлы без запроса.",
     sheetTitle: "Как подтверждать действия Solider?",
@@ -1099,8 +1094,7 @@ export const ru: Messages = {
     nameLabel: "Название проекта",
     openrouterLabel: "Ключ API OpenRouter (необязательно)",
     keySetPlaceholder: "Ключ задан — оставьте пустым, чтобы сохранить",
-    keyEmptyPlaceholder:
-      "sk-or-v1-... (если пусто, используется общий ключ)",
+    keyEmptyPlaceholder: "sk-or-v1-... (если пусто, используется общий ключ)",
     keyHint:
       "Направляйте запросы этого проекта через собственный ключ, чтобы не смешивать расход с общим аккаунтом или другими проектами.",
     removeKey: "Удалить ключ и использовать общий",
@@ -1113,8 +1107,7 @@ export const ru: Messages = {
     openingPicker: "Открытие выбора папки…",
     useExistingFolder: "Выбрать существующую папку",
     folderReadyHint: "Новые задачи Agent будут запускаться в этой папке.",
-    folderEmptyHint:
-      "Без привязанной папки проект остаётся облегчённым.",
+    folderEmptyHint: "Без привязанной папки проект остаётся облегчённым.",
     openDesktopHint:
       "Откройте Solider Desktop, чтобы изменить или удалить эту папку.",
     cancel: "Отмена",
@@ -1197,8 +1190,7 @@ export const ru: Messages = {
       "Переподключите песочницу Desktop, чтобы продолжить работу с Agent.",
     reconnectLocalDesc:
       "Переподключите выбранный локальный раннер, чтобы продолжить работу с Agent.",
-    localSwitchedAsk:
-      "Локальная песочница отключена. Переключено в режим Ask.",
+    localSwitchedAsk: "Локальная песочница отключена. Переключено в режим Ask.",
     reconnectToUseAgentDesc:
       "Переподключите песочницу, чтобы использовать режим Agent.",
     desktopReconnectingReason: "Песочница Desktop переподключается",
@@ -1670,8 +1662,7 @@ export const ru: Messages = {
     sharedNotFoundDesc:
       "Эта общая задача не существует или больше недоступна. Возможно, владелец отменил доступ.",
     sharedEmpty: "В этом диалоге нет сообщений",
-    sharedNotice:
-      "Это копия диалога между Solider и анонимным пользователем.",
+    sharedNotice: "Это копия диалога между Solider и анонимным пользователем.",
     uploadedImage: "Загружено изображение",
     uploadedFile: "Загружен файл",
   },
@@ -1734,7 +1725,8 @@ export const ru: Messages = {
     loadingFindings: "Загрузка уязвимостей…",
     openNavigationAria: "Открыть навигацию",
     pageTitle: "Уязвимости",
-    pageSubtitle: "Оценка уязвимостей, доказательства и рекомендации по исправлению",
+    pageSubtitle:
+      "Оценка уязвимостей, доказательства и рекомендации по исправлению",
     exportCsvAria: "Экспортировать уязвимости в CSV",
     exporting: "Экспорт…",
     exportButton: "Экспорт",
@@ -1782,7 +1774,8 @@ export const ru: Messages = {
     loadingMore: "Загрузка…",
     reportDialogTitle: "Отчёт об уязвимости",
     closeReportAria: "Закрыть отчёт об уязвимости",
-    exportTruncatedWarning: "Экспортированы первые 5 000 подходящих уязвимостей.",
+    exportTruncatedWarning:
+      "Экспортированы первые 5 000 подходящих уязвимостей.",
     exportError: "Не удалось экспортировать уязвимости. Попробуйте ещё раз.",
     couldNotLoadTitle: "Не удалось загрузить уязвимость",
     couldNotLoadDesc:
@@ -1793,16 +1786,18 @@ export const ru: Messages = {
     deletedTitle: "Уязвимость удалена",
     deletedDesc: "Эта структурированная запись больше недоступна.",
     copyError: "Не удалось скопировать. Попробуйте ещё раз.",
-    pdfDesktopUnavailable: "Экспорт в PDF пока недоступен в настольном приложении.",
-    pdfDesktopUnavailableDesc:
-      "Пока используйте загрузку отчёта в Markdown.",
+    pdfDesktopUnavailable:
+      "Экспорт в PDF пока недоступен в настольном приложении.",
+    pdfDesktopUnavailableDesc: "Пока используйте загрузку отчёта в Markdown.",
     pdfErrorTitle: "Не удалось создать PDF",
     unknownError: "Произошла неизвестная ошибка",
     alreadyShared: "У этого пользователя уже есть копия.",
-    copySent: "Копия отправлена. Теперь она появится в его разделе уязвимостей.",
+    copySent:
+      "Копия отправлена. Теперь она появится в его разделе уязвимостей.",
     shareUserNotFound: "Аккаунт Solider с таким email не найден.",
     shareSelfShare: "Эта уязвимость уже принадлежит вам.",
-    shareRecipientUnavailable: "Этот пользователь сейчас не может получать отчёты.",
+    shareRecipientUnavailable:
+      "Этот пользователь сейчас не может получать отчёты.",
     shareNotFound: "Эта уязвимость больше не существует.",
     shareFailed: "Не удалось поделиться уязвимостью. Попробуйте ещё раз.",
     findingClosedToast: "Уязвимость закрыта",
@@ -2053,7 +2048,8 @@ export const ru: Messages = {
     copied: "Скопировано",
     copyCommand: "Скопировать команду",
     preparingDesc: "Подготовка команды подключения...",
-    tokenIncludedDesc: "Секретный токен добавляется автоматически при копировании.",
+    tokenIncludedDesc:
+      "Секретный токен добавляется автоматически при копировании.",
     pasteRunHint:
       "Вставьте и выполните в терминале, чтобы подключить этот компьютер.",
     resetting: "Сброс...",
@@ -2093,8 +2089,10 @@ export const ru: Messages = {
     queueFullDesc:
       "Дождитесь отправки сообщений из очереди, прежде чем добавлять новые.",
     referralBonusTitle: "Реферальный бонус добавлен",
-    referralBonusDescOne: "Вы получили {count} дополнительный бесплатный запрос.",
-    referralBonusDescMany: "Вы получили {count} дополнительных бесплатных запросов.",
+    referralBonusDescOne:
+      "Вы получили {count} дополнительный бесплатный запрос.",
+    referralBonusDescMany:
+      "Вы получили {count} дополнительных бесплатных запросов.",
     referralRewardTitle: "Реферальная награда добавлена",
     referralRewardFreeDesc:
       "Вы получили {amount} в кредитах использования. Они применятся после перехода на платный тариф.",
@@ -2114,7 +2112,8 @@ export const ru: Messages = {
     agentRunChangedTitle: "Запуск Agent изменился",
     agentRunChangedDesc:
       "Переподключение к текущему запуску вместо его отмены.",
-    reconnectAgentFailed: "Не удалось переподключиться к текущему запуску Agent.",
+    reconnectAgentFailed:
+      "Не удалось переподключиться к текущему запуску Agent.",
     restartAgentFailed:
       "Не удалось перезапустить Agent. Пожалуйста, попробуйте снова.",
     offlineTitle: "Вы офлайн",
@@ -2132,7 +2131,8 @@ export const ru: Messages = {
       "Локальные вложения требуют режима Desktop Agent",
     localAttachmentsDesktopOnlyDesc:
       "Вернитесь в режим Agent с песочницей Desktop или прикрепите файл заново для загрузки.",
-    steerAgentFailed: "Не удалось скорректировать запуск Agent. Попробуйте снова.",
+    steerAgentFailed:
+      "Не удалось скорректировать запуск Agent. Попробуйте снова.",
     cannotSendFilesAskTitle: "Нельзя отправить файлы в режиме Ask",
     cannotSendFilesAskDesc:
       "Файлы превышают лимит токенов режима Ask ({tokens}/{maxTokens} токенов). Совет: переключитесь в режим Agent или удалите крупные файлы.",
@@ -2172,8 +2172,7 @@ export const ru: Messages = {
     localFallbackAdded:
       "{name} добавлен для доступа в Desktop Agent. Облачный предпросмотр временно ограничен.",
     uploadFailed: "Ошибка загрузки",
-    uploadInterrupted:
-      "Загрузка прервана. Удалите и прикрепите файл заново.",
+    uploadInterrupted: "Загрузка прервана. Удалите и прикрепите файл заново.",
     removingFile: "Удаление файла…",
     removePastedAttachmentFailed:
       "Не удалось удалить вложение со вставленным текстом",
@@ -2193,14 +2192,16 @@ export const ru: Messages = {
     tryAgain: "Пожалуйста, попробуйте снова.",
     migrationComplete: "Перенос завершён. Обновляем ваш аккаунт...",
     migrationFailed: "Ошибка переноса",
-    migrationUnexpectedError: "Во время переноса произошла непредвиденная ошибка",
+    migrationUnexpectedError:
+      "Во время переноса произошла непредвиденная ошибка",
     updateDesktopTitle: "Обновите Solider Desktop для входа",
     updateDesktopDesc:
       "В этой версии отсутствует защищённый мост входа. Открываем загрузку последней версии в браузере.",
     openFolderPickerFailed: "Не удалось открыть выбор папки",
     readLocalMetaFailed: "Не удалось прочитать метаданные локального файла",
     readLocalFileFailed: "Не удалось прочитать локальный файл",
-    readPastedLocalFailed: "Не удалось прочитать вложение со вставленным текстом",
+    readPastedLocalFailed:
+      "Не удалось прочитать вложение со вставленным текстом",
     fileNotFound: "Файл не найден",
   },
 };

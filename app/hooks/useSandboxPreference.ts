@@ -463,12 +463,15 @@ export function useSandboxPreference(
         console.error("[DesktopSandboxBridge] Failed to start:", error);
         publishBridgeState(false, "failed");
         const locale = getDocumentLocale();
-        toast.error(translate(locale, "chatToasts.desktopSandboxConnectFailed"), {
-          description: translate(
-            locale,
-            "chatToasts.desktopSandboxConnectFailedDesc",
-          ),
-        });
+        toast.error(
+          translate(locale, "chatToasts.desktopSandboxConnectFailed"),
+          {
+            description: translate(
+              locale,
+              "chatToasts.desktopSandboxConnectFailedDesc",
+            ),
+          },
+        );
       }
     }
 

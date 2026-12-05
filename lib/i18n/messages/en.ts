@@ -851,7 +851,8 @@ export const en = {
       "Your note is saved. Reopen this chat to continue the Agent.",
     couldNotResumeAgent: "Could not resume Agent",
     unsupportedInput: "Unsupported browser input",
-    inputDisconnected: "Browser input disconnected. Reconnect before continuing.",
+    inputDisconnected:
+      "Browser input disconnected. Reconnect before continuing.",
     resizeUnavailable: "Browser resize unavailable",
     resizeDisconnected:
       "Browser resize disconnected. Reconnect before continuing.",
@@ -1176,8 +1177,7 @@ export const en = {
     stillOfflineDesc: "Check your connection, then try reconnecting again.",
     reconnectChatError: "Could not reconnect the chat",
     draftSavedDesc: "Your draft is still saved. Please try again.",
-    pastedRestoreTooLong:
-      "Pasted text is too long to show in the text field",
+    pastedRestoreTooLong: "Pasted text is too long to show in the text field",
     pastedRestoreTooLongDesc: "Edit it below 25,000 characters and try again.",
     offlineNotice:
       "You're offline. Keep typing—this draft will stay on this device.",
@@ -1209,8 +1209,7 @@ export const en = {
     autoReviewFailed: "Couldn’t approve this automatically",
     needsApproval: "This action needs your approval",
     riskLabel: "Risk: {risk}",
-    sessionReconnectError:
-      "Could not reconnect to the Agent approval session.",
+    sessionReconnectError: "Could not reconnect to the Agent approval session.",
     sessionReconnecting: "Reconnecting to the Agent approval session...",
     retryConnection: "Retry connection",
     stopAgent: "Stop agent",
@@ -1748,8 +1747,7 @@ export const en = {
     exportTruncatedWarning: "Exported the first 5,000 matching findings.",
     exportError: "Could not export findings. Try again.",
     couldNotLoadTitle: "Could not load finding",
-    couldNotLoadDesc:
-      "Your saved report has not changed. Reload to try again.",
+    couldNotLoadDesc: "Your saved report has not changed. Reload to try again.",
     reloadReport: "Reload report",
     backToChat: "Back to chat",
     loadingFinding: "Loading finding…",
@@ -2021,7 +2019,8 @@ export const en = {
     resetting: "Resetting...",
     resetToken: "Reset token",
     securityLabel: "Security:",
-    securityNotice: "Commands run directly on your OS. Stop anytime with Ctrl+C.",
+    securityNotice:
+      "Commands run directly on your OS. Stop anytime with Ctrl+C.",
     copiedToast: "Connect command copied. Paste it into your terminal.",
     copyFailedToast: "Failed to copy connect command",
     tokenResetToast: "Access token reset. Existing connections were stopped.",
@@ -2099,8 +2098,7 @@ export const en = {
     messageTooLongWithFilesDesc:
       "Your message is too large ({tokens} tokens). Please make it shorter or remove some files.",
     stopAgentFailed: "Could not stop the Agent run. Please try again.",
-    resumeFailed:
-      "Could not resume. Your saved progress is still available.",
+    resumeFailed: "Could not resume. Your saved progress is still available.",
     checkSavedRequestFailed: "Could not check the saved request. Please retry.",
     onlyLatestEditable: "Only the latest user message can be edited.",
     partialSaveWarning:

@@ -246,34 +246,37 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
   );
 
   // Helper to show rate limit warning (throttled to once per minute)
-  const showRateLimitWarning = useCallback((rateLimit: RateLimitInfo) => {
-    if (rateLimit.remaining > RATE_LIMIT_WARNING_THRESHOLD) {
-      return;
-    }
+  const showRateLimitWarning = useCallback(
+    (rateLimit: RateLimitInfo) => {
+      if (rateLimit.remaining > RATE_LIMIT_WARNING_THRESHOLD) {
+        return;
+      }
 
-    const now = Date.now();
-    const timeSinceLastWarning = now - lastRateLimitWarningRef.current;
-    const ONE_MINUTE = 60 * 1000;
+      const now = Date.now();
+      const timeSinceLastWarning = now - lastRateLimitWarningRef.current;
+      const ONE_MINUTE = 60 * 1000;
 
-    if (timeSinceLastWarning < ONE_MINUTE) {
-      return;
-    }
+      if (timeSinceLastWarning < ONE_MINUTE) {
+        return;
+      }
 
-    lastRateLimitWarningRef.current = now;
+      lastRateLimitWarningRef.current = now;
 
-    // Calculate time until reset
-    const resetMs = rateLimit.reset - now;
-    const hours = Math.floor(resetMs / (1000 * 60 * 60));
-    const minutes = Math.floor((resetMs % (1000 * 60 * 60)) / (1000 * 60));
-    const timeString = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+      // Calculate time until reset
+      const resetMs = rateLimit.reset - now;
+      const hours = Math.floor(resetMs / (1000 * 60 * 60));
+      const minutes = Math.floor((resetMs % (1000 * 60 * 60)) / (1000 * 60));
+      const timeString = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 
-    toast.warning(
-      t("chatToasts.uploadsRemaining", {
-        remaining: rateLimit.remaining,
-        time: timeString,
-      }),
-    );
-  }, [t]);
+      toast.warning(
+        t("chatToasts.uploadsRemaining", {
+          remaining: rateLimit.remaining,
+          time: timeString,
+        }),
+      );
+    },
+    [t],
+  );
 
   // Helper function to check and validate files before processing
   const validateAndFilterFiles = useCallback(
@@ -344,9 +347,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
       // Handle case where no slots are available
       if (!hasRemainingSlots) {
-        toast.error(
-          t("chatToasts.maxFilesAllowed", { limit: maxFilesLimit }),
-        );
+        toast.error(t("chatToasts.maxFilesAllowed", { limit: maxFilesLimit }));
         return;
       }
 
@@ -559,7 +560,9 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
           if (error instanceof ConvexError) {
             const errorData = error.data as { message?: string };
             return (
-              errorData?.message || error.message || t("chatToasts.uploadFailed")
+              errorData?.message ||
+              error.message ||
+              t("chatToasts.uploadFailed")
             );
           }
           if (error instanceof Error) {

@@ -909,8 +909,7 @@ export const uz: Messages = {
     waitingBrowser: "Agent brauzeri kutilmoqda…",
     sessionClosed: "Brauzer sessiyasi yopildi",
     browserChanged: "Brauzer o‘zgardi. Joriy kadr kutilmoqda…",
-    previewDisconnected:
-      "Brauzer ko‘rinishi uzildi. Kiritish to‘xtatildi.",
+    previewDisconnected: "Brauzer ko‘rinishi uzildi. Kiritish to‘xtatildi.",
     showKeyboardAria: "Brauzer klaviaturasini ko‘rsatish",
     keyboard: "Klaviatura",
     exitTakeover: "Boshqaruvdan chiqish",
@@ -929,8 +928,7 @@ export const uz: Messages = {
     hintClickType:
       "Bosish va yozish uchun boshqaruvni oling. Siz davom ettirmaguningizcha Agentning brauzer amallari to‘xtatiladi.",
     returnLiveBrowser: "Jonli brauzerga qaytish",
-    waitingRelease:
-      "Avvalgi boshqaruv sessiyasi bo‘shashishi kutilmoqda…",
+    waitingRelease: "Avvalgi boshqaruv sessiyasi bo‘shashishi kutilmoqda…",
     controlDisconnected:
       "Brauzer boshqaruvi uzildi. Bosish va yozish uchun qayta ulaning.",
     reconnecting: "Qayta ulanmoqda…",
@@ -962,8 +960,10 @@ export const uz: Messages = {
     cancelParentRequested: "Asosiy agent tomonidan bekor qilindi.",
     cancelUser: "Siz tomoningizdan bekor qilindi.",
     cancelParentEnded: "Asosiy Agent ishi yakunlangani uchun bekor qilindi.",
-    cancelParentCanceled: "Asosiy Agent ishi bekor qilingani uchun to‘xtatildi.",
-    cancelParentFailed: "Asosiy Agent ishi xatolik bilan tugagani uchun to‘xtatildi.",
+    cancelParentCanceled:
+      "Asosiy Agent ishi bekor qilingani uchun to‘xtatildi.",
+    cancelParentFailed:
+      "Asosiy Agent ishi xatolik bilan tugagani uchun to‘xtatildi.",
     cancelChatDeleted: "Chat o‘chirilgani uchun bekor qilindi.",
     cancelAllChatsDeleted: "Barcha chatlar o‘chirilgani uchun bekor qilindi.",
     cancelAccountDeleted: "Hisobni o‘chirish vaqtida bekor qilindi.",
@@ -978,8 +978,7 @@ export const uz: Messages = {
     emptyCanceled: "Hech qanday faollik qayd etilishidan oldin bekor qilindi.",
     emptyCompleted: "Qayd etilgan faolliksiz yakunlandi.",
     emptyFailed: "Hech qanday faollik qayd etilishidan oldin to‘xtadi.",
-    emptyTimedOut:
-      "Hech qanday faollik qayd etilishidan oldin vaqti tugadi.",
+    emptyTimedOut: "Hech qanday faollik qayd etilishidan oldin vaqti tugadi.",
     emptyWaiting: "Faollik kutilmoqda…",
     loadingTranscript: "Yozuvlar yuklanmoqda…",
     transcriptAria: "Subagent yozuvlari va vosita faolligi",
@@ -1053,7 +1052,8 @@ export const uz: Messages = {
     expandAria: "Vazifalarni yoyish",
   },
   shareDialog: {
-    generateError: "Ulashish havolasini yaratib bo‘lmadi. Qayta urinib ko‘ring.",
+    generateError:
+      "Ulashish havolasini yaratib bo‘lmadi. Qayta urinib ko‘ring.",
     copiedToast: "Havola buferga nusxalandi",
     copyFailedToast: "Havolani nusxalab bo‘lmadi",
     closeAria: "Yopish",
@@ -1101,8 +1101,10 @@ export const uz: Messages = {
     description: "Qisqa va tushunarli loyiha nomini tanlang.",
     nameLabel: "Loyiha nomi",
     openrouterLabel: "OpenRouter API kaliti (ixtiyoriy)",
-    keySetPlaceholder: "Kalit o‘rnatilgan — o‘zgartirmaslik uchun bo‘sh qoldiring",
-    keyEmptyPlaceholder: "sk-or-v1-... (bo‘sh qoldirilsa umumiy kalit ishlatiladi)",
+    keySetPlaceholder:
+      "Kalit o‘rnatilgan — o‘zgartirmaslik uchun bo‘sh qoldiring",
+    keyEmptyPlaceholder:
+      "sk-or-v1-... (bo‘sh qoldirilsa umumiy kalit ishlatiladi)",
     keyHint:
       "Xarajatlari umumiy hisob yoki boshqa loyihalar bilan aralashmasligi uchun bu loyiha so‘rovlarini o‘z kaliti orqali yo‘naltiring.",
     removeKey: "Kalitni olib tashlab umumiysini ishlatish",
@@ -1115,8 +1117,7 @@ export const uz: Messages = {
     openingPicker: "Jild tanlash oynasi ochilmoqda…",
     useExistingFolder: "Mavjud jilddan foydalanish",
     folderReadyHint: "Yangi Agent vazifalari shu jildda boshlanadi.",
-    folderEmptyHint:
-      "Biriktirilgan jildsiz bu yengil loyiha sifatida qoladi.",
+    folderEmptyHint: "Biriktirilgan jildsiz bu yengil loyiha sifatida qoladi.",
     openDesktopHint:
       "Bu jildni o‘zgartirish yoki olib tashlash uchun Solider Desktop’ni oching.",
     cancel: "Bekor qilish",
@@ -1207,8 +1208,7 @@ export const uz: Messages = {
     desktopReconnectingReason: "Desktop sandbox qayta ulanmoqda",
     desktopReconnectReason:
       "Agentdan foydalanish uchun Desktop sandbox’ni qayta ulang",
-    selectLocalReason:
-      "Agentdan foydalanish uchun mahalliy sandbox’ni tanlang",
+    selectLocalReason: "Agentdan foydalanish uchun mahalliy sandbox’ni tanlang",
     localReconnectReason:
       "Agentdan foydalanish uchun tanlangan mahalliy sandbox’ni qayta ulang",
     stillOffline: "Hali ham oflayn",
@@ -1250,7 +1250,8 @@ export const uz: Messages = {
     autoReviewFailed: "Avtomatik tasdiqlab bo‘lmadi",
     needsApproval: "Bu amal tasdiqlashingizni talab qiladi",
     riskLabel: "Xavf: {risk}",
-    sessionReconnectError: "Agent tasdiqlash sessiyasiga qayta ulanib bo‘lmadi.",
+    sessionReconnectError:
+      "Agent tasdiqlash sessiyasiga qayta ulanib bo‘lmadi.",
     sessionReconnecting: "Agent tasdiqlash sessiyasiga qayta ulanmoqda...",
     retryConnection: "Qayta ulanish",
     stopAgent: "Agentni to‘xtatish",
@@ -1790,7 +1791,8 @@ export const uz: Messages = {
     loadingMore: "Yuklanmoqda…",
     reportDialogTitle: "Zaiflik hisoboti",
     closeReportAria: "Zaiflik hisobotini yopish",
-    exportTruncatedWarning: "Mos keladigan dastlabki 5 000 ta topilma eksport qilindi.",
+    exportTruncatedWarning:
+      "Mos keladigan dastlabki 5 000 ta topilma eksport qilindi.",
     exportError: "Topilmalarni eksport qilib bo‘lmadi. Qayta urinib ko‘ring.",
     couldNotLoadTitle: "Topilmani yuklab bo‘lmadi",
     couldNotLoadDesc:
@@ -1810,7 +1812,8 @@ export const uz: Messages = {
     copySent: "Nusxa yuborildi. Endi u ularning Topilmalarida ko‘rinadi.",
     shareUserNotFound: "Ushbu elektron pochtali Solider hisobi topilmadi.",
     shareSelfShare: "Bu topilma allaqachon sizniki.",
-    shareRecipientUnavailable: "Ushbu foydalanuvchi hozir topilmalarni qabul qila olmaydi.",
+    shareRecipientUnavailable:
+      "Ushbu foydalanuvchi hozir topilmalarni qabul qila olmaydi.",
     shareNotFound: "Bu topilma endi mavjud emas.",
     shareFailed: "Topilmani ulashib bo‘lmadi. Qayta urinib ko‘ring.",
     findingClosedToast: "Topilma yopildi",
@@ -1890,7 +1893,8 @@ export const uz: Messages = {
     requiredSuffix: "(majburiy)",
     closureNotePlaceholder:
       "Nima o‘zgargani, qanday tekshirilgani yoki nima uchun yopilayotganini tasvirlang…",
-    closureNoteHint: "Kelajakda o‘zingiz tushunishingiz uchun yetarlicha tafsilot kiriting.",
+    closureNoteHint:
+      "Kelajakda o‘zingiz tushunishingiz uchun yetarlicha tafsilot kiriting.",
     closing: "Yopilmoqda…",
     closeFindingSubmit: "Topilmani yopish",
     feedbackSectionAria: "Topilma bo‘yicha fikr",
@@ -2155,7 +2159,8 @@ export const uz: Messages = {
     resumeFailed: "Davom ettirib bo‘lmadi. Saqlangan jarayon hali mavjud.",
     checkSavedRequestFailed:
       "Saqlangan so‘rovni tekshirib bo‘lmadi. Qayta urinib ko‘ring.",
-    onlyLatestEditable: "Faqat oxirgi foydalanuvchi xabarini tahrirlash mumkin.",
+    onlyLatestEditable:
+      "Faqat oxirgi foydalanuvchi xabarini tahrirlash mumkin.",
     partialSaveWarning:
       "Ayrim oxirgi chiqishlar saqlanmadi. Oxirgi saqlangan joydan davom ettirilmoqda.",
     queuedSendFailed:
