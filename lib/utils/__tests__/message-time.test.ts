@@ -45,4 +45,15 @@ describe("formatMessageActionTimestamp", () => {
     expect(formatMessageActionTimestamp(undefined)).toBeNull();
     expect(formatMessageActionTimestamp(Number.NaN)).toBeNull();
   });
+
+  it("formats 24-hour localized timestamps for uz and ru locales", () => {
+    const now = new Date(2026, 4, 29, 15, 0);
+    const sameDay = new Date(2026, 4, 29, 8, 36).getTime();
+    const older = new Date(2026, 11, 2, 14, 5).getTime();
+
+    expect(formatMessageActionTimestamp(sameDay, now, "uz")).toBe("08:36");
+    expect(formatMessageActionTimestamp(sameDay, now, "ru")).toBe("08:36");
+    expect(formatMessageActionTimestamp(older, now, "ru")).not.toContain("Dec");
+    expect(formatMessageActionTimestamp(older, now, "uz")).not.toContain("Dec");
+  });
 });

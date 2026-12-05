@@ -20,17 +20,21 @@ import {
 } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { useI18n } from "@/app/contexts/I18nContext";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
-export function formatDuration(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return "1s";
+export function formatDuration(ms: number, locale: Locale = "en"): string {
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return translate(locale, "workedFor.seconds", { seconds: 1 });
+  }
   if (ms < 60_000) {
     const seconds = Math.max(1, Math.round(ms / 1000));
-    return `${seconds}s`;
+    return translate(locale, "workedFor.seconds", { seconds });
   }
   const totalSeconds = Math.round(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${minutes}m ${seconds}s`;
+  return translate(locale, "workedFor.minutesSeconds", { minutes, seconds });
 }
 
 type WorkedForContextValue = {
@@ -283,7 +287,7 @@ export function WorkedForTrigger({
   onTouchStart,
   ...props
 }: WorkedForTriggerProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const { isOpen, hasWork, captureScrollPosition } = useWorkedFor();
   const timingStartedAtRef = useRef<number | null>(null);
   const getElapsedMs = useCallback(() => {
@@ -319,9 +323,13 @@ export function WorkedForTrigger({
   const text =
     label ??
     (isTiming
-      ? t("workedFor.workingFor", { duration: formatDuration(elapsedMs) })
+      ? t("workedFor.workingFor", {
+          duration: formatDuration(elapsedMs, locale),
+        })
       : typeof durationMs === "number" && durationMs > 0
-        ? t("workedFor.workedFor", { duration: formatDuration(durationMs) })
+        ? t("workedFor.workedFor", {
+            duration: formatDuration(durationMs, locale),
+          })
         : t("workedFor.worked"));
   const canToggle = hasWork && !isTiming;
   const handlePointerDown: WorkedForTriggerProps["onPointerDown"] = (event) => {

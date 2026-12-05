@@ -1,4 +1,5 @@
 import { AlertCircle, RefreshCw, Home } from "lucide-react";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,56 +10,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  pickLocaleFromAcceptLanguage,
+} from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { AutoRetryButton } from "./auto-retry-button";
 
 type ErrorCode = "429" | "401" | "403" | "500" | "502" | "503" | "504";
 
-const ERROR_MESSAGES: Record<
-  ErrorCode,
-  { title: string; description: string; autoRetry?: boolean }
-> = {
-  "429": {
-    title: "Too Many Requests",
-    description:
-      "Too many login attempts. Please wait a moment before trying again.",
-  },
-  "401": {
-    title: "Session Expired",
-    description:
-      "Your session has expired or the login link is no longer valid. Please sign in again.",
-  },
-  "403": {
-    title: "Access Denied",
-    description:
-      "You don't have permission to access this resource. Please sign in with a different account.",
-  },
-  "500": {
-    title: "Authentication Failed",
-    description:
-      "Something went wrong during sign in. This can happen when multiple browser tabs try to authenticate at the same time.",
-    autoRetry: true,
-  },
-  "502": {
-    title: "Service Unavailable",
-    description:
-      "Our authentication service is temporarily unavailable. Please try again in a few minutes.",
-  },
-  "503": {
-    title: "Service Unavailable",
-    description:
-      "Our authentication service is temporarily unavailable. Please try again in a few minutes.",
-  },
-  "504": {
-    title: "Request Timeout",
-    description:
-      "The authentication request timed out. Please check your connection and try again.",
-  },
-};
-
-const DEFAULT_ERROR = {
-  title: "Authentication Error",
-  description: "An unexpected error occurred during sign in. Please try again.",
-};
+const KNOWN_CODES: ReadonlySet<string> = new Set<ErrorCode>([
+  "429",
+  "401",
+  "403",
+  "500",
+  "502",
+  "503",
+  "504",
+]);
 
 type SearchParams = Promise<{ code?: string }>;
 
@@ -67,8 +37,24 @@ export default async function AuthErrorPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const { code } = await searchParams;
-  const errorInfo = ERROR_MESSAGES[code as ErrorCode] ?? DEFAULT_ERROR;
+  const [{ code }, cookieStore, requestHeaders] = await Promise.all([
+    searchParams,
+    cookies(),
+    headers(),
+  ]);
+  const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
+  const locale = isLocale(cookieLocale)
+    ? cookieLocale
+    : pickLocaleFromAcceptLanguage(requestHeaders.get("accept-language"));
+
+  const codeKey =
+    code && KNOWN_CODES.has(code) ? (code as ErrorCode) : ("default" as const);
+  const title = translate(locale, `authError.codes.${codeKey}.title`);
+  const description = translate(
+    locale,
+    `authError.codes.${codeKey}.description`,
+  );
+  const autoRetry = codeKey === "500";
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -77,33 +63,37 @@ export default async function AuthErrorPage({
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
             <AlertCircle className="h-6 w-6 text-destructive" />
           </div>
-          <CardTitle className="text-xl">{errorInfo.title}</CardTitle>
-          <CardDescription className="mt-2">
-            {errorInfo.description}
+          <CardTitle className="text-xl break-words">{title}</CardTitle>
+          <CardDescription className="mt-2 break-words">
+            {description}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {code && (
             <p className="text-center text-xs text-muted-foreground">
-              Error code: {code}
+              {translate(locale, "authError.errorCode", { code })}
             </p>
           )}
         </CardContent>
         <CardFooter className="flex flex-col gap-3 sm:flex-row w-full">
-          {errorInfo.autoRetry ? (
+          {autoRetry ? (
             <AutoRetryButton loginUrl="/login" />
           ) : (
-            <Button asChild className="flex-1 min-w-0">
+            <Button asChild className="w-full sm:flex-1 min-w-0">
               <a href="/login">
-                <RefreshCw className="h-4 w-4" />
-                Try Again
+                <RefreshCw className="h-4 w-4 shrink-0" />
+                {translate(locale, "authError.tryAgain")}
               </a>
             </Button>
           )}
-          <Button asChild variant="outline" className="flex-1 min-w-0">
+          <Button
+            asChild
+            variant="outline"
+            className="w-full sm:flex-1 min-w-0"
+          >
             <Link href="/">
-              <Home className="h-4 w-4" />
-              Go Home
+              <Home className="h-4 w-4 shrink-0" />
+              {translate(locale, "authError.goHome")}
             </Link>
           </Button>
         </CardFooter>

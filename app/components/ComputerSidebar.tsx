@@ -262,7 +262,6 @@ const ViewFileSummary = ({ file }: { file: NonNullable<SidebarContent> }) => {
     file.renderedPages && file.renderedPages.length > 0
       ? t("computerSidebar.pageSummary", {
           pages: file.renderedPages.join(", "),
-          count: file.renderedPages.length,
           pageCount: file.pageCount
             ? ` ${t("computerSidebar.ofPageCount", { count: file.pageCount })}`
             : "",
@@ -1110,7 +1109,26 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                                         <span
                                           className={`text-xs flex-shrink-0 ${getCategoryColor(sidebarContent.original.category as NoteCategory)}`}
                                         >
-                                          {sidebarContent.original.category}
+                                          {(
+                                            {
+                                              general: t(
+                                                "computerSidebar.noteCategories.general",
+                                              ),
+                                              findings: t(
+                                                "computerSidebar.noteCategories.findings",
+                                              ),
+                                              methodology: t(
+                                                "computerSidebar.noteCategories.methodology",
+                                              ),
+                                              questions: t(
+                                                "computerSidebar.noteCategories.questions",
+                                              ),
+                                              plan: t(
+                                                "computerSidebar.noteCategories.plan",
+                                              ),
+                                            } as Record<string, string>
+                                          )[sidebarContent.original.category] ??
+                                            sidebarContent.original.category}
                                         </span>
                                       </div>
                                       <div className="text-muted-foreground text-sm whitespace-pre-wrap">
@@ -1146,7 +1164,26 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                                       <span
                                         className={`text-xs flex-shrink-0 ${getCategoryColor(sidebarContent.modified.category as NoteCategory)}`}
                                       >
-                                        {sidebarContent.modified.category}
+                                        {(
+                                          {
+                                            general: t(
+                                              "computerSidebar.noteCategories.general",
+                                            ),
+                                            findings: t(
+                                              "computerSidebar.noteCategories.findings",
+                                            ),
+                                            methodology: t(
+                                              "computerSidebar.noteCategories.methodology",
+                                            ),
+                                            questions: t(
+                                              "computerSidebar.noteCategories.questions",
+                                            ),
+                                            plan: t(
+                                              "computerSidebar.noteCategories.plan",
+                                            ),
+                                          } as Record<string, string>
+                                        )[sidebarContent.modified.category] ??
+                                          sidebarContent.modified.category}
                                       </span>
                                     </div>
                                     <div className="text-muted-foreground text-sm whitespace-pre-wrap">
@@ -1198,7 +1235,25 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                                     <span
                                       className={`text-xs flex-shrink-0 ${getCategoryColor(note.category)}`}
                                     >
-                                      {note.category}
+                                      {(
+                                        {
+                                          general: t(
+                                            "computerSidebar.noteCategories.general",
+                                          ),
+                                          findings: t(
+                                            "computerSidebar.noteCategories.findings",
+                                          ),
+                                          methodology: t(
+                                            "computerSidebar.noteCategories.methodology",
+                                          ),
+                                          questions: t(
+                                            "computerSidebar.noteCategories.questions",
+                                          ),
+                                          plan: t(
+                                            "computerSidebar.noteCategories.plan",
+                                          ),
+                                        } as Record<string, string>
+                                      )[note.category] ?? note.category}
                                     </span>
                                   </div>
                                   <div className="text-muted-foreground text-sm whitespace-pre-wrap">
@@ -1317,7 +1372,7 @@ export const ComputerSidebarBase: React.FC<ComputerSidebarProps> = ({
                         : "text-muted-foreground"
                     }
                   >
-                    live
+                    {t("computerSidebar.live")}
                   </span>
                 </div>
                 {toolExecutions.length > 0 &&

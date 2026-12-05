@@ -839,7 +839,15 @@ const Transcript = memo(function Transcript({
                   {isParentUpdate
                     ? message.priority && message.priority !== "normal"
                       ? t("subagents.parentUpdatePriority", {
-                          priority: message.priority,
+                          priority:
+                            (
+                              {
+                                low: t("subagents.priorities.low"),
+                                normal: t("subagents.priorities.normal"),
+                                high: t("subagents.priorities.high"),
+                                urgent: t("subagents.priorities.urgent"),
+                              } as Record<string, string>
+                            )[message.priority] ?? message.priority,
                         })
                       : t("subagents.parentUpdate")
                     : t("subagents.defaultName")}
@@ -1114,8 +1122,7 @@ export const SubagentsSidebar = ({
                         })}
                         className="text-sm font-medium text-muted-foreground"
                       >
-                        {t("subagents.doneHeading")}{" "}
-                        <span aria-hidden>·</span>{" "}
+                        {t("subagents.doneHeading")} <span aria-hidden>·</span>{" "}
                         <span className="tabular-nums">{done.length}</span>
                       </h3>
                       <div className="mt-4 space-y-1">

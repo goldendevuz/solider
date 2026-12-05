@@ -1,5 +1,8 @@
+"use client";
+
 import { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface DotsSpinnerProps extends HTMLAttributes<HTMLDivElement> {
   size?: "sm" | "md" | "lg";
@@ -12,6 +15,7 @@ const DotsSpinner = ({
   className,
   ...props
 }: DotsSpinnerProps) => {
+  const { t } = useI18n();
   const sizeClasses = {
     sm: "w-1 h-1",
     md: "w-2 h-2",
@@ -38,7 +42,7 @@ const DotsSpinner = ({
         className,
       )}
       role="status"
-      aria-label="Loading"
+      aria-label={t("common.loading")}
       {...props}
     >
       <div
@@ -65,7 +69,7 @@ const DotsSpinner = ({
         )}
         style={{ animationDelay: "300ms" }}
       />
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{t("common.loadingEllipsis")}</span>
     </div>
   );
 };

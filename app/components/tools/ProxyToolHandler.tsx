@@ -62,12 +62,18 @@ function padRight(str: string, len: number): string {
     : str + " ".repeat(len - str.length);
 }
 
-function formatListRequests(r: any): string {
+function formatListRequests(r: any, locale: Locale): string {
   const requests = r.requests ?? [];
-  if (!requests.length) return "No requests captured.";
+  if (!requests.length) return translate(locale, "tools.proxyNoRequests");
 
   const lines: string[] = [
-    `${r.total_count} request${r.total_count !== 1 ? "s" : ""} (showing ${r.returned_count})`,
+    translate(
+      locale,
+      r.total_count === 1
+        ? "tools.proxyRequestsOne"
+        : "tools.proxyRequestsMany",
+      { total: r.total_count, returned: r.returned_count },
+    ),
     "",
     `${"ID".padEnd(6)} ${"METHOD".padEnd(7)} ${"STATUS".padEnd(7)} ${"HOST".padEnd(30)} PATH`,
     `${"------"} ${"-------"} ${"------"} ${"------------------------------"} ----`,
@@ -91,10 +97,22 @@ function formatListRequests(r: any): string {
   return lines.join("\n");
 }
 
-function formatViewRequest(r: any): string {
+function formatViewRequest(r: any, locale: Locale): string {
   if (r.matches) {
     const lines: string[] = [
-      `${r.total_matches} match${r.total_matches !== 1 ? "es" : ""} for "${r.search_pattern}"${r.truncated ? " (truncated)" : ""}`,
+      translate(
+        locale,
+        r.total_matches === 1
+          ? "tools.proxyMatchesOne"
+          : "tools.proxyMatchesMany",
+        {
+          total: r.total_matches,
+          pattern: r.search_pattern ?? "",
+          truncated: r.truncated
+            ? translate(locale, "tools.proxyTruncated")
+            : "",
+        },
+      ),
       "",
     ];
     for (const m of r.matches) {
@@ -104,12 +122,16 @@ function formatViewRequest(r: any): string {
   }
 
   const header = r.has_more
-    ? `[Lines ${r.showing_lines}, page ${r.page}/${r.total_pages}]\n\n`
+    ? `${translate(locale, "tools.proxyLinesPage", {
+        lines: r.showing_lines ?? "",
+        page: r.page ?? 1,
+        totalPages: r.total_pages ?? 1,
+      })}\n\n`
     : "";
   return header + (r.content ?? "");
 }
 
-function formatSendRequest(r: any): string {
+function formatSendRequest(r: any, locale: Locale): string {
   const lines: string[] = [];
 
   const code = r.status_code ?? 0;
@@ -127,29 +149,45 @@ function formatSendRequest(r: any): string {
     lines.push("");
     lines.push(r.body);
     if (r.body_truncated) {
-      lines.push(`\n(truncated -- ${r.body_size} bytes total)`);
+      lines.push(
+        `\n${translate(locale, "tools.proxyBodyTruncated", {
+          bytes: r.body_size ?? 0,
+        })}`,
+      );
     }
   }
 
   return lines.join("\n");
 }
 
-function formatScopeRules(r: any): string {
+function formatScopeRules(r: any, locale: Locale): string {
+  const allowLabel = translate(locale, "tools.proxyAllow");
+  const denyLabel = translate(locale, "tools.proxyDeny");
+
   if (r.scope) {
     const s = r.scope;
     const lines = [`${s.name}  (id:${s.id})`];
-    if (s.allowlist?.length) lines.push(`  allow: ${s.allowlist.join(", ")}`);
-    if (s.denylist?.length) lines.push(`  deny:  ${s.denylist.join(", ")}`);
+    if (s.allowlist?.length)
+      lines.push(`  ${allowLabel}: ${s.allowlist.join(", ")}`);
+    if (s.denylist?.length)
+      lines.push(`  ${denyLabel}:  ${s.denylist.join(", ")}`);
     if (r.message) lines.push(`\n${r.message}`);
     return lines.join("\n");
   }
 
   if (r.scopes) {
-    if (!r.scopes.length) return "No scopes defined.";
-    const lines = [`${r.count} scope${r.count !== 1 ? "s" : ""}`, ""];
+    if (!r.scopes.length) return translate(locale, "tools.proxyNoScopes");
+    const lines = [
+      translate(
+        locale,
+        r.count === 1 ? "tools.proxyScopesOne" : "tools.proxyScopesMany",
+        { count: r.count },
+      ),
+      "",
+    ];
     for (const s of r.scopes) {
       const allow = s.allowlist?.length ? s.allowlist.join(", ") : "*";
-      lines.push(`  ${s.name} (${s.id})  allow: ${allow}`);
+      lines.push(`  ${s.name} (${s.id})  ${allowLabel}: ${allow}`);
     }
     return lines.join("\n");
   }
@@ -158,12 +196,16 @@ function formatScopeRules(r: any): string {
   return JSON.stringify(r, null, 2);
 }
 
-function formatListSitemap(r: any): string {
+function formatListSitemap(r: any, locale: Locale): string {
   const entries = r.entries ?? [];
-  if (!entries.length) return "No sitemap entries.";
+  if (!entries.length) return translate(locale, "tools.proxyNoSitemapEntries");
 
   const lines: string[] = [
-    `${r.total_count} entr${r.total_count !== 1 ? "ies" : "y"} (${r.showing})`,
+    translate(
+      locale,
+      r.total_count === 1 ? "tools.proxyEntriesOne" : "tools.proxyEntriesMany",
+      { total: r.total_count, showing: r.showing ?? "" },
+    ),
     "",
   ];
 
@@ -182,7 +224,7 @@ function formatListSitemap(r: any): string {
   return lines.join("\n");
 }
 
-function formatViewSitemapEntry(r: any): string {
+function formatViewSitemapEntry(r: any, locale: Locale): string {
   const e = r.entry;
   if (!e) return JSON.stringify(r, null, 2);
 
@@ -190,7 +232,10 @@ function formatViewSitemapEntry(r: any): string {
 
   if (e.metadata) {
     lines.push(
-      `  ${e.metadata.isTls ? "https" : "http"} port ${e.metadata.port}`,
+      `  ${translate(locale, "tools.proxyPort", {
+        scheme: e.metadata.isTls ? "https" : "http",
+        port: e.metadata.port,
+      })}`,
     );
   }
 
@@ -204,7 +249,10 @@ function formatViewSitemapEntry(r: any): string {
 
   const rel = e.related_requests;
   if (rel?.requests?.length) {
-    lines.push(`\nRelated requests (${rel.total_count} total)`, "");
+    lines.push(
+      `\n${translate(locale, "tools.proxyRelatedRequests", { total: rel.total_count })}`,
+      "",
+    );
     for (const req of rel.requests) {
       const status = req.status ? `  ${req.status}` : "";
       const size = req.size ? `  ${req.size}B` : "";
@@ -217,21 +265,25 @@ function formatViewSitemapEntry(r: any): string {
   return lines.join("\n");
 }
 
-export function formatProxyOutput(toolName: string, result: any): string {
+export function formatProxyOutput(
+  toolName: string,
+  result: any,
+  locale: Locale = "en",
+): string {
   try {
     switch (toolName) {
       case "list_requests":
-        return formatListRequests(result);
+        return formatListRequests(result, locale);
       case "view_request":
-        return formatViewRequest(result);
+        return formatViewRequest(result, locale);
       case "send_request":
-        return formatSendRequest(result);
+        return formatSendRequest(result, locale);
       case "scope_rules":
-        return formatScopeRules(result);
+        return formatScopeRules(result, locale);
       case "list_sitemap":
-        return formatListSitemap(result);
+        return formatListSitemap(result, locale);
       case "view_sitemap_entry":
-        return formatViewSitemapEntry(result);
+        return formatViewSitemapEntry(result, locale);
       default:
         return JSON.stringify(result, null, 2);
     }
@@ -283,11 +335,13 @@ export const ProxyToolHandler = ({
   }, [input, toolName]);
 
   const finalOutput = useMemo(() => {
-    if (errorText) return `Error: ${errorText}`;
-    if (output?.result?.error) return `Error: ${output.result.error}`;
-    if (output?.result) return formatProxyOutput(toolName, output.result);
+    if (errorText) return t("tools.proxyErrorPrefix", { error: errorText });
+    if (output?.result?.error)
+      return t("tools.proxyErrorPrefix", { error: output.result.error });
+    if (output?.result)
+      return formatProxyOutput(toolName, output.result, locale);
     return "";
-  }, [output, errorText, toolName]);
+  }, [output, errorText, toolName, locale, t]);
 
   const isExecuting = state === "input-available" && status === "streaming";
 
@@ -322,7 +376,9 @@ export const ProxyToolHandler = ({
     if (isExecuting) return getProxyActionLabel(toolName, locale);
     if (output?.result?.error || errorText) {
       return t(
-        isStoppedByUser ? "tools.stoppedProxyAction" : "tools.proxyActionFailed",
+        isStoppedByUser
+          ? "tools.stoppedProxyAction"
+          : "tools.proxyActionFailed",
       );
     }
     return getProxyCompletedLabel(toolName, locale);

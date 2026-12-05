@@ -129,7 +129,7 @@ export const MessageActions = ({
   isAwaitingFeedbackDetails = false,
   sources = [],
 }: MessageActionsProps) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [isSourcesOpen, setIsSourcesOpen] = useState(false);
   const [isRegenerating, setIsRegenerating] = useState(false);
@@ -196,7 +196,11 @@ export const MessageActions = ({
   const isLastAssistantLoading =
     isLastAssistantMessage &&
     (status === "submitted" || status === "streaming");
-  const formattedCreatedAt = formatMessageActionTimestamp(messageCreatedAt);
+  const formattedCreatedAt = formatMessageActionTimestamp(
+    messageCreatedAt,
+    undefined,
+    locale,
+  );
   const timestampDateTime =
     formattedCreatedAt !== null && typeof messageCreatedAt === "number"
       ? new Date(messageCreatedAt).toISOString()
@@ -238,12 +242,18 @@ export const MessageActions = ({
 
           <div className="flex items-center space-x-2">
             <WithTooltip
-              display={copied ? t("messageActions.copied") : t("messageActions.copy")}
+              display={
+                copied ? t("messageActions.copied") : t("messageActions.copy")
+              }
               trigger={
                 <button
                   onClick={handleCopy}
                   className="p-1.5 opacity-70 hover:opacity-100 transition-opacity rounded hover:bg-secondary text-muted-foreground"
-                  aria-label={copied ? t("messageActions.copied") : t("messageActions.copy")}
+                  aria-label={
+                    copied
+                      ? t("messageActions.copied")
+                      : t("messageActions.copy")
+                  }
                 >
                   {copied ? <Check size={16} /> : <Copy size={16} />}
                 </button>

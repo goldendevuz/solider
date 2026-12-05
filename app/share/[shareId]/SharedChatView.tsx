@@ -98,7 +98,7 @@ type SharedSnapshot = {
 };
 
 export function SharedChatView({ shareId }: SharedChatViewProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const isMobile = useIsMobile();
   const { user, loading: authLoading } = useAuth();
   const { chatSidebarOpen, setChatSidebarOpen } = useGlobalState();
@@ -162,7 +162,9 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
   const isSnapshotCurrent = snapshot.shareId === shareId;
   const chat = isSnapshotCurrent ? snapshot.chat : undefined;
   const messages = isSnapshotCurrent ? snapshot.messages : undefined;
-  const taskTitle = chat?.title ? formatTaskTitle(chat.title) : chat?.title;
+  const taskTitle = chat?.title
+    ? formatTaskTitle(chat.title, locale)
+    : chat?.title;
 
   // Update page title when chat loads
   useEffect(() => {
@@ -171,9 +173,9 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
     }
 
     return () => {
-      document.title = "Shared Task | Solider";
+      document.title = t("tools.sharedPageTitle");
     };
-  }, [taskTitle]);
+  }, [taskTitle, t]);
 
   const handleContinueChat = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,7 +251,7 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
         {/* Header for unlogged users */}
         {!authLoading && !user && (
           <div className="flex-shrink-0">
-            <Header chatTitle={formatTaskTitle(chat.title)} />
+            <Header chatTitle={formatTaskTitle(chat.title, locale)} />
           </div>
         )}
 
@@ -276,7 +278,7 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
                 <ChatHeader
                   hasMessages={true}
                   hasActiveChat={true}
-                  chatTitle={formatTaskTitle(chat.title)}
+                  chatTitle={formatTaskTitle(chat.title, locale)}
                   isExistingChat={true}
                   isChatNotFound={false}
                   chatSidebarOpen={chatSidebarOpen}

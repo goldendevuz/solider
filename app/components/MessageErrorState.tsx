@@ -8,6 +8,8 @@ import {
 } from "@/lib/errors";
 import { useGlobalState } from "@/app/contexts/GlobalState";
 import { useI18n } from "@/app/contexts/I18nContext";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import type { ChatMode } from "@/types";
 import type { RetryOptions } from "../hooks/useChatHandlers";
 import { formatTaskUiCopy } from "@/app/utils/task-ui-copy";
@@ -20,7 +22,7 @@ interface MessageErrorStateProps {
   mode?: ChatMode;
 }
 
-const formatCountdown = (ms: number): string => {
+const formatCountdown = (ms: number, locale: Locale): string => {
   if (ms <= 0) return "";
   const totalSeconds = Math.floor(ms / 1000);
   const days = Math.floor(totalSeconds / 86400);
@@ -28,10 +30,11 @@ const formatCountdown = (ms: number): string => {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
 
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  if (minutes > 0) return `${minutes}m`;
-  return `${seconds}s`;
+  if (days > 0) return translate(locale, "duration.daysHours", { days, hours });
+  if (hours > 0)
+    return translate(locale, "duration.hoursMinutes", { hours, minutes });
+  if (minutes > 0) return translate(locale, "duration.minutes", { minutes });
+  return translate(locale, "duration.seconds", { seconds });
 };
 
 /**
@@ -44,7 +47,7 @@ export const MessageErrorState = ({
   onReconnect,
 }: MessageErrorStateProps) => {
   const { initializeNewChat } = useGlobalState();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const displayError = useMemo(
     () => deserializeChatSDKErrorFromStream(error) ?? error,
     [error],
@@ -124,7 +127,9 @@ export const MessageErrorState = ({
         )}
         {isRateLimitError && waiting && (
           <p className="text-xs text-muted-foreground mt-1">
-            {t("errors.resetsIn", { time: formatCountdown(timeRemaining) })}
+            {t("errors.resetsIn", {
+              time: formatCountdown(timeRemaining, locale),
+            })}
           </p>
         )}
         {isRateLimitError && (
@@ -142,7 +147,9 @@ export const MessageErrorState = ({
             disabled={waiting}
           >
             {waiting
-              ? t("errors.tryAgainIn", { time: formatCountdown(timeRemaining) })
+              ? t("errors.tryAgainIn", {
+                  time: formatCountdown(timeRemaining, locale),
+                })
               : t("errors.tryAgain")}
           </Button>
         ) : isProviderContentBlocked ? (

@@ -112,12 +112,10 @@ export function useQueuedMessageDelivery(props: Props) {
             return;
           }
           if (response.status !== 204)
-            throw new Error("Could not check the Agent run. Try again.");
+            throw new Error(t("chatToasts.queuedCheckRunFailed"));
           const elapsed = Date.now() - firstAttemptAt;
           if (elapsed < 0 || elapsed >= QUEUED_SEND_RETRY_WINDOW_MS) {
-            throw new Error(
-              "Reload this chat and review its saved progress before sending this message again.",
-            );
+            throw new Error(t("chatToasts.queuedReloadBeforeRetry"));
           }
         }
         if (
@@ -134,9 +132,7 @@ export function useQueuedMessageDelivery(props: Props) {
           existingIndex >= 0 &&
           messages.slice(existingIndex + 1).some((item) => item.role === "user")
         ) {
-          throw new Error(
-            "A newer message was sent. Review the chat before sending this message again.",
-          );
+          throw new Error(t("chatToasts.queuedNewerMessageSent"));
         }
         const admitted = new Promise<void>((resolve) => {
           attempt.onAccepted = resolve;

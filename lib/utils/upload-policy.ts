@@ -1,4 +1,6 @@
 import type { ChatMode } from "@/types/chat";
+import type { Locale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import {
   MAX_AGENT_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_BYTES,
@@ -74,18 +76,24 @@ export function validateUploadPolicy(args: {
   size: number;
   mediaType: string;
   surface?: "client" | "backend";
+  locale?: Locale;
 }): { valid: true } | { valid: false; code: string; message: string } {
+  const locale = args.locale ?? "en";
   const { maxFileSizeBytes, maxProviderImageSizeBytes } =
     getUploadLimitsForMode(args.mode, { surface: args.surface });
 
   if (args.size > maxFileSizeBytes) {
-    const agentTip = !isAgentUploadMode(args.mode)
-      ? ` ${AGENT_UPLOAD_TIP}`
-      : "";
+    const sizeMb = maxFileSizeBytes / (1024 * 1024);
     return {
       valid: false,
       code: "FILE_SIZE_EXCEEDED",
-      message: `File size must be less than ${maxFileSizeBytes / (1024 * 1024)}MB.${agentTip}`,
+      message: translate(
+        locale,
+        isAgentUploadMode(args.mode)
+          ? "chatToasts.fileTooLarge"
+          : "chatToasts.fileTooLargeWithAgentTip",
+        { sizeMb },
+      ),
     };
   }
 
@@ -94,10 +102,13 @@ export function validateUploadPolicy(args: {
     isSupportedImageMediaType(args.mediaType) &&
     args.size > maxProviderImageSizeBytes
   ) {
+    const sizeMb = maxProviderImageSizeBytes / (1024 * 1024);
     return {
       valid: false,
       code: "IMAGE_SIZE_EXCEEDED",
-      message: `Image size must be less than ${maxProviderImageSizeBytes / (1024 * 1024)}MB. ${AGENT_UPLOAD_TIP}`,
+      message: translate(locale, "chatToasts.imageTooLargeWithAgentTip", {
+        sizeMb,
+      }),
     };
   }
 

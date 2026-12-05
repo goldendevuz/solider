@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { Locale } from "@/lib/i18n/locales";
 
 export const SITE_NAME = "Solider";
 export const SITE_URL = "https://solider.uz";
@@ -17,8 +18,17 @@ export const PUBLIC_PAGE_LAST_MODIFIED = {
   terms: "2026-12-02",
 } as const;
 
-export function formatPublicPageDate(date: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+const PUBLIC_DATE_LOCALES: Record<Locale, string> = {
+  en: "en-US",
+  ru: "ru-RU",
+  uz: "uz-UZ",
+};
+
+export function formatPublicPageDate(
+  date: string,
+  locale: Locale = "en",
+): string {
+  return new Intl.DateTimeFormat(PUBLIC_DATE_LOCALES[locale], {
     dateStyle: "long",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));

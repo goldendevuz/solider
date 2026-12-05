@@ -6,6 +6,9 @@ export const ru: Messages = {
     paid: "Платная",
     language: "Язык",
     close: "Закрыть",
+    loading: "Загрузка",
+    loadingEllipsis: "Загрузка...",
+    deleting: "Удаление…",
   },
   models: {
     title: "Выберите модель",
@@ -99,7 +102,7 @@ export const ru: Messages = {
     pdf: "PDF",
     image: "Изображение",
     pageSummary: "Страницы {pages}{pageCount}{truncated}",
-    ofPageCount: " из {count}",
+    ofPageCount: "из {count}",
     firstPagesShown: "показаны первые {count}",
     filenamePage: "{filename}, страница {page}",
     viewedFile: "Просмотрен файл: {kind}",
@@ -137,6 +140,13 @@ export const ru: Messages = {
     after: "После",
     noteDeleted: "Заметка «{title}» удалена",
     noNotesFound: "Заметки не найдены",
+    noteCategories: {
+      general: "общее",
+      findings: "уязвимости",
+      methodology: "методология",
+      questions: "вопросы",
+      plan: "план",
+    },
     previousToolExecution: "Предыдущее выполнение инструмента",
     nextToolExecution: "Следующее выполнение инструмента",
     toolExecutionPosition: "Выполнение инструмента {current} из {total}",
@@ -458,6 +468,7 @@ export const ru: Messages = {
     save: "Сохранить",
     deleteTaskQuestion: "Удалить задачу?",
     deleteTaskDescription: "Задача «{title}» будет удалена.",
+    deleteNotesPrefix: "Перейдите в ",
     settings: "настройки",
     deleteNotesHint:
       ", чтобы удалить заметки, сохранённые во время этой задачи.",
@@ -563,6 +574,7 @@ export const ru: Messages = {
     terms: "Условия",
     middle: " и подтверждаете, что прочли ",
     privacy: "Политику конфиденциальности",
+    suffix: ".",
     cookies: "Настройки cookie",
   },
   chatHeader: {
@@ -728,6 +740,8 @@ export const ru: Messages = {
     executingCommand: "Выполнение команды",
     reviewingBeforeExecution: "Проверка перед выполнением…",
     awaitingApproval: "Ожидает подтверждения…",
+    processingOutput: "Обработка вывода...",
+    renderingOutput: "Отрисовка вывода...",
   },
   diffView: {
     diff: "Изменения",
@@ -985,6 +999,12 @@ export const ru: Messages = {
     evidenceUnverified: "Не удалось подтвердить доказательства",
     parentUpdate: "Обновление от основного агента",
     parentUpdatePriority: "Обновление от основного агента · {priority}",
+    priorities: {
+      low: "низкий",
+      normal: "обычный",
+      high: "высокий",
+      urgent: "срочный",
+    },
     cancelFailed: "Не удалось отменить",
     cancelError: "Не удалось отменить этого субагента. Попробуйте снова.",
     sidebarAria: "Субагенты",
@@ -1035,6 +1055,7 @@ export const ru: Messages = {
   },
   chatLayout: {
     taskSidebarAria: "Боковая панель задач",
+    connecting: "Подключение…",
   },
   todoPanel: {
     taskProgress: "Ход выполнения",
@@ -1229,6 +1250,20 @@ export const ru: Messages = {
     allowForRun: "Разрешить для этого запуска",
     allowConversation: "Разрешить в этом диалоге",
     sendErrorFallback: "Не удалось отправить ответ на подтверждение.",
+    noActiveSession: "Нет активной сессии подтверждения Агента.",
+    missingChatIdentity:
+      "В запросе подтверждения Агента отсутствует идентификатор чата.",
+    requestFailedStatus: "Ошибка запроса подтверждения Агента: {status}",
+    riskCategories: {
+      routine: "обычное действие",
+      destructive: "разрушительное действие",
+      credential_access: "доступ к учётным данным",
+      data_egress: "передача данных наружу",
+      security_weakening: "ослабление защиты",
+      scope_expansion: "расширение области",
+      prompt_injection: "инъекция промпта",
+      unknown: "неизвестно",
+    },
     approved: "Одобрено",
     denied: "Отклонено",
     sending: "Отправка...",
@@ -1658,6 +1693,27 @@ export const ru: Messages = {
     sharedInvalidLinkDesc:
       "Похоже, эта ссылка повреждена. Проверьте URL и повторите попытку.",
     sharedLoading: "Загрузка общего чата...",
+    sharedPageTitle: "Общая задача | Solider",
+    sharedPageDesc: "Просмотр общего диалога из Solider",
+    proxyNoRequests: "Запросы не перехвачены.",
+    proxyRequestsOne: "{total} запрос (показано {returned})",
+    proxyRequestsMany: "{total} запросов (показано {returned})",
+    proxyMatchesOne: "{total} совпадение для «{pattern}»{truncated}",
+    proxyMatchesMany: "{total} совпадений для «{pattern}»{truncated}",
+    proxyTruncated: " (обрезано)",
+    proxyLinesPage: "[Строки {lines}, стр. {page}/{totalPages}]",
+    proxyBodyTruncated: "(обрезано — всего {bytes} байт)",
+    proxyAllow: "разрешено",
+    proxyDeny: "запрещено",
+    proxyNoScopes: "Области не заданы.",
+    proxyScopesOne: "{count} область",
+    proxyScopesMany: "{count} областей",
+    proxyNoSitemapEntries: "Записей карты сайта нет.",
+    proxyEntriesOne: "{total} запись ({showing})",
+    proxyEntriesMany: "{total} записей ({showing})",
+    proxyPort: "{scheme} порт {port}",
+    proxyRelatedRequests: "Связанные запросы (всего {total})",
+    proxyErrorPrefix: "Ошибка: {error}",
     sharedNotFoundTitle: "Задача не найдена",
     sharedNotFoundDesc:
       "Эта общая задача не существует или больше недоступна. Возможно, владелец отменил доступ.",
@@ -1898,6 +1954,40 @@ export const ru: Messages = {
       "Последние исправления ({count}). Прежнее содержимое отчёта здесь не сохраняется.",
     historyChanged: "Изменено:",
     historyNoFieldsChanged: "Поля отчёта не менялись",
+    csvHeaders: {
+      title: "Заголовок",
+      target: "Цель",
+      category: "Категория",
+      severity: "Критичность",
+      cvss: "CVSS",
+      status: "Статус",
+      found: "Обнаружено",
+    },
+    fieldLabels: {
+      title: "заголовок",
+      target: "цель",
+      category: "категория",
+      severity: "критичность",
+      cvss_score: "оценка CVSS",
+      cvss_vector: "вектор CVSS",
+      status: "статус",
+      description: "описание",
+      impact: "последствия",
+      remediation: "исправление",
+      evidence: "доказательства",
+      evidence_refs: "ссылки на доказательства",
+      steps_to_reproduce: "шаги воспроизведения",
+      endpoint: "конечная точка",
+      method: "метод",
+      parameter: "параметр",
+      confidence: "уверенность",
+      confidence_rationale: "обоснование уверенности",
+      counterevidence: "контрдоказательства",
+      severity_change_conditions: "условия изменения критичности",
+      cwe: "CWE",
+      cve: "CVE",
+      references: "ссылки",
+    },
     historyMeta:
       "Критичность: {prevSeverity} ({prevScore}) → {severity} ({score}). Уверенность: {prevConfidence} → {confidence}.",
     viewCorrectionMessage: "Открыть сообщение с исправлением",
@@ -2203,5 +2293,139 @@ export const ru: Messages = {
     readPastedLocalFailed:
       "Не удалось прочитать вложение со вставленным текстом",
     fileNotFound: "Файл не найден",
+    loadingComputerSelection: "Загрузка выбранного компьютера для задачи",
+    checkingComputerConnection: "Проверка подключения вашего компьютера",
+    reconnectComputerOrChoose:
+      "Переподключите компьютер или выберите другую среду",
+    sandboxFallbackCloud: "Облако",
+    localSandboxUnavailableFallback:
+      "Локальная среда недоступна. Используется {name}; файлы хоста, диски, localhost и частные сети недоступны до повторного подключения.",
+    selectedSandboxDisconnectedFallback:
+      "Выбранная среда отключилась. Переключено на {name}. Команды выполняются там, а не на выбранном компьютере.",
+    genericError: "Произошла ошибка.",
+    continuationAlreadyStarting: "Продолжение уже запускается.",
+    browserContinueAgentStartFailed:
+      "Заметка сохранена, но Агент не смог запуститься. Попробуйте нажать «Отправить и продолжить» снова.",
+    queuedCheckRunFailed:
+      "Не удалось проверить выполнение Агента. Попробуйте снова.",
+    queuedReloadBeforeRetry:
+      "Обновите этот чат и проверьте сохранённый прогресс перед повторной отправкой сообщения.",
+    queuedNewerMessageSent:
+      "Было отправлено более новое сообщение. Проверьте чат перед повторной отправкой этого сообщения.",
+    couldNotReadFileMeta: "{name}: не удалось прочитать метаданные файла",
+    couldNotReadImageFile: "{name}: не удалось прочитать файл изображения",
+    fileTooLarge: "Размер файла должен быть меньше {sizeMb} МБ.",
+    fileTooLargeWithAgentTip:
+      "Размер файла должен быть меньше {sizeMb} МБ. Переключитесь в режим Агента, чтобы загружать более крупные файлы для анализа в среде.",
+    imageTooLargeWithAgentTip:
+      "Размер изображения должен быть меньше {sizeMb} МБ. Переключитесь в режим Агента, чтобы загружать более крупные файлы для анализа в среде.",
+    imageCorrupt: "Файл изображения повреждён или не может быть декодирован",
+    imageValidationFailed: "Не удалось проверить изображение: {detail}",
+    branchTooLarge:
+      "Эта задача слишком велика для ветвления с этого сообщения. Попробуйте создать ветку от более раннего сообщения. Исходная задача не изменена.",
+    branchFailed: "Не удалось создать ветку задачи. Попробуйте ещё раз.",
+  },
+  duration: {
+    daysHours: "{days}д {hours}ч",
+    days: "{days}д",
+    hoursMinutes: "{hours}ч {minutes}м",
+    hours: "{hours}ч",
+    minutes: "{minutes}м",
+    seconds: "{seconds}с",
+  },
+  authError: {
+    codes: {
+      "429": {
+        title: "Слишком много запросов",
+        description:
+          "Слишком много попыток входа. Подождите немного и повторите попытку.",
+      },
+      "401": {
+        title: "Сессия истекла",
+        description:
+          "Срок действия вашей сессии истёк или ссылка для входа больше недействительна. Войдите снова.",
+      },
+      "403": {
+        title: "Доступ запрещён",
+        description:
+          "У вас нет прав для доступа к этому ресурсу. Войдите под другой учётной записью.",
+      },
+      "500": {
+        title: "Ошибка входа",
+        description:
+          "Во время входа что-то пошло не так. Это бывает, когда несколько вкладок браузера пытаются войти одновременно.",
+      },
+      "502": {
+        title: "Сервис недоступен",
+        description:
+          "Сервис входа временно недоступен. Попробуйте снова через несколько минут.",
+      },
+      "503": {
+        title: "Сервис недоступен",
+        description:
+          "Сервис входа временно недоступен. Попробуйте снова через несколько минут.",
+      },
+      "504": {
+        title: "Время ожидания истекло",
+        description:
+          "Превышено время ожидания запроса входа. Проверьте соединение и повторите попытку.",
+      },
+      default: {
+        title: "Ошибка аутентификации",
+        description:
+          "При входе произошла непредвиденная ошибка. Попробуйте ещё раз.",
+      },
+    },
+    errorCode: "Код ошибки: {code}",
+    tryAgain: "Повторить",
+    goHome: "На главную",
+    retrying: "Повторная попытка...",
+    retryingIn: "Повтор через {seconds} с...",
+  },
+  signupPage: {
+    title: "Создайте аккаунт",
+    bonusHeadingOne:
+      "Зарегистрируйтесь и получите {count} дополнительный бесплатный запрос",
+    bonusHeadingMany:
+      "Зарегистрируйтесь и получите {count} дополнительных бесплатных запросов",
+    referralHeading: "Регистрация по пригласительной ссылке",
+    referralLineNamed:
+      "Вы регистрируетесь по пригласительной ссылке от {name}. Создайте аккаунт, чтобы активировать стартовые запросы.",
+    referralLineGeneric:
+      "Вы регистрируетесь по пригласительной ссылке. Создайте аккаунт, чтобы активировать стартовые запросы.",
+    continue: "Продолжить регистрацию",
+    alreadyHaveAccount: "Уже есть аккаунт?",
+    logIn: "Войти",
+    termsPrefix: "Продолжая, вы принимаете ",
+    termsLink: "Условия использования",
+    termsAnd: " и ",
+    privacyLink: "Политику конфиденциальности",
+    termsLearnPrefix: ". Узнайте, как мы обрабатываем данные, на странице ",
+    trustLink: "Безопасность и доверие",
+    termsLearnSuffix: ".",
+  },
+  desktopCallback: {
+    redirectTitle: "Переход в Solider...",
+    openingTitle: "Открываем Solider Desktop...",
+    openingDesc:
+      "Если приложение не открылось автоматически, нажмите кнопку ниже.",
+    openSolider: "Открыть Solider",
+    authErrorTitle: "Ошибка аутентификации",
+    returnToApp: "Вернуться в приложение",
+    home: "На главную",
+    tryAgain: "Повторить",
+    authFailed: "Ошибка входа. Попробуйте ещё раз.",
+    invalidRequest: "Некорректный запрос входа. Попробуйте ещё раз.",
+    sessionExpired: "Срок действия сессии входа истёк. Попробуйте ещё раз.",
+    serverConfigError: "Ошибка конфигурации сервера. Попробуйте позже.",
+    transferFailed: "Не удалось создать передачу сессии. Попробуйте ещё раз.",
+    signInRequiredTitle: "Требуется вход",
+    signInRequiredDesc: "Чтобы открыть эту страницу, необходимо войти.",
+    noTokenDesc: "Токен аутентификации не передан. Попробуйте войти снова.",
+    invalidOriginDesc:
+      "Этот запрос входа был начат не из данного настольного приложения. Попробуйте войти снова.",
+    expiredSessionTitle: "Сессия истекла",
+    expiredSessionDesc:
+      "Срок действия вашей сессии аутентификации истёк. Попробуйте войти снова.",
   },
 };

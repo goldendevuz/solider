@@ -107,7 +107,15 @@ export const ReportToolHandler = memo(function ReportToolHandler({
                   {report.title}
                 </Link>
                 <span className="shrink-0 text-xs capitalize text-muted-foreground">
-                  {report.severity}
+                  {(
+                    {
+                      critical: t("findings.severities.critical"),
+                      high: t("findings.severities.high"),
+                      medium: t("findings.severities.medium"),
+                      low: t("findings.severities.low"),
+                      info: t("findings.severities.info"),
+                    } as Record<string, string>
+                  )[report.severity] ?? report.severity}
                 </span>
               </li>
             ))}

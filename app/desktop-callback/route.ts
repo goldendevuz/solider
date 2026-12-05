@@ -1,8 +1,25 @@
 import { publicUrl } from "@/lib/auth/public-url";
 import { NextResponse } from "next/server";
 import { exchangeDesktopTransferToken } from "@/lib/desktop-auth";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  pickLocaleFromAcceptLanguage,
+  type Locale,
+} from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const DESKTOP_AUTH_STATE_REGEX = /^[a-f0-9]{64}$/;
+
+function resolveRequestLocale(request: Request): Locale {
+  const cookieHeader = request.headers.get("cookie") ?? "";
+  const match = cookieHeader.match(
+    new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]+)`),
+  );
+  const cookieValue = match?.[1] ? decodeURIComponent(match[1]) : null;
+  if (isLocale(cookieValue)) return cookieValue;
+  return pickLocaleFromAcceptLanguage(request.headers.get("accept-language"));
+}
 
 function getCookieMaxAge(): number {
   const envMaxAge = process.env.WORKOS_COOKIE_MAX_AGE;
@@ -37,14 +54,19 @@ function renderErrorPage(
   title: string,
   message: string,
   retryUrl: string,
+  locale: Locale,
 ): string {
   const safeTitle = escapeHtml(title);
   const safeMessage = escapeHtml(message);
+  const safeHome = escapeHtml(translate(locale, "desktopCallback.home"));
+  const safeTryAgain = escapeHtml(
+    translate(locale, "desktopCallback.tryAgain"),
+  );
   const safeRetryUrl = JSON.stringify(retryUrl);
 
   return `
 <!DOCTYPE html>
-<html>
+<html lang="${locale}">
 <head>
   <meta charset="utf-8">
   <title>${safeTitle}</title>
@@ -86,8 +108,8 @@ function renderErrorPage(
     <h1>${safeTitle}</h1>
     <p>${safeMessage}</p>
     <div class="buttons">
-      <button class="secondary" onclick="window.location.href='/'">Home</button>
-      <button onclick="handleRetry()">Try Again</button>
+      <button class="secondary" onclick="window.location.href='/'">${safeHome}</button>
+      <button onclick="handleRetry()">${safeTryAgain}</button>
     </div>
   </div>
   <script>
@@ -117,17 +139,20 @@ export async function GET(request: Request) {
   const error = url.searchParams.get("error");
   const retryUrl = `${url.origin}/desktop-login`;
 
+  const locale = resolveRequestLocale(request);
+
   const noStoreHeaders = {
-    "Content-Type": "text/html",
+    "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
   };
 
   if (error === "unauthenticated") {
     return new Response(
       renderErrorPage(
-        "Sign In Required",
-        "You need to sign in to access this page.",
+        translate(locale, "desktopCallback.signInRequiredTitle"),
+        translate(locale, "desktopCallback.signInRequiredDesc"),
         retryUrl,
+        locale,
       ),
       { status: 401, headers: noStoreHeaders },
     );
@@ -137,9 +162,10 @@ export async function GET(request: Request) {
     console.warn("[Desktop Callback] No token provided in callback URL");
     return new Response(
       renderErrorPage(
-        "Authentication Error",
-        "No authentication token was provided. Please try signing in again.",
+        translate(locale, "desktopCallback.authErrorTitle"),
+        translate(locale, "desktopCallback.noTokenDesc"),
         retryUrl,
+        locale,
       ),
       { status: 400, headers: noStoreHeaders },
     );
@@ -152,9 +178,10 @@ export async function GET(request: Request) {
     console.warn("[Desktop Callback] Missing or invalid desktop auth state");
     return new Response(
       renderErrorPage(
-        "Authentication Error",
-        "This sign-in request was not started from this desktop app. Please try signing in again.",
+        translate(locale, "desktopCallback.authErrorTitle"),
+        translate(locale, "desktopCallback.invalidOriginDesc"),
         retryUrl,
+        locale,
       ),
       { status: 400, headers: noStoreHeaders },
     );
@@ -168,9 +195,10 @@ export async function GET(request: Request) {
     console.warn("[Desktop Callback] Token exchange failed");
     return new Response(
       renderErrorPage(
-        "Session Expired",
-        "Your authentication session has expired. Please try signing in again.",
+        translate(locale, "desktopCallback.expiredSessionTitle"),
+        translate(locale, "desktopCallback.expiredSessionDesc"),
         retryUrl,
+        locale,
       ),
       { status: 400, headers: noStoreHeaders },
     );

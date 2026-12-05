@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const STORAGE_KEY = "auth_retry_state";
 const BASE_DELAY = 5;
@@ -54,6 +55,7 @@ interface AutoRetryButtonProps {
 }
 
 export function AutoRetryButton({ loginUrl }: AutoRetryButtonProps) {
+  const { t } = useI18n();
   const [countdown, setCountdown] = useState<number | null>(null);
   const [cancelled, setCancelled] = useState(false);
 
@@ -87,10 +89,10 @@ export function AutoRetryButton({ loginUrl }: AutoRetryButtonProps) {
 
   if (cancelled) {
     return (
-      <Button asChild className="flex-1 min-w-0">
+      <Button asChild className="w-full sm:flex-1 min-w-0">
         <a href={loginUrl}>
-          <RefreshCw className="h-4 w-4" />
-          Try Again
+          <RefreshCw className="h-4 w-4 shrink-0" />
+          {t("authError.tryAgain")}
         </a>
       </Button>
     );
@@ -98,17 +100,22 @@ export function AutoRetryButton({ loginUrl }: AutoRetryButtonProps) {
 
   if (countdown === null) {
     return (
-      <Button className="flex-1 min-w-0" disabled>
-        <RefreshCw className="h-4 w-4 animate-spin" />
-        Retrying...
+      <Button className="w-full sm:flex-1 min-w-0" disabled>
+        <RefreshCw className="h-4 w-4 shrink-0 animate-spin" />
+        {t("authError.retrying")}
       </Button>
     );
   }
 
   return (
-    <Button className="flex-1 min-w-0" onClick={() => setCancelled(true)}>
-      <RefreshCw className="h-4 w-4 animate-spin" />
-      Retrying in {countdown}s...
+    <Button
+      className="w-full sm:flex-1 min-w-0"
+      onClick={() => setCancelled(true)}
+    >
+      <RefreshCw className="h-4 w-4 shrink-0 animate-spin" />
+      <span className="truncate">
+        {t("authError.retryingIn", { seconds: countdown })}
+      </span>
     </Button>
   );
 }

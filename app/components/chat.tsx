@@ -515,7 +515,7 @@ export const Chat = ({ autoResume }: { autoResume: boolean }) => {
 };
 
 const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const convex = useConvex();
   const { sendDisabledReason: connectionSendDisabledReason } =
     useSelectedComputerConnection();
@@ -714,7 +714,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
   >(null);
   const computerSendDisabledReason =
     isExistingChat && initializedSandboxChatId !== chatId
-      ? "Loading the task's computer selection"
+      ? t("chatToasts.loadingComputerSelection")
       : connectionSendDisabledReason;
   const computerSendDisabledReasonRef = useCommittedRef(
     computerSendDisabledReason,
@@ -1240,10 +1240,17 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
           setSandboxPreference(fallbackData.actualSandbox, { remember: false });
 
           // Show toast notification
+          const fallbackName =
+            fallbackData.actualSandboxName ||
+            t("chatToasts.sandboxFallbackCloud");
           const message =
             fallbackData.reason === "no_local_connections"
-              ? `Local sandbox unavailable. Using ${fallbackData.actualSandboxName || "Cloud"}; host files, drives, localhost, and private networks are unavailable until local reconnects.`
-              : `Selected sandbox disconnected. Switched to ${fallbackData.actualSandboxName || "Cloud"}. Commands run there, not on the selected host.`;
+              ? t("chatToasts.localSandboxUnavailableFallback", {
+                  name: fallbackName,
+                })
+              : t("chatToasts.selectedSandboxDisconnectedFallback", {
+                  name: fallbackName,
+                });
           toast.info(message, { duration: 8000 });
           break;
         }
@@ -1298,7 +1305,9 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
         }
       } else if (isMobile && displayError.name !== "AbortError") {
         toast.error(
-          formatTaskUiCopy(displayError.message || "An error occurred."),
+          formatTaskUiCopy(
+            displayError.message || t("chatToasts.genericError"),
+          ),
         );
       }
     },
@@ -1357,7 +1366,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
   const continueBrowserHandoff = useCallback(
     async (message: { id: string; text: string }) => {
       if (browserHandoffAdmissionRef.current)
-        throw new Error("A continuation is already starting.");
+        throw new Error(t("chatToasts.continuationAlreadyStarting"));
       if (computerSendDisabledReasonRef.current)
         throw new Error(computerSendDisabledReasonRef.current);
       // Keep the private saved note immutable; this is only a restart signal.
@@ -1401,9 +1410,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
         );
         await Promise.race([sending, admitted]);
         if (!accepted)
-          throw new Error(
-            "Your note is saved, but the Agent could not start. Try Send and continue again.",
-          );
+          throw new Error(t("chatToasts.browserContinueAgentStartFailed"));
       } finally {
         browserHandoffAdmissionRef.current = null;
       }
@@ -1419,6 +1426,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
       todosRef,
       agentPermissionModeRef,
       requestSelectedModelRef,
+      t,
     ],
   );
 
@@ -2348,10 +2356,10 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
         router.push(`/c/${newChatId}`);
       } catch (error) {
         console.error("Failed to branch chat:", error);
-        toast.error(getBranchErrorMessage(error));
+        toast.error(getBranchErrorMessage(error, locale));
       }
     },
-    [branchChatMutation, initializeChat, router, t],
+    [branchChatMutation, initializeChat, locale, router, t],
   );
 
   const isRouteTransitioning =
@@ -2684,7 +2692,7 @@ const ChatContent = ({ autoResume }: { autoResume: boolean }) => {
             }
             aria-label={
               computerSidebarOverlay && sidebarOpen
-                ? "Solider’s Computer"
+                ? t("computerSidebar.soliderComputer")
                 : undefined
             }
             tabIndex={computerSidebarOverlay ? -1 : undefined}

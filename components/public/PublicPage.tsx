@@ -41,7 +41,7 @@ export function PublicPage({ page }: { page: PageKey }) {
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           {t("footer.updated", {
-            date: formatPublicPageDate(MODIFIED[page]),
+            date: formatPublicPageDate(MODIFIED[page], locale),
           })}
         </p>
         <div className="mt-12 space-y-10">

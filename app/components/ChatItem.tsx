@@ -126,8 +126,8 @@ const ChatItem: React.FC<ChatItemProps> = ({
   isAwaitingApproval = false,
   lastRunFinishedAt,
 }) => {
-  const { t } = useI18n();
-  const taskTitle = formatTaskTitle(title);
+  const { locale, t } = useI18n();
+  const taskTitle = formatTaskTitle(title, locale);
   const router = useRouter();
   const pathname = usePathname();
   const [isHovered, setIsHovered] = useState(false);
@@ -284,7 +284,9 @@ const ChatItem: React.FC<ChatItemProps> = ({
             method: "DELETE",
           });
           if (!response.ok)
-            throw new Error((await response.text()) || t("chatItem.deleteFailed"));
+            throw new Error(
+              (await response.text()) || t("chatItem.deleteFailed"),
+            );
         },
         { chatId: id },
         t("chatItem.deletingTask"),
@@ -503,7 +505,9 @@ const ChatItem: React.FC<ChatItemProps> = ({
                 </TooltipTrigger>
                 <TooltipContent side="right">
                   <p className="text-xs">
-                    {t("chatItem.branchedFrom", { title: formatTaskTitle(branchedFromTitle) })}
+                    {t("chatItem.branchedFrom", {
+                      title: formatTaskTitle(branchedFromTitle, locale),
+                    })}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -548,10 +552,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
             aria-label={t("chatItem.taskFinished")}
             title={t("chatItem.taskFinished")}
           >
-            <span
-              className="size-2 rounded-full bg-brand"
-              aria-hidden="true"
-            />
+            <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
           </div>
         ) : null}
         {showActions ? (
@@ -740,9 +741,7 @@ const ChatItem: React.FC<ChatItemProps> = ({
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>{t("chatItem.renameTask")}</DialogTitle>
-            <DialogDescription>
-              {t("chatItem.enterTaskName")}
-            </DialogDescription>
+            <DialogDescription>{t("chatItem.enterTaskName")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <Label htmlFor={renameInputId}>{t("chatItem.taskName")}</Label>
@@ -820,14 +819,16 @@ const ChatItem: React.FC<ChatItemProps> = ({
       >
         <AlertDialogContent onClick={(e) => e.stopPropagation()}>
           <AlertDialogHeader>
-          <AlertDialogTitle>{t("chatItem.deleteTaskQuestion")}</AlertDialogTitle>
+            <AlertDialogTitle>
+              {t("chatItem.deleteTaskQuestion")}
+            </AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div>
                 <p>
                   {t("chatItem.deleteTaskDescription", { title: taskTitle })}
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Visit{" "}
+                  {t("chatItem.deleteNotesPrefix")}
                   <button
                     type="button"
                     className="underline hover:text-foreground"
@@ -838,14 +839,16 @@ const ChatItem: React.FC<ChatItemProps> = ({
                     }}
                   >
                     {t("chatItem.settings")}
-                  </button>{" "}
+                  </button>
                   {t("chatItem.deleteNotesHint")}
                 </p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t("chatItem.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>
+              {t("chatItem.cancel")}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={(event) => {
                 event.preventDefault();

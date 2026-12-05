@@ -18,12 +18,12 @@ export const BranchIndicator = memo(function BranchIndicator({
   branchedFromChatTitle,
   onNavigate,
 }: BranchIndicatorProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const router = useRouter();
   const { initializeChat, closeSidebar, setChatSidebarOpen } =
     useGlobalStateActions();
   const isMobile = useIsMobile();
-  const taskTitle = formatTaskTitle(branchedFromChatTitle);
+  const taskTitle = formatTaskTitle(branchedFromChatTitle, locale);
 
   const handleClick = useCallback(() => {
     if (onNavigate) {

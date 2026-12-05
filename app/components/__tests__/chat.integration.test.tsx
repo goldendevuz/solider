@@ -536,11 +536,11 @@ describe("Chat Component Integration", () => {
     it.each([
       [
         new ConvexError({ code: "BRANCH_HISTORY_TOO_LARGE" }),
-        "This task is too large to branch at this message. Try branching from an earlier message. Your original task is unchanged.",
+        translate(DEFAULT_LOCALE, "chatToasts.branchTooLarge"),
       ],
       [
         new ConvexError({ code: "UNAUTHORIZED", message: "private details" }),
-        "Failed to branch task. Please try again.",
+        translate(DEFAULT_LOCALE, "chatToasts.branchFailed"),
       ],
     ])(
       "shows safe branch guidance without navigating on failure (%#)",
@@ -1002,16 +1002,12 @@ describe("Chat Component Integration", () => {
 
       mockIsAtBottom = true;
       rerender(view());
-      expect(
-        screen.queryByRole("button", { name: scrollLabel }),
-      ).toBeNull();
+      expect(screen.queryByRole("button", { name: scrollLabel })).toBeNull();
 
       mockIsAtBottom = false;
       mockDesktopState = { isTodoPanelExpanded: true };
       rerender(view());
-      expect(
-        screen.queryByRole("button", { name: scrollLabel }),
-      ).toBeNull();
+      expect(screen.queryByRole("button", { name: scrollLabel })).toBeNull();
     });
   });
 
@@ -1329,7 +1325,9 @@ describe("Chat Component Integration", () => {
       expect(mockSendMessage).not.toHaveBeenCalled();
       await expect(
         mockChatHandlerArgs.sendMessage({ text: "bypass" }),
-      ).rejects.toThrow("Reconnect your computer");
+      ).rejects.toThrow(
+        translate(DEFAULT_LOCALE, "chatToasts.reconnectComputerOrChoose"),
+      );
       expect(mockSendMessage).not.toHaveBeenCalled();
       mockLocalConnections = [{ connectionId: "desktop-row", isDesktop: true }];
       rerender(view());
@@ -1548,7 +1546,12 @@ describe("Chat Component Integration", () => {
             id: "private-note-id",
             text: "STOP! /LAB?X=YES café 日本語 😀",
           }),
-        ).rejects.toThrow("Your note is saved");
+        ).rejects.toThrow(
+          translate(
+            DEFAULT_LOCALE,
+            "chatToasts.browserContinueAgentStartFailed",
+          ),
+        );
       });
       expect(mockSendMessage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1643,7 +1646,9 @@ describe("Chat Component Integration", () => {
         await screen.findByTestId("computer-sidebar-container"),
       ).toHaveAttribute("data-layout", "overlay");
       expect(
-        screen.getByRole("dialog", { name: "Solider’s Computer" }),
+        screen.getByRole("dialog", {
+          name: translate(DEFAULT_LOCALE, "computerSidebar.soliderComputer"),
+        }),
       ).toBeInTheDocument();
       expect(screen.getByTestId("computer-sidebar")).toBeInTheDocument();
 

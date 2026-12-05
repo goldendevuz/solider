@@ -357,19 +357,32 @@ function FindingsPageContent() {
         cursor = result.continueCursor || null;
       }
 
+      const statusLabels: Record<FindingStatus, string> = {
+        active: t("findings.active"),
+        closed: t("findings.closed"),
+      };
       const rows = exportedFindings
         .slice(0, 5_000)
         .map((finding) => [
           finding.title,
           finding.target,
-          FINDING_CATEGORY_LABELS[finding.category],
-          finding.severity,
+          categoryLabels[finding.category] ??
+            FINDING_CATEGORY_LABELS[finding.category],
+          severityLabels[finding.severity] ?? finding.severity,
           finding.cvss_score.toFixed(1),
-          finding.status,
+          statusLabels[finding.status] ?? finding.status,
           new Date(finding.created_at).toISOString(),
         ]);
       const csv = [
-        ["Title", "Target", "Category", "Severity", "CVSS", "Status", "Found"],
+        [
+          t("findings.csvHeaders.title"),
+          t("findings.csvHeaders.target"),
+          t("findings.csvHeaders.category"),
+          t("findings.csvHeaders.severity"),
+          t("findings.csvHeaders.cvss"),
+          t("findings.csvHeaders.status"),
+          t("findings.csvHeaders.found"),
+        ],
         ...rows,
       ]
         .map((row) => row.map(escapeCsvCell).join(","))

@@ -88,6 +88,7 @@ const AnsiCodeBlock = ({
   style,
   delay: customDelay,
 }: AnsiCodeBlockProps) => {
+  const { t } = useI18n();
   const [htmlContent, setHtmlContent] = useState<string>("");
   const [isRendering, setIsRendering] = useState(false);
   const renderTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -211,7 +212,9 @@ const AnsiCodeBlock = ({
     return (
       <div className="px-4 py-4 text-muted-foreground">
         <Shimmer>
-          {isStreaming ? "Processing output..." : "Rendering output..."}
+          {isStreaming
+            ? t("terminalBlock.processingOutput")
+            : t("terminalBlock.renderingOutput")}
         </Shimmer>
       </div>
     );
