@@ -10,6 +10,8 @@ import {
   writeGeneratedTextAttachment,
 } from "@/app/hooks/useTauri";
 import { toast } from "sonner";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const addUploadedFile = jest.fn();
 const updateUploadedFile = jest.fn();
@@ -159,7 +161,7 @@ describe("useFileUpload desktop-local agent attachments", () => {
         );
         expect(removeUploadedFile).not.toHaveBeenCalled();
         expect(toast.error).toHaveBeenCalledWith(
-          "Failed to remove pasted text attachment",
+          translate(DEFAULT_LOCALE, "chatToasts.removePastedAttachmentFailed"),
         );
       } else {
         expect(removeGeneratedTextAttachment).not.toHaveBeenCalled();

@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { jest } from "@jest/globals";
 import type { ChatMessage, SelectedModel } from "@/types";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 const mockRegenerate = jest.fn();
 const mockSendMessage = jest.fn();
@@ -604,9 +606,15 @@ describe("useChatHandlers regenerate model", () => {
     expect(hasManuallyStoppedRef.current).toBe(false);
     expect(resumeActiveRun).toHaveBeenCalledTimes(1);
     expect(mockSetIsAutoResuming).toHaveBeenLastCalledWith(true);
-    expect(mockToastInfo).toHaveBeenCalledWith("Agent run changed", {
-      description: "Reconnecting to the current run instead of cancelling it.",
-    });
+    expect(mockToastInfo).toHaveBeenCalledWith(
+      translate(DEFAULT_LOCALE, "chatToasts.agentRunChangedTitle"),
+      {
+        description: translate(
+          DEFAULT_LOCALE,
+          "chatToasts.agentRunChangedDesc",
+        ),
+      },
+    );
     expect(mockCaptureAuthenticatedEvent).toHaveBeenCalledWith(
       "agent_cancel_stale_recovery_started",
       {
@@ -764,7 +772,7 @@ describe("failed local attachment admission", () => {
     expect(mockRegenerate).not.toHaveBeenCalled();
     expect(mockSetMessages).not.toHaveBeenCalled();
     expect(require("sonner").toast.error).toHaveBeenCalledWith(
-      "Could not check the saved request. Please retry.",
+      translate(DEFAULT_LOCALE, "chatToasts.checkSavedRequestFailed"),
     );
   });
 

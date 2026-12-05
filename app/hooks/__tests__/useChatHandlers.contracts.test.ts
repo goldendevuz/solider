@@ -24,7 +24,7 @@ describe("useChatHandlers chat action contracts", () => {
 
   it("blocks unavailable local attachments instead of sending text-only", () => {
     expect(useChatHandlersSrc).toContain(
-      'toast.error("Local attachment is unavailable"',
+      'toast.error(t("chatToasts.localAttachmentUnavailableTitle")',
     );
     expect(useChatHandlersSrc).toMatch(
       /hasUnavailableLocalFiles[\s\S]*return false;[\s\S]*const hasValidFiles/,

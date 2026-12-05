@@ -18,7 +18,7 @@ describe("chat route transition rendering", () => {
 
   it("shows an explicit loading state instead of hiding stale messages", () => {
     expect(chatSource).toContain('data-testid="chat-timeline-loading"');
-    expect(chatSource).toContain("Loading task…");
+    expect(chatSource).toContain('t("chatToasts.loadingTask")');
     expect(chatSource).toMatch(/<Messages\s+key=\{chatId\}/);
     expect(chatSource).not.toMatch(
       /isInitialExistingChatLoad\s*\?\s*"opacity-0"/,

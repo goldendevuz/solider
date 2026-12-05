@@ -5,6 +5,7 @@ import { useCommittedRef } from "./useLatestRef";
 import { AGENT_RESUME_ENDPOINT } from "@/lib/api/agent-endpoints";
 import { getPendingAgentLongRunStart } from "@/lib/chat/agent-long-transport";
 import { toast } from "sonner";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 // Explicit retries stay well inside the Agent route's six-hour dedupe TTL.
 const QUEUED_SEND_RETRY_WINDOW_MS = 5 * 60 * 60 * 1000;
@@ -34,6 +35,7 @@ type Props = {
 };
 
 export function useQueuedMessageDelivery(props: Props) {
+  const { t } = useI18n();
   const current = useCommittedRef(props);
   const active = useRef<Attempt | null>(null);
   useLayoutEffect(
@@ -162,7 +164,7 @@ export function useQueuedMessageDelivery(props: Props) {
           toast.error(
             error instanceof Error
               ? error.message
-              : "Could not send the queued message. Try again.",
+              : t("chatToasts.queuedSendFailed"),
           );
       } finally {
         if (isCurrent() && !attempt.accepted)
@@ -170,7 +172,7 @@ export function useQueuedMessageDelivery(props: Props) {
         if (active.current === attempt) active.current = null;
       }
     },
-    [current],
+    [current, t],
   );
 
   return { send, accept };

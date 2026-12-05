@@ -5,6 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import type { ChatMessage } from "@/types";
 import { captureMessageFeedback } from "@/lib/analytics/client";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 interface UseFeedbackProps {
   messages: ChatMessage[];
@@ -12,6 +13,7 @@ interface UseFeedbackProps {
 }
 
 export const useFeedback = ({ messages, setMessages }: UseFeedbackProps) => {
+  const { t } = useI18n();
   // Track feedback input state for negative feedback
   const [feedbackInputMessageId, setFeedbackInputMessageId] = useState<
     string | null
@@ -41,7 +43,7 @@ export const useFeedback = ({ messages, setMessages }: UseFeedbackProps) => {
           });
 
           if (!feedbackId) {
-            toast.error("That message is no longer available.");
+            toast.error(t("chatToasts.feedbackUnavailable"));
             return;
           }
 
@@ -63,17 +65,17 @@ export const useFeedback = ({ messages, setMessages }: UseFeedbackProps) => {
             ),
           );
 
-          toast.success("Thank you for your feedback!");
+          toast.success(t("chatToasts.feedbackThanks"));
         } catch (error) {
           console.error("Failed to save feedback:", error);
           const errorMessage =
             error instanceof ConvexError
               ? (error.data as { message?: string })?.message ||
                 error.message ||
-                "Failed to save feedback"
+                t("chatToasts.feedbackSaveFailed")
               : error instanceof Error
                 ? error.message
-                : "Failed to save feedback. Please try again.";
+                : t("chatToasts.feedbackSaveFailedRetry");
           toast.error(errorMessage);
         }
       } else {
@@ -92,7 +94,7 @@ export const useFeedback = ({ messages, setMessages }: UseFeedbackProps) => {
           });
 
           if (!feedbackId) {
-            toast.error("That message is no longer available.");
+            toast.error(t("chatToasts.feedbackUnavailable"));
             return;
           }
 
@@ -122,15 +124,15 @@ export const useFeedback = ({ messages, setMessages }: UseFeedbackProps) => {
             error instanceof ConvexError
               ? (error.data as { message?: string })?.message ||
                 error.message ||
-                "Failed to save feedback"
+                t("chatToasts.feedbackSaveFailed")
               : error instanceof Error
                 ? error.message
-                : "Failed to save feedback. Please try again.";
+                : t("chatToasts.feedbackSaveFailedRetry");
           toast.error(errorMessage);
         }
       }
     },
-    [createFeedback, messages, setMessages],
+    [createFeedback, messages, setMessages, t],
   );
 
   // Handle negative feedback details submission (updates existing feedback)
@@ -147,28 +149,28 @@ export const useFeedback = ({ messages, setMessages }: UseFeedbackProps) => {
         });
 
         if (!feedbackId) {
-          toast.error("That message is no longer available.");
+          toast.error(t("chatToasts.feedbackUnavailable"));
           setFeedbackInputMessageId(null);
           return;
         }
 
         // Local state already shows negative feedback, just hide the input
         setFeedbackInputMessageId(null);
-        toast.success("Thank you for your feedback!");
+        toast.success(t("chatToasts.feedbackThanks"));
       } catch (error) {
         console.error("Failed to update feedback details:", error);
         const errorMessage =
           error instanceof ConvexError
             ? (error.data as { message?: string })?.message ||
               error.message ||
-              "Failed to save feedback details"
+              t("chatToasts.feedbackDetailsFailed")
             : error instanceof Error
               ? error.message
-              : "Failed to save feedback details. Please try again.";
+              : t("chatToasts.feedbackDetailsFailedRetry");
         toast.error(errorMessage);
       }
     },
-    [createFeedback, feedbackInputMessageId],
+    [createFeedback, feedbackInputMessageId, t],
   );
 
   // Handle feedback input cancellation

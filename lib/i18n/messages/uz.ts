@@ -909,8 +909,7 @@ export const uz: Messages = {
     waitingBrowser: "Agent brauzeri kutilmoqda…",
     sessionClosed: "Brauzer sessiyasi yopildi",
     browserChanged: "Brauzer o‘zgardi. Joriy kadr kutilmoqda…",
-    previewDisconnected:
-      "Brauzer ko‘rinishi uzildi. Kiritish to‘xtatildi.",
+    previewDisconnected: "Brauzer ko‘rinishi uzildi. Kiritish to‘xtatildi.",
     showKeyboardAria: "Brauzer klaviaturasini ko‘rsatish",
     keyboard: "Klaviatura",
     exitTakeover: "Boshqaruvdan chiqish",
@@ -929,8 +928,7 @@ export const uz: Messages = {
     hintClickType:
       "Bosish va yozish uchun boshqaruvni oling. Siz davom ettirmaguningizcha Agentning brauzer amallari to‘xtatiladi.",
     returnLiveBrowser: "Jonli brauzerga qaytish",
-    waitingRelease:
-      "Avvalgi boshqaruv sessiyasi bo‘shashishi kutilmoqda…",
+    waitingRelease: "Avvalgi boshqaruv sessiyasi bo‘shashishi kutilmoqda…",
     controlDisconnected:
       "Brauzer boshqaruvi uzildi. Bosish va yozish uchun qayta ulaning.",
     reconnecting: "Qayta ulanmoqda…",
@@ -962,8 +960,10 @@ export const uz: Messages = {
     cancelParentRequested: "Asosiy agent tomonidan bekor qilindi.",
     cancelUser: "Siz tomoningizdan bekor qilindi.",
     cancelParentEnded: "Asosiy Agent ishi yakunlangani uchun bekor qilindi.",
-    cancelParentCanceled: "Asosiy Agent ishi bekor qilingani uchun to‘xtatildi.",
-    cancelParentFailed: "Asosiy Agent ishi xatolik bilan tugagani uchun to‘xtatildi.",
+    cancelParentCanceled:
+      "Asosiy Agent ishi bekor qilingani uchun to‘xtatildi.",
+    cancelParentFailed:
+      "Asosiy Agent ishi xatolik bilan tugagani uchun to‘xtatildi.",
     cancelChatDeleted: "Chat o‘chirilgani uchun bekor qilindi.",
     cancelAllChatsDeleted: "Barcha chatlar o‘chirilgani uchun bekor qilindi.",
     cancelAccountDeleted: "Hisobni o‘chirish vaqtida bekor qilindi.",
@@ -978,8 +978,7 @@ export const uz: Messages = {
     emptyCanceled: "Hech qanday faollik qayd etilishidan oldin bekor qilindi.",
     emptyCompleted: "Qayd etilgan faolliksiz yakunlandi.",
     emptyFailed: "Hech qanday faollik qayd etilishidan oldin to‘xtadi.",
-    emptyTimedOut:
-      "Hech qanday faollik qayd etilishidan oldin vaqti tugadi.",
+    emptyTimedOut: "Hech qanday faollik qayd etilishidan oldin vaqti tugadi.",
     emptyWaiting: "Faollik kutilmoqda…",
     loadingTranscript: "Yozuvlar yuklanmoqda…",
     transcriptAria: "Subagent yozuvlari va vosita faolligi",
@@ -1053,7 +1052,8 @@ export const uz: Messages = {
     expandAria: "Vazifalarni yoyish",
   },
   shareDialog: {
-    generateError: "Ulashish havolasini yaratib bo‘lmadi. Qayta urinib ko‘ring.",
+    generateError:
+      "Ulashish havolasini yaratib bo‘lmadi. Qayta urinib ko‘ring.",
     copiedToast: "Havola buferga nusxalandi",
     copyFailedToast: "Havolani nusxalab bo‘lmadi",
     closeAria: "Yopish",
@@ -1101,8 +1101,10 @@ export const uz: Messages = {
     description: "Qisqa va tushunarli loyiha nomini tanlang.",
     nameLabel: "Loyiha nomi",
     openrouterLabel: "OpenRouter API kaliti (ixtiyoriy)",
-    keySetPlaceholder: "Kalit o‘rnatilgan — o‘zgartirmaslik uchun bo‘sh qoldiring",
-    keyEmptyPlaceholder: "sk-or-v1-... (bo‘sh qoldirilsa umumiy kalit ishlatiladi)",
+    keySetPlaceholder:
+      "Kalit o‘rnatilgan — o‘zgartirmaslik uchun bo‘sh qoldiring",
+    keyEmptyPlaceholder:
+      "sk-or-v1-... (bo‘sh qoldirilsa umumiy kalit ishlatiladi)",
     keyHint:
       "Xarajatlari umumiy hisob yoki boshqa loyihalar bilan aralashmasligi uchun bu loyiha so‘rovlarini o‘z kaliti orqali yo‘naltiring.",
     removeKey: "Kalitni olib tashlab umumiysini ishlatish",
@@ -1115,8 +1117,7 @@ export const uz: Messages = {
     openingPicker: "Jild tanlash oynasi ochilmoqda…",
     useExistingFolder: "Mavjud jilddan foydalanish",
     folderReadyHint: "Yangi Agent vazifalari shu jildda boshlanadi.",
-    folderEmptyHint:
-      "Biriktirilgan jildsiz bu yengil loyiha sifatida qoladi.",
+    folderEmptyHint: "Biriktirilgan jildsiz bu yengil loyiha sifatida qoladi.",
     openDesktopHint:
       "Bu jildni o‘zgartirish yoki olib tashlash uchun Solider Desktop’ni oching.",
     cancel: "Bekor qilish",
@@ -1207,8 +1208,7 @@ export const uz: Messages = {
     desktopReconnectingReason: "Desktop sandbox qayta ulanmoqda",
     desktopReconnectReason:
       "Agentdan foydalanish uchun Desktop sandbox’ni qayta ulang",
-    selectLocalReason:
-      "Agentdan foydalanish uchun mahalliy sandbox’ni tanlang",
+    selectLocalReason: "Agentdan foydalanish uchun mahalliy sandbox’ni tanlang",
     localReconnectReason:
       "Agentdan foydalanish uchun tanlangan mahalliy sandbox’ni qayta ulang",
     stillOffline: "Hali ham oflayn",
@@ -1250,7 +1250,8 @@ export const uz: Messages = {
     autoReviewFailed: "Avtomatik tasdiqlab bo‘lmadi",
     needsApproval: "Bu amal tasdiqlashingizni talab qiladi",
     riskLabel: "Xavf: {risk}",
-    sessionReconnectError: "Agent tasdiqlash sessiyasiga qayta ulanib bo‘lmadi.",
+    sessionReconnectError:
+      "Agent tasdiqlash sessiyasiga qayta ulanib bo‘lmadi.",
     sessionReconnecting: "Agent tasdiqlash sessiyasiga qayta ulanmoqda...",
     retryConnection: "Qayta ulanish",
     stopAgent: "Agentni to‘xtatish",
@@ -1790,7 +1791,8 @@ export const uz: Messages = {
     loadingMore: "Yuklanmoqda…",
     reportDialogTitle: "Zaiflik hisoboti",
     closeReportAria: "Zaiflik hisobotini yopish",
-    exportTruncatedWarning: "Mos keladigan dastlabki 5 000 ta topilma eksport qilindi.",
+    exportTruncatedWarning:
+      "Mos keladigan dastlabki 5 000 ta topilma eksport qilindi.",
     exportError: "Topilmalarni eksport qilib bo‘lmadi. Qayta urinib ko‘ring.",
     couldNotLoadTitle: "Topilmani yuklab bo‘lmadi",
     couldNotLoadDesc:
@@ -1810,7 +1812,8 @@ export const uz: Messages = {
     copySent: "Nusxa yuborildi. Endi u ularning Topilmalarida ko‘rinadi.",
     shareUserNotFound: "Ushbu elektron pochtali Solider hisobi topilmadi.",
     shareSelfShare: "Bu topilma allaqachon sizniki.",
-    shareRecipientUnavailable: "Ushbu foydalanuvchi hozir topilmalarni qabul qila olmaydi.",
+    shareRecipientUnavailable:
+      "Ushbu foydalanuvchi hozir topilmalarni qabul qila olmaydi.",
     shareNotFound: "Bu topilma endi mavjud emas.",
     shareFailed: "Topilmani ulashib bo‘lmadi. Qayta urinib ko‘ring.",
     findingClosedToast: "Topilma yopildi",
@@ -1890,7 +1893,8 @@ export const uz: Messages = {
     requiredSuffix: "(majburiy)",
     closureNotePlaceholder:
       "Nima o‘zgargani, qanday tekshirilgani yoki nima uchun yopilayotganini tasvirlang…",
-    closureNoteHint: "Kelajakda o‘zingiz tushunishingiz uchun yetarlicha tafsilot kiriting.",
+    closureNoteHint:
+      "Kelajakda o‘zingiz tushunishingiz uchun yetarlicha tafsilot kiriting.",
     closing: "Yopilmoqda…",
     closeFindingSubmit: "Topilmani yopish",
     feedbackSectionAria: "Topilma bo‘yicha fikr",
@@ -2042,5 +2046,173 @@ export const uz: Messages = {
         H: "Mavjudlik jiddiy ravishda buzilishi mumkin",
       },
     },
+  },
+  remoteControl: {
+    title: "Masofaviy boshqaruv",
+    learnMore: "Batafsil",
+    connections: "Ulanishlar",
+    desktopConnected: "Desktop ilova ulangan",
+    remoteConnected: "Masofaviy boshqaruv ulangan",
+    connectAnother: "Boshqa kompyuter ulash",
+    noConnections: "Faol ulanishlar yo‘q",
+    connectBelow: "Quyidagi buyruq orqali ulang",
+    connectAnotherHeading: "Boshqa kompyuter ulash",
+    quickStart: "Tez boshlash",
+    preparingAria: "Ulash buyrug‘i tayyorlanmoqda",
+    copiedAria: "Ulash buyrug‘i nusxalandi",
+    copyAria: "Ulash buyrug‘ini nusxalash",
+    preparing: "Tayyorlanmoqda...",
+    copied: "Nusxalandi",
+    copyCommand: "Buyruqni nusxalash",
+    preparingDesc: "Ulash buyrug‘i tayyorlanmoqda...",
+    tokenIncludedDesc: "Nusxalanganda maxfiy token avtomatik qo‘shiladi.",
+    pasteRunHint:
+      "Bu kompyuterni ulash uchun terminalga qo‘yib ishga tushiring.",
+    resetting: "Qayta tiklanmoqda...",
+    resetToken: "Tokenni yangilash",
+    securityLabel: "Xavfsizlik:",
+    securityNotice:
+      "Buyruqlar bevosita OT’da bajariladi. Istalgan vaqt Ctrl+C bilan to‘xtating.",
+    copiedToast: "Ulash buyrug‘i nusxalandi. Uni terminalga qo‘ying.",
+    copyFailedToast: "Ulash buyrug‘ini nusxalab bo‘lmadi",
+    tokenResetToast: "Kirish tokeni yangilandi. Mavjud ulanishlar to‘xtatildi.",
+    tokenResetFailedToast: "Kirish tokenini yangilab bo‘lmadi",
+  },
+  desktopActivation: {
+    triggerAria: "Agent rejimi uchun Solider Desktop’ni sozlash",
+    triggerTitle: "Solider Desktop’ni sozlash",
+    useYourComputer: "Kompyuteringizdan foydalaning",
+    useYourComputerDesc:
+      "Agent kompyuteringizdagi fayllar va terminal vositalari bilan ishlashiga ruxsat bering.",
+    mobileDownloadHintPrefix: "Kompyuterdan foydalanib",
+    mobileDownloadHintSuffix:
+      "ilovasini macOS, Windows yoki Linux uchun yuklab oling.",
+    downloadPrefix: "Yuklab olish:",
+    cloudComputer: "Bulutli kompyuter",
+    cloudComputerDesc:
+      "Mahalliy sozlashsiz, Agent uchun doim tayyor ish muhiti.",
+    upgradeCloudAgent: "Bulutli Agent uchun yangilash",
+  },
+  chatToasts: {
+    taskNotFoundTitle: "Vazifa topilmadi",
+    taskNotFoundDesc:
+      "Bu vazifa mavjud emas yoki uni ko‘rish uchun ruxsatingiz yo‘q.",
+    loadingTask: "Vazifa yuklanmoqda…",
+    cloudTimeout:
+      "Bulut ulanishi vaqti tugadi. Ish muhitingiz saqlandi. Birozdan so‘ng xabaringizni qayta yuborib ko‘ring.",
+    editMessageFailed: "Xabarni tahrirlab bo‘lmadi. Qayta urinib ko‘ring.",
+    queueFullTitle: "Navbat to‘la",
+    queueFullDesc:
+      "Yana qo‘shishdan oldin navbatdagi xabarlar yuborilishini kuting.",
+    referralBonusTitle: "Tavsiya bonusi qo‘shildi",
+    referralBonusDescOne: "Sizga {count} ta qo‘shimcha bepul so‘rov berildi.",
+    referralBonusDescMany: "Sizga {count} ta qo‘shimcha bepul so‘rov berildi.",
+    referralRewardTitle: "Tavsiya mukofoti qo‘shildi",
+    referralRewardFreeDesc:
+      "Siz {amount} foydalanish krediti oldingiz. U tarif yangilangach qo‘llanadi.",
+    referralRewardPaidDesc:
+      "Siz {amount} qo‘shimcha foydalanish krediti oldingiz.",
+    localMachineConnectedAgent:
+      "Mahalliy kompyuter ulandi va tanlandi. Agent rejimiga o‘tkazildi.",
+    localMachineConnected: "Mahalliy kompyuter ulandi va tanlandi.",
+    desktopSandboxConnectFailed: "Desktop sandbox ulana olmadi.",
+    desktopSandboxConnectFailedDesc:
+      "Agent rejimidan foydalanish uchun mahalliy ulanishni qayta urinib ko‘ring.",
+    stopLocalFailed:
+      "Mahalliy buyruqni to‘xtatib bo‘lmadi. To‘xtatishni qayta bosing.",
+    stopWaitingTitle: "To‘xtatish ulanishni kutmoqda",
+    stopWaitingDesc:
+      "Bekor qilish avtomatik qayta uriniladi. Ilovani ochiq tuting.",
+    agentRunChangedTitle: "Agent jarayoni o‘zgardi",
+    agentRunChangedDesc:
+      "Bekor qilish o‘rniga joriy jarayonga qayta ulanilmoqda.",
+    reconnectAgentFailed: "Joriy Agent jarayoniga qayta ulanib bo‘lmadi.",
+    restartAgentFailed:
+      "Agent jarayonini qayta boshlab bo‘lmadi. Qayta urinib ko‘ring.",
+    offlineTitle: "Siz oflaynsiz",
+    offlineDesc: "Qoralamangiz saqlandi. Yuborishdan oldin tarmoqqa ulaning.",
+    localAttachmentUnavailableTitle: "Mahalliy biriktirma mavjud emas",
+    localAttachmentUnavailableDesc:
+      "Ushbu qoralamani fayl yaratilgan Desktop qurilmada oching yoki yuborishdan oldin biriktirmani olib tashlang.",
+    pastedTextUnavailableAskTitle: "Qo‘yilgan matn Ask rejimida mavjud emas",
+    pastedTextUnavailableAskDesc:
+      "Agent rejimiga o‘ting, matn maydonida ko‘rsating yoki biriktirmani olib tashlang.",
+    cannotSendFilesModeTitle: "Bu rejimda fayl yuborib bo‘lmaydi",
+    cannotSendFilesModeDesc:
+      "Maksimum {limit} ta faylga ruxsat etiladi. Ayrim fayllarni olib tashlang yoki rejimni almashtiring.",
+    localAttachmentsDesktopOnlyTitle:
+      "Mahalliy biriktirmalar Desktop Agent rejimini talab qiladi",
+    localAttachmentsDesktopOnlyDesc:
+      "Desktop sandbox bilan Agent rejimiga qayting yoki faylni qayta yuklang.",
+    steerAgentFailed:
+      "Agent jarayonini boshqarib bo‘lmadi. Qayta urinib ko‘ring.",
+    cannotSendFilesAskTitle: "Ask rejimida fayl yuborib bo‘lmaydi",
+    cannotSendFilesAskDesc:
+      "Fayllar Ask rejimi token limitidan oshdi ({tokens}/{maxTokens} token). Maslahat: Agent rejimiga o‘ting yoki katta fayllarni olib tashlang.",
+    messageTooLongTitle: "Xabar juda uzun",
+    messageTooLongDesc:
+      "Xabaringiz juda katta ({tokens} token). Iltimos, uni qisqartiring.",
+    messageTooLongWithFilesDesc:
+      "Xabaringiz juda katta ({tokens} token). Iltimos, uni qisqartiring yoki ayrim fayllarni olib tashlang.",
+    stopAgentFailed:
+      "Agent jarayonini to‘xtatib bo‘lmadi. Qayta urinib ko‘ring.",
+    resumeFailed: "Davom ettirib bo‘lmadi. Saqlangan jarayon hali mavjud.",
+    checkSavedRequestFailed:
+      "Saqlangan so‘rovni tekshirib bo‘lmadi. Qayta urinib ko‘ring.",
+    onlyLatestEditable:
+      "Faqat oxirgi foydalanuvchi xabarini tahrirlash mumkin.",
+    partialSaveWarning:
+      "Ayrim oxirgi chiqishlar saqlanmadi. Oxirgi saqlangan joydan davom ettirilmoqda.",
+    queuedSendFailed:
+      "Navbatdagi xabarni yuborib bo‘lmadi. Qayta urinib ko‘ring.",
+    feedbackUnavailable: "Bu xabar endi mavjud emas.",
+    feedbackThanks: "Fikringiz uchun rahmat!",
+    feedbackSaveFailed: "Fikrni saqlab bo‘lmadi",
+    feedbackSaveFailedRetry: "Fikrni saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    feedbackDetailsFailed: "Fikr tafsilotlarini saqlab bo‘lmadi",
+    feedbackDetailsFailedRetry:
+      "Fikr tafsilotlarini saqlab bo‘lmadi. Qayta urinib ko‘ring.",
+    uploadsRemaining:
+      "Sizda {remaining} ta fayl yuklash qoldi. {time} dan keyin yangilanadi.",
+    maxFilesAllowed:
+      "Maksimum {limit} ta faylga ruxsat etiladi. Yana qo‘shishdan oldin ayrimlarini olib tashlang.",
+    truncatedFilesAdded:
+      "Faqat {count} ta fayl qo‘shildi. Maksimum {limit} ta faylga ruxsat etiladi.",
+    invalidFilesList: "Ayrim fayllar yaroqsiz:\n{files}",
+    fileExceedsTokenLimit:
+      "{name} token limitidan oshdi ({tokens}/{maxTokens} token). Maslahat: Katta fayllarni yuklash uchun Agent rejimiga o‘ting.",
+    localFallbackAdded:
+      "{name} Desktop Agent kirishi uchun qo‘shildi. Bulut ko‘rinishi vaqtincha cheklangan.",
+    uploadFailed: "Yuklab bo‘lmadi",
+    uploadInterrupted:
+      "Yuklash uzilib qoldi. Faylni olib tashlab qayta biriktiring.",
+    removingFile: "Fayl olib tashlanmoqda…",
+    removePastedAttachmentFailed:
+      "Qo‘yilgan matn biriktirmasini olib tashlab bo‘lmadi",
+    deleteFileFailed: "Faylni xotiradan o‘chirib bo‘lmadi",
+    savePastedLocalFailed: "Qo‘yilgan matnni mahalliy saqlab bo‘lmadi",
+    openFilePickerFailed: "Fayl tanlash oynasini ochib bo‘lmadi",
+    pastedAdded: "Qo‘yilgan matn biriktirma sifatida qo‘shildi",
+    noReadablePaste: "Qo‘yilgan matndan o‘qiladigan matn topilmadi.",
+    moveUndone: "Ko‘chirish bekor qilindi",
+    undoMoveFailed: "Ko‘chirishni bekor qilib bo‘lmadi",
+    removedFromProject: "Loyihadan chiqarildi",
+    movedToProject: "{name} loyihasiga ko‘chirildi",
+    alreadyInTasks: "Allaqachon Vazifalar bo‘limida",
+    alreadyInProject: "Allaqachon {name} loyihasida",
+    moveTaskFailed: "Vazifani ko‘chirib bo‘lmadi",
+    undo: "Bekor qilish",
+    tryAgain: "Qayta urinib ko‘ring.",
+    migrationComplete: "Ko‘chirish yakunlandi. Hisobingiz yangilanmoqda...",
+    migrationFailed: "Ko‘chirish amalga oshmadi",
+    migrationUnexpectedError: "Ko‘chirish vaqtida kutilmagan xato yuz berdi",
+    updateDesktopTitle: "Kirish uchun Solider Desktop’ni yangilang",
+    updateDesktopDesc:
+      "Bu versiyada xavfsiz kirish ko‘prigi mavjud emas. Brauzerda oxirgi Desktop yuklab olish sahifasi ochilmoqda.",
+    openFolderPickerFailed: "Jild tanlash oynasini ochib bo‘lmadi",
+    readLocalMetaFailed: "Mahalliy fayl ma’lumotlarini o‘qib bo‘lmadi",
+    readLocalFileFailed: "Mahalliy faylni o‘qib bo‘lmadi",
+    readPastedLocalFailed: "Qo‘yilgan matn biriktirmasini o‘qib bo‘lmadi",
+    fileNotFound: "Fayl topilmadi",
   },
 };

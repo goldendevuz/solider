@@ -16,11 +16,13 @@ import {
   captureComputerActivationImpression,
   captureUpgradeCtaImpression,
 } from "@/lib/analytics/client";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 const ANALYTICS_SURFACE = "chat_input_computer_activation";
 const ANALYTICS_SOURCE = "free_ask_computer_activation";
 
 export function FreeAskComputerActivation() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const capturedImpressionRef = useRef(false);
   const capturedUpgradeImpressionRef = useRef(false);
@@ -110,8 +112,8 @@ export function FreeAskComputerActivation() {
           variant="ghost"
           size="sm"
           className="h-7 w-7 rounded-md bg-muted p-0 text-foreground shadow-none hover:bg-muted/50 md:w-auto md:px-2"
-          aria-label="Set up Solider Desktop for Agent mode"
-          title="Set up Solider Desktop"
+          aria-label={t("desktopActivation.triggerAria")}
+          title={t("desktopActivation.triggerTitle")}
           data-testid="free-ask-computer-activation-trigger"
         >
           <Monitor className="size-4" aria-hidden="true" />
@@ -135,18 +137,20 @@ export function FreeAskComputerActivation() {
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-1">
-              <p className="text-sm font-medium">Use Your Computer</p>
+              <p className="text-sm font-medium">
+                {t("desktopActivation.useYourComputer")}
+              </p>
               <p className="text-xs text-muted-foreground">
-                Let Agent work with files and terminal tools on your computer.
+                {t("desktopActivation.useYourComputerDesc")}
               </p>
             </div>
           </div>
 
           {isMobilePlatform ? (
             <p className="text-xs text-muted-foreground">
-              Use a desktop computer to download{" "}
-              <span translate="no">Solider Desktop</span> for macOS, Windows,
-              or Linux.
+              {t("desktopActivation.mobileDownloadHintPrefix")}{" "}
+              <span translate="no">Solider Desktop</span>{" "}
+              {t("desktopActivation.mobileDownloadHintSuffix")}
             </p>
           ) : (
             <Button asChild size="sm" className="w-full">
@@ -157,7 +161,8 @@ export function FreeAskComputerActivation() {
                 onClick={handleDesktopDownload}
                 data-testid="free-ask-computer-download"
               >
-                Download <span translate="no">Solider Desktop</span>
+                {t("desktopActivation.downloadPrefix")}{" "}
+                <span translate="no">Solider Desktop</span>
               </a>
             </Button>
           )}
@@ -170,9 +175,11 @@ export function FreeAskComputerActivation() {
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-1">
-              <p className="text-sm font-medium">Cloud Computer</p>
+              <p className="text-sm font-medium">
+                {t("desktopActivation.cloudComputer")}
+              </p>
               <p className="text-xs text-muted-foreground">
-                An always-available workspace for Agent, with no local setup.
+                {t("desktopActivation.cloudComputerDesc")}
               </p>
             </div>
           </div>
@@ -184,7 +191,7 @@ export function FreeAskComputerActivation() {
             onClick={handleCloudUpgrade}
             data-testid="free-ask-cloud-upgrade"
           >
-            Upgrade for Cloud Agent
+            {t("desktopActivation.upgradeCloudAgent")}
           </Button>
         </div>
       </PopoverContent>

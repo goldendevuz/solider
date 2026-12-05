@@ -1,5 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 jest.mock("sonner", () => ({
   toast: {
@@ -73,7 +75,7 @@ describe("useAutoSelectNewRemoteConnection", () => {
     expect(props.setSelectedModel).toHaveBeenCalledWith("auto");
     expect(props.setChatMode).toHaveBeenCalledWith("agent");
     expect(toast.success).toHaveBeenCalledWith(
-      "Local machine connected and selected. Switched to Agent mode.",
+      translate(DEFAULT_LOCALE, "chatToasts.localMachineConnectedAgent"),
     );
   });
 
@@ -112,7 +114,7 @@ describe("useAutoSelectNewRemoteConnection", () => {
     });
     expect(props.setChatMode).not.toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith(
-      "Local machine connected and selected.",
+      translate(DEFAULT_LOCALE, "chatToasts.localMachineConnected"),
     );
   });
 
@@ -230,7 +232,7 @@ describe("useAutoSelectNewRemoteConnection", () => {
     expect(props.setSelectedModel).not.toHaveBeenCalled();
     expect(props.setChatMode).not.toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith(
-      "Local machine connected and selected.",
+      translate(DEFAULT_LOCALE, "chatToasts.localMachineConnected"),
     );
   });
 

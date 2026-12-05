@@ -102,7 +102,10 @@ const PendingAgentReasoning = () => {
       role="status"
     >
       <BrainIcon className="size-4 shrink-0" />
-      <Shimmer as="span" className="min-w-0 truncate text-left text-sm leading-5">
+      <Shimmer
+        as="span"
+        className="min-w-0 truncate text-left text-sm leading-5"
+      >
         {t("messages.thinkingEllipsis")}
       </Shimmer>
     </div>
@@ -282,7 +285,7 @@ export const Messages = ({
   anchorMessageId = null,
   contentInsetEndAdjustment = 0,
 }: MessagesProps) => {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const { isAutoResuming } = useDataStreamState();
   // Prefetch and cache image URLs for better performance
   const { getCachedUrl, setCachedUrl } = useFileUrlCache(messages);
@@ -476,13 +479,13 @@ export const Messages = ({
           await onEditMessage(editingMessageId, newContent, remainingFileIds);
         } catch (error) {
           console.error("Failed to edit message:", error);
-          toast.error("Failed to edit message. Please try again.");
+          toast.error(t("chatToasts.editMessageFailed"));
         } finally {
           setEditingMessageId(null);
         }
       }
     },
-    [editingMessageId, lastUserMessageId, onEditMessage],
+    [editingMessageId, lastUserMessageId, onEditMessage, t],
   );
 
   const handleCancelEdit = useCallback(() => {

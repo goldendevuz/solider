@@ -39,6 +39,15 @@ import {
   putBrowserFile,
   UploadTransportError,
 } from "@/lib/utils/browser-file-upload";
+import { useI18n } from "@/app/contexts/I18nContext";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const getDocumentLocale = () => {
+  if (typeof document === "undefined") return DEFAULT_LOCALE;
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+};
 
 // Show warning when remaining uploads are at or below this threshold
 const RATE_LIMIT_WARNING_THRESHOLD = 10;
@@ -156,6 +165,7 @@ const fileFromBase64 = (
 };
 
 export const useFileUpload = (mode: ChatMode = "ask") => {
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const maxFilesLimit = getMaxFilesLimitForMode(mode);
   const {
@@ -192,7 +202,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
           uploading: false,
           uploaded: false,
           retryable: false,
-          error: "Upload interrupted. Remove and attach the file again.",
+          error: translate(getDocumentLocale(), "chatToasts.uploadInterrupted"),
         });
       }
       activeTransfers.clear();
@@ -236,31 +246,37 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
   );
 
   // Helper to show rate limit warning (throttled to once per minute)
-  const showRateLimitWarning = useCallback((rateLimit: RateLimitInfo) => {
-    if (rateLimit.remaining > RATE_LIMIT_WARNING_THRESHOLD) {
-      return;
-    }
+  const showRateLimitWarning = useCallback(
+    (rateLimit: RateLimitInfo) => {
+      if (rateLimit.remaining > RATE_LIMIT_WARNING_THRESHOLD) {
+        return;
+      }
 
-    const now = Date.now();
-    const timeSinceLastWarning = now - lastRateLimitWarningRef.current;
-    const ONE_MINUTE = 60 * 1000;
+      const now = Date.now();
+      const timeSinceLastWarning = now - lastRateLimitWarningRef.current;
+      const ONE_MINUTE = 60 * 1000;
 
-    if (timeSinceLastWarning < ONE_MINUTE) {
-      return;
-    }
+      if (timeSinceLastWarning < ONE_MINUTE) {
+        return;
+      }
 
-    lastRateLimitWarningRef.current = now;
+      lastRateLimitWarningRef.current = now;
 
-    // Calculate time until reset
-    const resetMs = rateLimit.reset - now;
-    const hours = Math.floor(resetMs / (1000 * 60 * 60));
-    const minutes = Math.floor((resetMs % (1000 * 60 * 60)) / (1000 * 60));
-    const timeString = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+      // Calculate time until reset
+      const resetMs = rateLimit.reset - now;
+      const hours = Math.floor(resetMs / (1000 * 60 * 60));
+      const minutes = Math.floor((resetMs % (1000 * 60 * 60)) / (1000 * 60));
+      const timeString = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 
-    toast.warning(
-      `You have ${rateLimit.remaining} file uploads remaining. Resets in ${timeString}.`,
-    );
-  }, []);
+      toast.warning(
+        t("chatToasts.uploadsRemaining", {
+          remaining: rateLimit.remaining,
+          time: timeString,
+        }),
+      );
+    },
+    [t],
+  );
 
   // Helper function to check and validate files before processing
   const validateAndFilterFiles = useCallback(
@@ -331,23 +347,26 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
       // Handle case where no slots are available
       if (!hasRemainingSlots) {
-        toast.error(
-          `Maximum ${maxFilesLimit} files allowed. Please remove some files before adding more.`,
-        );
+        toast.error(t("chatToasts.maxFilesAllowed", { limit: maxFilesLimit }));
         return;
       }
 
       // Add truncation message
       if (result.truncated) {
         messages.push(
-          `Only ${result.processedCount} files were added. Maximum ${maxFilesLimit} files allowed.`,
+          t("chatToasts.truncatedFilesAdded", {
+            count: result.processedCount,
+            limit: maxFilesLimit,
+          }),
         );
       }
 
       // Add validation errors
       if (result.invalidFiles.length > 0) {
         messages.push(
-          `Some files were invalid:\n${result.invalidFiles.join("\n")}`,
+          t("chatToasts.invalidFilesList", {
+            files: result.invalidFiles.join("\n"),
+          }),
         );
       }
 
@@ -356,7 +375,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         toast.error(messages.join("\n\n"));
       }
     },
-    [maxFilesLimit],
+    [maxFilesLimit, t],
   );
 
   // Upload file to S3 storage
@@ -469,7 +488,11 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             }
 
             toast.error(
-              `${file.name} exceeds token limit (${newTotal.toLocaleString()}/${maxFileTokens.toLocaleString()} tokens). Tip: Switch to Agent mode to upload larger files.`,
+              t("chatToasts.fileExceedsTokenLimit", {
+                name: file.name,
+                tokens: newTotal.toLocaleString(),
+                maxTokens: maxFileTokens.toLocaleString(),
+              }),
             );
             return;
           }
@@ -523,7 +546,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             error: undefined,
           });
           toast.warning(
-            `${fallbackFile.name} was added for desktop Agent access. Cloud preview is temporarily limited.`,
+            t("chatToasts.localFallbackAdded", { name: fallbackFile.name }),
           );
           return;
         }
@@ -536,12 +559,16 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         const errorMessage = (() => {
           if (error instanceof ConvexError) {
             const errorData = error.data as { message?: string };
-            return errorData?.message || error.message || "Upload failed";
+            return (
+              errorData?.message ||
+              error.message ||
+              t("chatToasts.uploadFailed")
+            );
           }
           if (error instanceof Error) {
             return error.message;
           }
-          return "Upload failed";
+          return t("chatToasts.uploadFailed");
         })();
 
         const previousUploadedFile =
@@ -583,6 +610,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       mode,
       sandboxPreference,
       subscription,
+      t,
     ],
   );
 
@@ -624,9 +652,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       const remainingSlots = maxFilesLimit - existingUploadedCount;
       const hasRemainingSlots = remainingSlots > 0;
       if (!hasRemainingSlots) {
-        toast.error(
-          `Maximum ${maxFilesLimit} files allowed. Please remove some files before adding more.`,
-        );
+        toast.error(t("chatToasts.maxFilesAllowed", { limit: maxFilesLimit }));
         return false;
       }
 
@@ -712,6 +738,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       uploadedFiles,
       validateAndFilterFiles,
       shouldUseLocalDesktopAttachments,
+      t,
     ],
   );
 
@@ -781,16 +808,17 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       const existingUploadedCount = uploadedFiles.length;
       const remainingSlots = maxFilesLimit - existingUploadedCount;
       if (remainingSlots <= 0) {
-        toast.error(
-          `Maximum ${maxFilesLimit} files allowed. Please remove some files before adding more.`,
-        );
+        toast.error(t("chatToasts.maxFilesAllowed", { limit: maxFilesLimit }));
         return;
       }
 
       const selectedPaths = paths.slice(0, remainingSlots);
       if (paths.length > selectedPaths.length) {
         toast.error(
-          `Only ${selectedPaths.length} files were added. Maximum ${maxFilesLimit} files allowed.`,
+          t("chatToasts.truncatedFilesAdded", {
+            count: selectedPaths.length,
+            limit: maxFilesLimit,
+          }),
         );
       }
 
@@ -881,7 +909,9 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       }
 
       if (invalidFiles.length > 0) {
-        toast.error(`Some files were invalid:\n${invalidFiles.join("\n")}`);
+        toast.error(
+          t("chatToasts.invalidFilesList", { files: invalidFiles.join("\n") }),
+        );
       }
       if (validFiles.length > 0) {
         startDesktopSelectedFiles(validFiles);
@@ -893,6 +923,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       maxFilesLimit,
       startDesktopSelectedFiles,
       mode,
+      t,
     ],
   );
 
@@ -962,7 +993,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         await confirmDeletion(
           () => deleteFile({ fileId }),
           { fileId },
-          "Removing file…",
+          t("chatToasts.removingFile"),
         );
       }
       if (
@@ -979,7 +1010,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             uploadedFile.file.name,
           );
           if (!removed)
-            throw new Error("Failed to remove pasted text attachment");
+            throw new Error(t("chatToasts.removePastedAttachmentFailed"));
         }
       }
       // A replacement may finish while the previous stored file is deleted.
@@ -993,7 +1024,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         await confirmDeletion(
           () => deleteFile({ fileId }),
           { fileId },
-          "Removing file…",
+          t("chatToasts.removingFile"),
         );
       }
       if (uploadedFile.file instanceof File)
@@ -1014,7 +1045,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Failed to delete file from storage",
+          : t("chatToasts.deleteFileFailed"),
       );
     } finally {
       removingFilesRef.current.delete(uploadedFile.file);
@@ -1129,7 +1160,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             if (!localMetadata) {
               applyUploadedFileUpdate(currentIndex, {
                 ...uploadedFile,
-                error: "Failed to save pasted text locally",
+                error: t("chatToasts.savePastedLocalFailed"),
               });
               return;
             }
@@ -1154,10 +1185,10 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             if (currentIndex >= 0) {
               applyUploadedFileUpdate(currentIndex, {
                 ...uploadedFile,
-                error: "Failed to save pasted text locally",
+                error: t("chatToasts.savePastedLocalFailed"),
               });
             }
-            toast.error("Failed to save pasted text locally");
+            toast.error(t("chatToasts.savePastedLocalFailed"));
           });
         return;
       }
@@ -1188,7 +1219,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
         },
       });
     },
-    [applyUploadedFileUpdate, uploadFileToS3],
+    [applyUploadedFileUpdate, t, uploadFileToS3],
   );
 
   const handleAttachClick = () => {
@@ -1214,7 +1245,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
           logLocalAttachmentDebug("local-picker-error", {
             error: error instanceof Error ? error.message : String(error),
           });
-          toast.error("Failed to open file picker");
+          toast.error(t("chatToasts.openFilePickerFailed"));
         });
       return;
     }
@@ -1229,11 +1260,11 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
 
       const started = await processGeneratedPastedText(text);
       if (started) {
-        toast.info("Pasted text added as an attachment");
+        toast.info(t("chatToasts.pastedAdded"));
       }
       return started;
     },
-    [mode, processGeneratedPastedText, subscription],
+    [mode, processGeneratedPastedText, subscription, t],
   );
 
   const handlePasteEvent = async (event: ClipboardEvent): Promise<boolean> => {
@@ -1245,7 +1276,7 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
       !pastedText.trim()
     ) {
       event.preventDefault();
-      toast.info("No readable text was added from the paste.");
+      toast.info(t("chatToasts.noReadablePaste"));
       return true;
     }
 

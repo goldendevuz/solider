@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useMoveChatToProject } from "@/app/hooks/useProjects";
 import { formatTaskUiCopy } from "@/app/utils/task-ui-copy";
+import { useI18n } from "@/app/contexts/I18nContext";
 
 export const TASKS_DESTINATION = "tasks" as const;
 
@@ -19,6 +20,7 @@ export function useMoveChatToProjectAction({
   chatId,
   currentProjectId,
 }: UseMoveChatToProjectActionOptions) {
+  const { t } = useI18n();
   const moveChatToProject = useMoveChatToProject();
   const movingDestinationRef = useRef<MoveDestination | null>(null);
   const [movingDestination, setMovingDestination] =
@@ -42,14 +44,14 @@ export function useMoveChatToProjectAction({
 
     try {
       await moveChatToProject({ chatId, projectId });
-      toast.success("Move undone");
+      toast.success(t("chatToasts.moveUndone"));
     } catch (error) {
       console.error("Failed to undo task move:", error);
-      toast.error("Failed to undo move", {
+      toast.error(t("chatToasts.undoMoveFailed"), {
         description:
           error instanceof Error
             ? formatTaskUiCopy(error.message)
-            : "Please try again.",
+            : t("chatToasts.tryAgain"),
       });
     } finally {
       finishMove();
@@ -67,28 +69,30 @@ export function useMoveChatToProjectAction({
       if (moved) {
         toast.success(
           projectId === null
-            ? "Removed from project"
-            : `Moved to ${projectName}`,
+            ? t("chatToasts.removedFromProject")
+            : t("chatToasts.movedToProject", { name: projectName ?? "" }),
           {
             action: {
-              label: "Undo",
+              label: t("chatToasts.undo"),
               onClick: () => void undoMove(currentProjectId ?? null),
             },
           },
         );
       } else {
         toast.info(
-          projectId === null ? "Already in Tasks" : `Already in ${projectName}`,
+          projectId === null
+            ? t("chatToasts.alreadyInTasks")
+            : t("chatToasts.alreadyInProject", { name: projectName ?? "" }),
         );
       }
       return true;
     } catch (error) {
       console.error("Failed to move chat to project:", error);
-      toast.error("Failed to move task", {
+      toast.error(t("chatToasts.moveTaskFailed"), {
         description:
           error instanceof Error
             ? formatTaskUiCopy(error.message)
-            : "Please try again.",
+            : t("chatToasts.tryAgain"),
       });
       return false;
     } finally {

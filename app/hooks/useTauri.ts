@@ -2,6 +2,14 @@
 
 import { toast } from "sonner";
 import { hasAuthenticatedBefore } from "@/lib/utils/client-storage";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const getDocumentLocale = () => {
+  if (typeof document === "undefined") return DEFAULT_LOCALE;
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+};
 
 export const DESKTOP_UPDATE_URL =
   "https://github.com/hackerai-tech/hackerai/releases/latest";
@@ -43,9 +51,9 @@ export async function openInBrowser(url: string): Promise<boolean> {
 }
 
 async function promptDesktopUpdate(): Promise<void> {
-  toast.error("Update Solider Desktop to sign in", {
-    description:
-      "This version is missing the secure sign-in bridge. Opening the latest desktop download in your browser.",
+  const locale = getDocumentLocale();
+  toast.error(translate(locale, "chatToasts.updateDesktopTitle"), {
+    description: translate(locale, "chatToasts.updateDesktopDesc"),
   });
 
   const opened = await openInBrowser(DESKTOP_UPDATE_URL);
@@ -198,7 +206,9 @@ export async function pickLocalFiles(): Promise<string[]> {
     return Array.isArray(selected) ? selected : [selected];
   } catch (err) {
     console.error("[Tauri] Failed to pick local files:", err);
-    toast.error("Failed to open file picker");
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.openFilePickerFailed"),
+    );
     return [];
   }
 }
@@ -215,7 +225,9 @@ export async function pickLocalFolder(): Promise<string | null> {
     return typeof selected === "string" ? selected : null;
   } catch (err) {
     console.error("[Tauri] Failed to pick local folder:", err);
-    toast.error("Failed to open folder picker");
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.openFolderPickerFailed"),
+    );
     return null;
   }
 }
@@ -232,7 +244,9 @@ export async function getLocalFileMetadata(
     });
   } catch (err) {
     console.error("[Tauri] Failed to read local file metadata:", err);
-    toast.error("Failed to read local file metadata");
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.readLocalMetaFailed"),
+    );
     return null;
   }
 }
@@ -249,7 +263,9 @@ export async function readLocalFile(
     });
   } catch (err) {
     console.error("[Tauri] Failed to read local file:", err);
-    toast.error("Failed to read local file");
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.readLocalFileFailed"),
+    );
     return null;
   }
 }
@@ -286,7 +302,9 @@ export async function writeGeneratedTextAttachment(
     });
   } catch (err) {
     console.error("[Tauri] Failed to write generated text attachment:", err);
-    toast.error("Failed to save pasted text locally");
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.savePastedLocalFailed"),
+    );
     return null;
   }
 }
@@ -305,7 +323,9 @@ export async function readGeneratedTextAttachment(
     });
   } catch (err) {
     console.error("[Tauri] Failed to read generated text attachment:", err);
-    toast.error("Failed to read pasted text attachment");
+    toast.error(
+      translate(getDocumentLocale(), "chatToasts.readPastedLocalFailed"),
+    );
     return null;
   }
 }
@@ -343,7 +363,9 @@ export async function revealFileInDir(path: string): Promise<boolean> {
     return true;
   } catch (err) {
     console.error("[Tauri] Failed to reveal file:", path, err);
-    toast.error("File not found", { description: path });
+    toast.error(translate(getDocumentLocale(), "chatToasts.fileNotFound"), {
+      description: path,
+    });
     return false;
   }
 }

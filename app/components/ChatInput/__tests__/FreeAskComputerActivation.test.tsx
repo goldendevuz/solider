@@ -9,6 +9,18 @@ import {
   it,
   jest,
 } from "@jest/globals";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
+
+const da = (key: Parameters<typeof translate>[1]) =>
+  translate(DEFAULT_LOCALE, key);
+const mobileHintText = [
+  da("desktopActivation.mobileDownloadHintPrefix"),
+  "Solider Desktop",
+  da("desktopActivation.mobileDownloadHintSuffix"),
+]
+  .filter(Boolean)
+  .join(" ");
 
 const mockCaptureAuthenticatedEvent = jest.fn();
 const mockCaptureUpgradeCtaImpression = jest.fn();
@@ -96,7 +108,7 @@ describe("FreeAskComputerActivation", () => {
     render(<FreeAskComputerActivation />);
 
     const trigger = screen.getByRole("button", {
-      name: "Set up Solider Desktop for Agent mode",
+      name: da("desktopActivation.triggerAria"),
     });
     expect(trigger).toBeInTheDocument();
     expect(trigger).toHaveClass(
@@ -135,22 +147,16 @@ describe("FreeAskComputerActivation", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Set up Solider Desktop for Agent mode",
+        name: da("desktopActivation.triggerAria"),
       }),
     );
 
     expect(
       screen.getByTestId("free-ask-computer-activation-popover"),
     ).toBeInTheDocument();
+    expect(screen.queryByText(mobileHintText)).not.toBeInTheDocument();
     expect(
-      screen.queryByText(
-        "Use a desktop computer to download Solider Desktop for macOS, Windows, or Linux.",
-      ),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Let Agent work with files and terminal tools on your computer.",
-      ),
+      screen.getByText(da("desktopActivation.useYourComputerDesc")),
     ).toBeInTheDocument();
     expect(mockCaptureAuthenticatedEvent).toHaveBeenCalledWith(
       "computer_activation_cta_clicked",
@@ -172,7 +178,9 @@ describe("FreeAskComputerActivation", () => {
     const download = screen.getByTestId("free-ask-computer-download");
     expect(download).toHaveAttribute("href", "https://example.com/Solider.dmg");
     expect(download).toHaveAttribute("target", "_blank");
-    expect(download).toHaveTextContent("Download Solider Desktop");
+    expect(download).toHaveTextContent(
+      `${da("desktopActivation.downloadPrefix")} Solider Desktop`,
+    );
     expect(download).not.toHaveClass("hidden");
 
     await user.click(download);
@@ -189,7 +197,7 @@ describe("FreeAskComputerActivation", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Set up Solider Desktop for Agent mode",
+        name: da("desktopActivation.triggerAria"),
       }),
     );
     await user.click(screen.getByTestId("free-ask-cloud-upgrade"));
@@ -212,16 +220,14 @@ describe("FreeAskComputerActivation", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Set up Solider Desktop for Agent mode",
+        name: da("desktopActivation.triggerAria"),
       }),
     );
 
     expect(
       screen.getByText(
         (_, element) =>
-          element?.tagName === "P" &&
-          element.textContent ===
-            "Use a desktop computer to download Solider Desktop for macOS, Windows, or Linux.",
+          element?.tagName === "P" && element.textContent === mobileHintText,
       ),
     ).toBeInTheDocument();
     expect(
@@ -236,7 +242,7 @@ describe("FreeAskComputerActivation", () => {
 
     expect(
       screen.queryByRole("button", {
-        name: "Set up Solider Desktop for Agent mode",
+        name: da("desktopActivation.triggerAria"),
       }),
     ).not.toBeInTheDocument();
     expect(mockCaptureAuthenticatedEvent).not.toHaveBeenCalled();
