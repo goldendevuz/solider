@@ -71,6 +71,70 @@ export const uz: Messages = {
       server:
         "Model provayderida server xatosi yuz berdi. Qayta urinib ko‘ring yoki boshqa modelni tanlang.",
     },
+    code: {
+      database: "Ma’lumotlar bazasi so‘rovini bajarishda xatolik yuz berdi.",
+      badRequestApi:
+        "So‘rovni qayta ishlab bo‘lmadi. Kiritilgan ma’lumotlarni tekshirib, qayta urinib ko‘ring.",
+      unauthorizedAuth: "Davom etishdan oldin hisobingizga kirishingiz kerak.",
+      forbiddenAuth: "Hisobingizda bu funksiyadan foydalanish huquqi yo‘q.",
+      rateLimitChat:
+        "Kunlik xabarlar limitidan oshdingiz. Keyinroq qayta urinib ko‘ring.",
+      badRequestChat:
+        "Vazifa bu xabarni qabul qila olmadi. Qayta urinib ko‘ring.",
+      notFoundChat:
+        "So‘ralgan vazifa topilmadi. Vazifa identifikatorini tekshirib, qayta urinib ko‘ring.",
+      forbiddenChat:
+        "Bu vazifa boshqa foydalanuvchiga tegishli. Vazifa identifikatorini tekshirib, qayta urinib ko‘ring.",
+      unauthorizedChat:
+        "Bu vazifani ko‘rish uchun hisobga kirishingiz kerak. Kirib, qayta urinib ko‘ring.",
+      offlineChat:
+        "Xabaringizni yuborishda muammo yuz berdi. Internet aloqangizni tekshirib, qayta urinib ko‘ring.",
+      badRequestStream: "Model provayderi xatolik qaytardi.",
+      badRequestSandbox: "Kompyuterga fayl biriktirmasini yuklab bo‘lmadi.",
+      forbiddenStream: "Model provayderi bu so‘rovni blokladi.",
+      notFoundDocument:
+        "So‘ralgan hujjat topilmadi. Hujjat identifikatorini tekshirib, qayta urinib ko‘ring.",
+      forbiddenDocument:
+        "Bu hujjat boshqa foydalanuvchiga tegishli. Hujjat identifikatorini tekshirib, qayta urinib ko‘ring.",
+      unauthorizedDocument:
+        "Bu hujjatni ko‘rish uchun hisobga kirishingiz kerak. Kirib, qayta urinib ko‘ring.",
+      badRequestDocument:
+        "Hujjatni yaratish yoki yangilash so‘rovi yaroqsiz. Kiritilgan ma’lumotlarni tekshirib, qayta urinib ko‘ring.",
+    },
+    rateLimit: {
+      dailyRequestsExhausted:
+        "Bugungi barcha so‘rovlaringizdan foydalandingiz. Kunlik so‘rovlar yarim tunda (UTC) yangilanadi.",
+      dailyAgentExhausted:
+        "Bugungi bepul Agent limitidan foydalandingiz. U yarim tunda (UTC) yangilanadi.",
+      dailyAgentWindowEnded:
+        "Bu Agent jarayonining kunlik limit oynasi tugadi. Bugungi limitdan foydalanish uchun yangi Agent so‘rovi boshlang.",
+      dailyCostExhausted:
+        "Bugungi bepul limitdan foydalandingiz. U yarim tunda (UTC) yangilanadi.",
+      monthlyCostExhausted:
+        "Oylik bepul limitdan foydalandingiz. U keyingi davrda (UTC) yangilanadi.",
+      concurrentRequest:
+        "Sizda allaqachon bepul so‘rov bajarilmoqda. Yangisini boshlashdan oldin uning tugashini kuting.",
+      serviceUnavailable:
+        "Cheklovlar xizmati vaqtincha mavjud emas. Keyinroq qayta urinib ko‘ring.",
+    },
+    suspension: {
+      policyViolations:
+        "Hisobingiz foydalanish qoidalarini buzganlik sababli vaqtincha to‘xtatildi. Agar buni xato deb hisoblasangiz, https://github.com/goldendevuz/solider/issues orqali murojaat qiling.",
+      suspiciousActivity:
+        "Hisobingiz shubhali faollik sababli vaqtincha to‘xtatildi. Agar buni xato deb hisoblasangiz, https://github.com/goldendevuz/solider/issues orqali murojaat qiling.",
+    },
+    chat: {
+      anotherAgentRunStarted:
+        "Ushbu vazifada boshqa Agent jarayoni boshlandi. Qayta yuborishdan oldin o‘sha jarayonga ulaning.",
+      chatDeletedWhileStarting:
+        "Agent jarayoni boshlanayotganda vazifa o‘chirildi.",
+      emptyPrompt:
+        "Ushbu so‘rov uchun xabar matni topilmadi. Yangi xabar yuborib, qayta urinib ko‘ring.",
+      desktopAttachmentsOnly:
+        "Desktop mahalliy biriktirmalaridan faqat desktop muhitida foydalanish mumkin.",
+      approvalDeploying:
+        "Worker versiyasi yangilanayotgani sababli Agent ruxsati vaqtincha mavjud emas.",
+    },
   },
   settings: {
     account: "Hisob",
@@ -2335,6 +2399,15 @@ export const uz: Messages = {
     branchTooLarge:
       "Bu vazifa ushbu xabardan ajratish uchun juda katta. Avvalroq xabardan ajratishga urinib ko‘ring. Asl vazifangiz o‘zgarishsiz qoldi.",
     branchFailed: "Vazifadan nusxa ajratib bo‘lmadi. Qayta urinib ko‘ring.",
+    fileSaved: "Fayl muvaffaqiyatli saqlandi",
+    showInFinder: "Finder’da ko‘rsatish",
+    updateDesktopSaveReports:
+      "Hisobotlarni saqlash uchun Desktop ilovasini yangilang",
+    saveFileFailed: "Faylni saqlab bo‘lmadi",
+    fileDownloaded: "Fayl muvaffaqiyatli yuklab olindi",
+    downloadFileFailed: "Faylni yuklab bo‘lmadi",
+    unknownError: "Noma’lum xatolik yuz berdi",
+    fileExceedsAskTokenLimit: "{name} Ask rejimi token limitidan oshib ketdi",
   },
   duration: {
     daysHours: "{days}k {hours}s",

@@ -4,6 +4,8 @@ import {
   revealFileInDir,
   saveFileToLocal,
 } from "@/app/hooks/useTauri";
+import { getDocumentLocale } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 
 /**
  * Downloads a Blob straight to the browser's default Downloads location via
@@ -59,14 +61,16 @@ export async function downloadFile({
   content,
   mimeType = "text/plain",
 }: DownloadFileOptions): Promise<DownloadFileResult> {
+  const locale = getDocumentLocale();
+
   // Tauri: cancellation is a successful no-op, distinct from a failed write.
   if (isTauriEnvironment()) {
     try {
       const filePath = await saveFileToLocal(filename, content);
       if (filePath) {
-        toast.success("File saved successfully", {
+        toast.success(translate(locale, "chatToasts.fileSaved"), {
           action: {
-            label: "Show in Finder",
+            label: translate(locale, "chatToasts.showInFinder"),
             onClick: () => revealFileInDir(filePath),
           },
         });
@@ -77,7 +81,9 @@ export async function downloadFile({
         typeof error === "string" &&
         /command.*save_file_with_dialog.*not found/i.test(error);
       toast.error(
-        unsupported ? "Update Desktop to save reports" : "Failed to save file",
+        unsupported
+          ? translate(locale, "chatToasts.updateDesktopSaveReports")
+          : translate(locale, "chatToasts.saveFileFailed"),
       );
       return {
         outcome: "failed",
@@ -102,7 +108,7 @@ export async function downloadFile({
       const writable = await fileHandle.createWritable();
       await writable.write(content);
       await writable.close();
-      toast.success("File saved successfully");
+      toast.success(translate(locale, "chatToasts.fileSaved"));
       return { outcome: "success" };
     }
   } catch (err) {
@@ -110,7 +116,7 @@ export async function downloadFile({
     if (err instanceof DOMException && err.name === "AbortError") {
       return { outcome: "canceled" };
     }
-    toast.error("Failed to save file");
+    toast.error(translate(locale, "chatToasts.saveFileFailed"));
     return { outcome: "failed" };
   }
 
@@ -125,15 +131,17 @@ export async function downloadFile({
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    toast.success("File downloaded successfully");
+    toast.success(translate(locale, "chatToasts.fileDownloaded"));
     return { outcome: "initiated" };
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       return { outcome: "canceled" };
     }
-    toast.error("Failed to download file", {
+    toast.error(translate(locale, "chatToasts.downloadFileFailed"), {
       description:
-        error instanceof Error ? error.message : "Unknown error occurred",
+        error instanceof Error
+          ? error.message
+          : translate(locale, "chatToasts.unknownError"),
     });
     return { outcome: "failed" };
   } finally {

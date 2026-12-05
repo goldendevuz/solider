@@ -1,5 +1,7 @@
 import { downloadFile } from "../file-download";
 import { saveFileToLocal, revealFileInDir } from "@/app/hooks/useTauri";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { translate } from "@/lib/i18n/translate";
 import { toast } from "sonner";
 
 jest.mock("@/app/hooks/useTauri", () => ({
@@ -17,7 +19,10 @@ const report = {
   content: "```python\nprint(1 + 1)\n```\n[Evidence](https://example.test)",
 };
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  document.documentElement.lang = "";
+});
 
 it("silently cancels a native save without reporting success or failure", async () => {
   save.mockResolvedValue(null);
@@ -29,14 +34,25 @@ it("silently cancels a native save without reporting success or failure", async 
 it("reports a native write failure without rejecting the UI click", async () => {
   save.mockRejectedValue(new Error("Permission denied"));
   await expect(downloadFile(report)).resolves.toEqual({ outcome: "failed" });
-  expect(toast.error).toHaveBeenCalledWith("Failed to save file");
+  expect(toast.error).toHaveBeenCalledWith(
+    translate(DEFAULT_LOCALE, "chatToasts.saveFileFailed"),
+  );
   expect(toast.success).not.toHaveBeenCalled();
 });
 
 it("preserves content and reveals the user-selected destination after saving", async () => {
+  document.documentElement.lang = "ru";
   save.mockResolvedValue("/chosen/report.md");
   await expect(downloadFile(report)).resolves.toEqual({ outcome: "success" });
   expect(save).toHaveBeenCalledWith(report.filename, report.content);
+  expect(toast.success).toHaveBeenCalledWith(
+    translate("ru", "chatToasts.fileSaved"),
+    expect.objectContaining({
+      action: expect.objectContaining({
+        label: translate("ru", "chatToasts.showInFinder"),
+      }),
+    }),
+  );
   const options = jest.mocked(toast.success).mock.calls[0][1];
   options?.action &&
     typeof options.action === "object" &&
@@ -50,5 +66,7 @@ it("identifies an older Desktop shell without a save command", async () => {
     outcome: "failed",
     reason: "unsupported_native",
   });
-  expect(toast.error).toHaveBeenCalledWith("Update Desktop to save reports");
+  expect(toast.error).toHaveBeenCalledWith(
+    translate(DEFAULT_LOCALE, "chatToasts.updateDesktopSaveReports"),
+  );
 });

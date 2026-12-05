@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { openSettingsDialog } from "@/lib/utils/settings-dialog";
+import { isCloudAgentUnlockedForFree } from "@/lib/experiments/solider-cloud-agent";
 import { useTauri } from "@/app/hooks/useTauri";
 import { detectPlatform } from "@/app/download/DownloadSection";
 import {
@@ -377,7 +378,7 @@ export function SandboxSelector({
               setOpen(false);
             }}
             className={`w-full flex items-center gap-2.5 p-2 rounded-md text-left transition-colors ${
-              isFreeUser
+              isFreeUser && !isCloudAgentUnlockedForFree()
                 ? "opacity-60 cursor-not-allowed"
                 : value === cloudOption.id
                   ? "bg-accent text-accent-foreground"
@@ -390,7 +391,7 @@ export function SandboxSelector({
                 {cloudOption.label}
               </div>
             </div>
-            {isFreeUser ? (
+            {isFreeUser && !isCloudAgentUnlockedForFree() ? (
               <span className="text-[10px] font-semibold bg-primary/10 text-primary px-1.5 py-0.5 rounded">
                 Pro
               </span>
@@ -437,55 +438,56 @@ export function SandboxSelector({
             DESKTOP_DOWNLOAD_AVAILABLE &&
             desktopOptions.length === 0 && (
               <Popover open={connectHovered} onOpenChange={setConnectHovered}>
-              <PopoverTrigger asChild>
-                <button
+                <PopoverTrigger asChild>
+                  <button
+                    onMouseEnter={() => setConnectHovered(true)}
+                    onMouseLeave={() => setConnectHovered(false)}
+                    className="w-full flex items-center gap-2.5 p-2 rounded-md text-left transition-colors hover:bg-muted"
+                  >
+                    <Monitor className="h-4 w-4 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium truncate">
+                        {t("sandbox.connectMyComputer")}
+                      </div>
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  side="top"
+                  sideOffset={8}
+                  className="w-[240px] p-4"
                   onMouseEnter={() => setConnectHovered(true)}
                   onMouseLeave={() => setConnectHovered(false)}
-                  className="w-full flex items-center gap-2.5 p-2 rounded-md text-left transition-colors hover:bg-muted"
                 >
-                  <Monitor className="h-4 w-4 shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">
-                      {t("sandbox.connectMyComputer")}
-                    </div>
+                  <div className="flex items-center justify-center rounded-md border bg-gradient-to-b from-muted/50 to-muted py-5 mb-3">
+                    <Monitor className="h-10 w-10 text-muted-foreground/70" />
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent
-                side="top"
-                sideOffset={8}
-                className="w-[240px] p-4"
-                onMouseEnter={() => setConnectHovered(true)}
-                onMouseLeave={() => setConnectHovered(false)}
-              >
-                <div className="flex items-center justify-center rounded-md border bg-gradient-to-b from-muted/50 to-muted py-5 mb-3">
-                  <Monitor className="h-10 w-10 text-muted-foreground/70" />
-                </div>
-                <h4 className="text-sm font-semibold mb-1">
-                  {t("sandbox.myComputer")}
-                </h4>
-                <p className="text-xs text-muted-foreground mb-3">
-                  {t("sandbox.downloadAppHint")}
-                </p>
-                <Button asChild size="sm" className="w-full">
-                  <a
-                    href={
-                      detectedPlatform?.platform === "unknown"
-                        ? "/download"
-                        : detectedPlatform?.downloadUrl || "/download"
-                    }
-                  >
-                    {detectedPlatform && detectedPlatform.platform !== "unknown"
-                      ? t("sandbox.downloadForPlatform", {
-                          platform: detectedPlatform.displayName,
-                        })
-                      : t("sandbox.downloadDesktop")}
-                  </a>
-                </Button>
-              </PopoverContent>
-            </Popover>
-          )}
+                  <h4 className="text-sm font-semibold mb-1">
+                    {t("sandbox.myComputer")}
+                  </h4>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    {t("sandbox.downloadAppHint")}
+                  </p>
+                  <Button asChild size="sm" className="w-full">
+                    <a
+                      href={
+                        detectedPlatform?.platform === "unknown"
+                          ? "/download"
+                          : detectedPlatform?.downloadUrl || "/download"
+                      }
+                    >
+                      {detectedPlatform &&
+                      detectedPlatform.platform !== "unknown"
+                        ? t("sandbox.downloadForPlatform", {
+                            platform: detectedPlatform.displayName,
+                          })
+                        : t("sandbox.downloadDesktop")}
+                    </a>
+                  </Button>
+                </PopoverContent>
+              </Popover>
+            )}
 
           {(LOCAL_CONNECT_AVAILABLE || remoteOptions.length > 0) && (
             <div className="border-t mt-1 pt-1">
@@ -528,7 +530,9 @@ export function SandboxSelector({
                   className="w-full flex items-center gap-2.5 p-2 rounded-md text-left text-sm hover:bg-muted transition-colors"
                 >
                   <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  <span className="flex-1">{t("sandbox.addRemoteControl")}</span>
+                  <span className="flex-1">
+                    {t("sandbox.addRemoteControl")}
+                  </span>
                 </button>
               )}
             </div>

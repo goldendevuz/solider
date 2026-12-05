@@ -332,7 +332,9 @@ describe("SandboxSelector", () => {
     fireEvent.click(screen.getByRole("button", { name: cloudLabel }));
 
     expect(
-      screen.queryByText(translate(DEFAULT_LOCALE, "sandbox.connectMyComputer")),
+      screen.queryByText(
+        translate(DEFAULT_LOCALE, "sandbox.connectMyComputer"),
+      ),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByText(translate(DEFAULT_LOCALE, "sandbox.remoteControl")),
@@ -340,5 +342,17 @@ describe("SandboxSelector", () => {
     expect(
       screen.queryByText(translate(DEFAULT_LOCALE, "sandbox.addRemoteControl")),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps Cloud available without a Pro badge for free accounts", () => {
+    mockIsTauri = false;
+    mockGlobalState.subscription = "free";
+    mockGlobalState.desktopBridgeStatus = "idle";
+    mockGlobalState.localConnections = [];
+
+    render(<SandboxSelector value="e2b" />);
+    fireEvent.click(screen.getByRole("button", { name: cloudLabel }));
+
+    expect(screen.queryByText("Pro")).not.toBeInTheDocument();
   });
 });

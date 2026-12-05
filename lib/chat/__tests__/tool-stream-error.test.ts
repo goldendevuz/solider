@@ -10,7 +10,11 @@ import {
 import { MockLanguageModelV3 } from "ai/test";
 import { z } from "zod";
 import { formatToolStreamError } from "../tool-stream-error";
-import { STREAM_ERROR_COPY, streamErrorKey } from "../stream-error-copy";
+import {
+  STREAM_ERROR_COPY,
+  resolveChatErrorKey,
+  streamErrorKey,
+} from "../stream-error-copy";
 
 const originalWritableStream = globalThis.WritableStream;
 beforeAll(() => {
@@ -143,5 +147,30 @@ describe("formatToolStreamError", () => {
   it("leaves unknown API errors generic", () => {
     expect(formatToolStreamError(apiError(418))).toBe("An error occurred.");
     expect(streamErrorKey("An error occurred.")).toBeUndefined();
+    expect(resolveChatErrorKey("An error occurred.")).toBe("errors.generic");
+  });
+
+  it("maps rate-limit, suspension, and error-code causes to i18n keys", () => {
+    expect(
+      resolveChatErrorKey(
+        "Your account has been suspended due to security misuse that violates our acceptable use policy. Please contact support via https://github.com/goldendevuz/solider/issues if you believe this is a mistake.",
+      ),
+    ).toBe("errors.suspension.policyViolations");
+    expect(
+      resolveChatErrorKey(
+        "Your account has been suspended due to suspicious activity. Please contact support via https://github.com/goldendevuz/solider/issues if you believe this is a mistake.",
+      ),
+    ).toBe("errors.suspension.suspiciousActivity");
+    expect(
+      resolveChatErrorKey(
+        "Your account has been suspended due to security misuse.",
+      ),
+    ).toBeUndefined();
+    expect(resolveChatErrorKey("Custom message", "bad_request:database")).toBe(
+      "errors.code.database",
+    );
+    expect(
+      resolveChatErrorKey("Custom message", "unknown:surface"),
+    ).toBeUndefined();
   });
 });

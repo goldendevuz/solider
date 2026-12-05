@@ -626,12 +626,15 @@ function renderFileTool(
   const isError = part.state === "output-error" || !!fileOutput?.error;
   if (isError) {
     if (isStoppedToolPart(part)) {
-      if (fileAction === "read") action = translate(locale, "tools.stoppedReading");
-      if (fileAction === "write") action = translate(locale, "tools.stoppedWriting");
+      if (fileAction === "read")
+        action = translate(locale, "tools.stoppedReading");
+      if (fileAction === "write")
+        action = translate(locale, "tools.stoppedWriting");
       if (fileAction === "append") {
         action = translate(locale, "tools.stoppedAppending");
       }
-      if (fileAction === "edit") action = translate(locale, "tools.stoppedEditing");
+      if (fileAction === "edit")
+        action = translate(locale, "tools.stoppedEditing");
     } else {
       if (fileAction === "view") action = translate(locale, "tools.failedView");
       else if (fileAction === "write") {
@@ -860,9 +863,7 @@ function renderGetTerminalFilesTool(
           : translate(locale, "tools.failedToShare")
         : translate(
             locale,
-            fileCount === 1
-              ? "tools.sharedOneFile"
-              : "tools.sharedManyFiles",
+            fileCount === 1 ? "tools.sharedOneFile" : "tools.sharedManyFiles",
             { count: fileCount },
           );
 
@@ -978,8 +979,14 @@ function renderProxyTool(
   };
 
   const getOutput = (): string => {
-    if (part.errorText) return `Error: ${part.errorText}`;
-    if (part.output?.result?.error) return `Error: ${part.output.result.error}`;
+    if (part.errorText)
+      return translate(locale, "tools.proxyErrorPrefix", {
+        error: part.errorText,
+      });
+    if (part.output?.result?.error)
+      return translate(locale, "tools.proxyErrorPrefix", {
+        error: part.output.result.error,
+      });
     if (part.output?.result) {
       try {
         return JSON.stringify(part.output.result, null, 2);
