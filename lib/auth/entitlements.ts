@@ -20,7 +20,3 @@ export function resolveSubscriptionTier(
 ): SubscriptionTier {
   return "free";
 }
-
-export function hasPaidEntitlement(entitlements: readonly string[]): boolean {
-  return resolveSubscriptionTier(entitlements) !== "free";
-}

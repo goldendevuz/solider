@@ -9,7 +9,6 @@ import {
   calculateRawModelUsageCostDollars,
   calculateTokenCost,
   calculateRawTokenCost,
-  calculateTierChangeCredits,
   getBudgetLimits,
   getCycleExpireSeconds,
   getSubscriptionPrice,
@@ -474,74 +473,6 @@ describe("token-bucket", () => {
       const outputCost = calculateTokenCost(10000, "output"); // 390 points
 
       expect(outputCost).toBeGreaterThan(inputCost * 10);
-    });
-  });
-
-  // ==========================================================================
-  // Proration calculation logic
-  // ==========================================================================
-  describe("calculateTierChangeCredits", () => {
-    it("adds the prorated plan difference for an exhausted Pro→Pro+ upgrade", () => {
-      const result = calculateTierChangeCredits(
-        600_000,
-        250_000,
-        0,
-        0.41581478,
-      );
-
-      expect(result).toEqual({
-        consumedCredits: 250_000,
-        incrementalCredits: 145_535,
-        cycleAllocation: 395_535,
-        remainingCredits: 145_535,
-      });
-    });
-
-    it("preserves unused old credits and adds only the prorated difference", () => {
-      const result = calculateTierChangeCredits(
-        600_000,
-        250_000,
-        80_000,
-        1 / 3,
-      );
-
-      expect(result).toEqual({
-        consumedCredits: 170_000,
-        incrementalCredits: 116_666,
-        cycleAllocation: 366_666,
-        remainingCredits: 196_666,
-      });
-    });
-
-    it("uses the stored cycle allocation for grandfathered plans", () => {
-      const result = calculateTierChangeCredits(600_000, 200_000, 50_000, 0.5);
-
-      expect(result).toEqual({
-        consumedCredits: 150_000,
-        incrementalCredits: 200_000,
-        cycleAllocation: 400_000,
-        remainingCredits: 250_000,
-      });
-    });
-
-    it("caps a downgrade without restoring consumed usage", () => {
-      const result = calculateTierChangeCredits(250_000, 600_000, 400_000, 0.5);
-
-      expect(result).toEqual({
-        consumedCredits: 200_000,
-        incrementalCredits: 0,
-        cycleAllocation: 250_000,
-        remainingCredits: 50_000,
-      });
-    });
-
-    it("clamps invalid remaining credits and proration ratios", () => {
-      expect(calculateTierChangeCredits(600_000, 250_000, 999_999, 2)).toEqual({
-        consumedCredits: 0,
-        incrementalCredits: 350_000,
-        cycleAllocation: 600_000,
-        remainingCredits: 600_000,
-      });
     });
   });
 

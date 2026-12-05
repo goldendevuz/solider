@@ -117,9 +117,6 @@ describe("proxy", () => {
     "/api/health/core",
     "/api/health/trigger-agent-mode",
     "/api/health/trigger-reports",
-    "/api/cron/platform-costs/convex",
-    "/api/cron/platform-costs/vercel",
-    "/api/cron/subscription-pauses",
     "/api/cron/trigger-health",
   ])(
     "bypasses AuthKit for the public or independently authenticated endpoint %s",
@@ -141,10 +138,7 @@ describe("proxy", () => {
     },
   );
 
-  it.each([
-    "/api/internal/user-research",
-    "/api/internal/influencers/partners",
-  ])(
+  it.each(["/api/internal/user-research"])(
     "bypasses AuthKit for independently authenticated gateway %s",
     async (pathname) => {
       const { default: proxy } = await import("../proxy");
@@ -205,7 +199,7 @@ describe("proxy", () => {
     },
   );
 
-  it.each(["/product", "/pricing"])(
+  it.each(["/product"])(
     "serves the public discovery page %s without authentication",
     async (pathname) => {
       mockAuthkit.mockResolvedValue({

@@ -38,13 +38,7 @@ export {
   freezeRateLimitBucketForDelinquency,
   resetRateLimitBucketAfterPayment,
   capCurrentCycleAllocation,
-  stashTierChangeBucketState,
-  applyProratedTierChangeBucket,
-  calculateTierChangeCredits,
   initProratedBucket,
-  getTeamMemberConsumed,
-  addOrgRemovedUsage,
-  clearOrgRemovedUsage,
   applyTeamSeatDebt,
   billableCostDollarsToPoints,
   calculateRawModelUsageCostDollars,
@@ -62,10 +56,6 @@ export {
   type BillingCreditTransitionIdentity,
   type DelinquencyCreditHoldResult,
   type PaidCreditResetResult,
-  type TierChangeBucketState,
-  type TierChangeCredits,
-  type AppliedTierChangeBucket,
-  type TierChangeIdentity,
 } from "./token-bucket";
 
 // Re-export sliding window functions

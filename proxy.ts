@@ -30,13 +30,8 @@ const AUTHKIT_BYPASS_PATHS = new Set([
   "/api/health/core",
   "/api/health/trigger-agent-mode",
   "/api/health/trigger-reports",
-  "/api/cron/platform-costs/convex",
-  "/api/cron/platform-costs/vercel",
-  "/api/cron/subscription-pauses",
   "/api/cron/trigger-health",
-  "/api/cron/influencer-analytics",
   "/api/internal/user-research",
-  "/api/internal/influencers/partners",
   "/robots.txt",
   "/sitemap.xml",
 ]);
@@ -52,10 +47,6 @@ const UNAUTHENTICATED_PATHS = new Set([
   "/logout",
   "/api/clear-auth-cookies",
   "/api/auth/desktop-callback",
-  "/api/extra-usage/webhook",
-  "/api/fraud/webhook",
-  "/api/subscription/webhook",
-  "/api/influencers/webhook",
   "/api/workos/webhook",
   "/callback",
   "/desktop-login",
@@ -66,7 +57,6 @@ const UNAUTHENTICATED_PATHS = new Set([
   "/trust",
   "/download",
   "/product",
-  "/pricing",
   "/manifest.json",
 ]);
 

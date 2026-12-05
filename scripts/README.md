@@ -78,25 +78,6 @@ Two different strategies are used based on subscription tier:
 
 Token costs are calculated per request based on model pricing and actual token usage, then deducted from the monthly budget. The budget refills every 30 days. Paid users can also enable extra usage (prepaid balance) when their monthly budget is exceeded.
 
-### Paid Daily Free Allowance Testing
-
-Use the `paid-daily-free-allowance-dev.ts` helper to prime a paid test user for the monthly-exhausted rescue flow.
-
-```bash
-# Make the pro test user hit monthly_exhausted and clear today's rescue allowance
-pnpm paid-allowance:dev prime pro
-
-# Inspect the monthly bucket and today's allowance counters
-pnpm paid-allowance:dev status pro
-
-# Restore the paid monthly bucket and clear today's allowance
-pnpm paid-allowance:dev reset pro
-```
-
-The allowance has no rollout flag and no per-request cap: every paid plan that reached its monthly limit gets up to `PAID_DAILY_FREE_ALLOWANCE_COST_LIMIT_USD` (default 0.25) of low-cost-model usage per UTC day, shared between Ask and Agent. Setting the variable to `0` disables it.
-
-Sign in as the pro test user with the model selector on Auto, send a message, confirm the limit error keeps **Add Credits** primary, and use **Use free Ask today** or **Use free Agent today** to retry on the allowance route. Retry again to confirm there is no request cap, and use `block-cost` to confirm the cost cap blocks the next rescue. A user who picked a specific model is not offered the allowance.
-
 ## Other Scripts
 
 ### Test User Management

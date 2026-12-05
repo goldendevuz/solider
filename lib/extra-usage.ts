@@ -1,13 +1,7 @@
-import {
-  EXTRA_USAGE_MULTIPLIER,
-  extraUsagePointsToDollars,
-} from "@/convex/lib/extraUsagePricing";
 import { getConvexClient } from "@/lib/db/convex-client";
 import { api } from "@/convex/_generated/api";
 import { phLogger } from "@/lib/posthog/server";
 import { stringifyRedactedError } from "@/lib/utils/error-redaction";
-
-export { EXTRA_USAGE_MULTIPLIER };
 
 const errorName = (error: unknown) =>
   error instanceof Error ? error.name : "UnknownError";
@@ -144,14 +138,6 @@ export interface DeductBalanceResult {
   memberDisabled?: boolean;
   /** Team-pool-only: admin disabled the team pool entirely */
   poolDisabled?: boolean;
-}
-
-/**
- * Convert points to dollars at the extra usage rate.
- * Points are internal units (1 point = $0.0001)
- */
-export function pointsToDollars(points: number): number {
-  return extraUsagePointsToDollars(points);
 }
 
 /**
