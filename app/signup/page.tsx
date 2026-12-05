@@ -152,25 +152,31 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
           <SoliderMark theme="dark" scale={0.15} />
         </div>
 
-        <h1 className="text-4xl font-semibold tracking-normal md:text-5xl">
+        <h1 className="break-words text-3xl font-semibold tracking-normal sm:text-4xl md:text-5xl">
           {translate(locale, "signupPage.title")}
         </h1>
 
-        <div className="border-border bg-muted/25 mt-8 rounded-2xl border p-6">
-          <div className="flex gap-4">
+        <div className="border-border bg-muted/25 mt-8 rounded-2xl border p-4 sm:p-6">
+          <div className="flex gap-3 sm:gap-4">
             <div className="bg-background border-border flex size-10 shrink-0 items-center justify-center rounded-xl border">
               <Gift className="size-5" />
             </div>
-            <div className="space-y-2">
-              <p className="text-xl font-semibold">{bonusHeading}</p>
-              <p className="text-muted-foreground text-lg leading-relaxed">
+            <div className="min-w-0 space-y-2">
+              <p className="break-words text-lg font-semibold sm:text-xl">
+                {bonusHeading}
+              </p>
+              <p className="text-muted-foreground break-words text-base leading-relaxed sm:text-lg">
                 {referralLine}
               </p>
             </div>
           </div>
         </div>
 
-        <Button asChild size="lg" className="mt-6 h-12 w-full text-base">
+        <Button
+          asChild
+          size="lg"
+          className="mt-6 h-auto min-h-12 w-full py-3 text-center text-base whitespace-normal"
+        >
           <Link href={authHref}>
             {translate(locale, "signupPage.continue")}
             <ArrowRight className="size-4" />

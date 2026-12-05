@@ -109,8 +109,8 @@ export const MessageErrorState = ({
       <div
         className={
           isProviderContentBlocked
-            ? "text-foreground text-sm mb-2"
-            : "text-destructive text-sm mb-2"
+            ? "text-foreground text-sm mb-2 break-words [overflow-wrap:anywhere]"
+            : "text-destructive text-sm mb-2 break-words [overflow-wrap:anywhere]"
         }
       >
         {isRateLimitError ? (

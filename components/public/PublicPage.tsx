@@ -53,7 +53,7 @@ export function PublicPage({ page }: { page: PageKey }) {
               {section.paragraphs?.map((paragraph) => (
                 <p
                   key={paragraph}
-                  className="leading-relaxed text-muted-foreground"
+                  className="break-words leading-relaxed text-muted-foreground"
                 >
                   {paragraph}
                 </p>
@@ -61,7 +61,9 @@ export function PublicPage({ page }: { page: PageKey }) {
               {section.bullets ? (
                 <ul className="list-disc space-y-2 pl-5 text-muted-foreground marker:text-primary">
                   {section.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
+                    <li key={bullet} className="break-words">
+                      {bullet}
+                    </li>
                   ))}
                 </ul>
               ) : null}

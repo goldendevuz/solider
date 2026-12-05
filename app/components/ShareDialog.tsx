@@ -122,14 +122,14 @@ export const ShareDialog = ({
         showCloseButton={false}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b flex items-center justify-between">
-          <DialogTitle className="text-3xl font-semibold">
+        <div className="px-4 sm:px-6 py-4 border-b flex items-center justify-between gap-3">
+          <DialogTitle className="min-w-0 flex-1 break-words text-xl sm:text-3xl font-semibold">
             {chatTitle}
           </DialogTitle>
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9 rounded-lg"
+            className="h-9 w-9 shrink-0 rounded-lg"
             onClick={handleClose}
             aria-label={t("shareDialog.closeAria")}
           >
@@ -335,8 +335,8 @@ export const ShareDialog = ({
             </div>
 
             {/* Social Share Buttons */}
-            <div className="px-6 py-4">
-              <div className="flex justify-center gap-8">
+            <div className="px-4 sm:px-6 py-4">
+              <div className="flex flex-wrap justify-center gap-4 sm:gap-8">
                 {/* Copy Link */}
                 <button
                   onClick={handleCopyLink}

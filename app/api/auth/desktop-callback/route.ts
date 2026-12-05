@@ -247,6 +247,7 @@ function renderSuccessPage(deepLinkUrl: string, locale: Locale): string {
 <html lang="${locale}">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${safeTitle}</title>
   <style>
     body {
@@ -260,9 +261,9 @@ function renderSuccessPage(deepLinkUrl: string, locale: Locale): string {
       background: #0a0a0a;
       color: #fff;
     }
-    .container { text-align: center; }
-    h1 { font-size: 1.5rem; margin-bottom: 1rem; }
-    p { color: #888; margin-bottom: 2rem; }
+    .container { text-align: center; width: 100%; max-width: 400px; padding: 1.5rem; box-sizing: border-box; }
+    h1 { font-size: 1.5rem; margin-bottom: 1rem; overflow-wrap: break-word; }
+    p { color: #888; margin-bottom: 2rem; overflow-wrap: anywhere; }
     a {
       display: inline-block;
       padding: 0.75rem 1.5rem;
@@ -301,6 +302,7 @@ function renderErrorPage(message: string, locale: Locale): string {
 <html lang="${locale}">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${safeTitle}</title>
   <style>
     body {
@@ -314,9 +316,9 @@ function renderErrorPage(message: string, locale: Locale): string {
       background: #0a0a0a;
       color: #fff;
     }
-    .container { text-align: center; }
-    h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #ef4444; }
-    p { color: #888; margin-bottom: 2rem; }
+    .container { text-align: center; width: 100%; max-width: 400px; padding: 1.5rem; box-sizing: border-box; }
+    h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #ef4444; overflow-wrap: break-word; }
+    p { color: #888; margin-bottom: 2rem; overflow-wrap: anywhere; }
     a {
       display: inline-block;
       padding: 0.75rem 1.5rem;
