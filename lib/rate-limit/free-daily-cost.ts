@@ -57,7 +57,7 @@ const getLimitMessage = (reset: number) =>
     minute: "2-digit",
     timeZone: "UTC",
     timeZoneName: "short",
-  })}). Upgrade for higher limits and more features.`;
+  })}).`;
 
 /**
  * Optional standalone daily spend cap. No-ops (returns an always-available

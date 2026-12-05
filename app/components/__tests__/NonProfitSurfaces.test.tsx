@@ -20,6 +20,8 @@ import { RateLimitWarning } from "../RateLimitWarning";
 import { BudgetExhaustedNotice } from "../BudgetExhaustedNotice";
 import { AccountTab } from "../AccountTab";
 import { MessageErrorState } from "../MessageErrorState";
+import { ChatSDKError } from "@/lib/errors";
+import { translate } from "@/lib/i18n/translate";
 
 const withLocale = (
   ui: React.ReactElement,
@@ -93,6 +95,25 @@ describe("non-profit surfaces never sell anything", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalled();
+    expect(document.body.textContent).not.toMatch(BILLING_WORDS);
+  });
+
+  it("MessageErrorState translates rate-limit and ChatSDKError code errors without billing copy", () => {
+    withLocale(
+      <MessageErrorState
+        error={
+          new ChatSDKError(
+            "rate_limit:chat",
+            "You've used all your daily requests. Daily requests reset at midnight UTC.",
+          )
+        }
+        onRetry={jest.fn()}
+      />,
+      "uz",
+    );
+    expect(document.body.textContent).toContain(
+      translate("uz", "errors.rateLimit.dailyRequestsExhausted"),
+    );
     expect(document.body.textContent).not.toMatch(BILLING_WORDS);
   });
 });

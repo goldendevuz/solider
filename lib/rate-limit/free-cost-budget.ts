@@ -83,7 +83,7 @@ export async function checkFreeCostBudget(
   if (remaining <= 0)
     throw new ChatSDKError(
       "rate_limit:chat",
-      "You've used today's free Agent allowance. It resets at midnight UTC. Upgrade for higher limits.",
+      "You've used today's free Agent allowance. It resets at midnight UTC.",
       {
         subscription: "free",
         resetTimestamp: window.resetTimestamp,

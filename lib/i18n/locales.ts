@@ -14,6 +14,13 @@ export const LOCALE_NAMES: Record<Locale, string> = {
 export const isLocale = (value: unknown): value is Locale =>
   typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 
+/** Brauzer hujjatidan faol tilni oladi (SSR/testda standart tilga tushadi). */
+export function getDocumentLocale(): Locale {
+  if (typeof document === "undefined") return DEFAULT_LOCALE;
+  const lang = document.documentElement.lang;
+  return isLocale(lang) ? lang : DEFAULT_LOCALE;
+}
+
 /** Brauzerning `Accept-Language` sarlavhasidan eng mos tilni tanlaydi. */
 export function pickLocaleFromAcceptLanguage(
   header: string | null | undefined,

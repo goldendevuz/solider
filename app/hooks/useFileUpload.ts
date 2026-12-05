@@ -40,14 +40,8 @@ import {
   UploadTransportError,
 } from "@/lib/utils/browser-file-upload";
 import { useI18n } from "@/app/contexts/I18nContext";
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { getDocumentLocale } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
-
-const getDocumentLocale = () => {
-  if (typeof document === "undefined") return DEFAULT_LOCALE;
-  const lang = document.documentElement.lang;
-  return isLocale(lang) ? lang : DEFAULT_LOCALE;
-};
 
 // Show warning when remaining uploads are at or below this threshold
 const RATE_LIMIT_WARNING_THRESHOLD = 10;
@@ -478,7 +472,11 @@ export const useFileUpload = (mode: ChatMode = "ask") => {
             if (previousUploadedFile) {
               applyUploadedFileUpdate(currentUploadIndex, {
                 ...previousUploadedFile,
-                error: `${file.name} exceeds the Ask mode token limit`,
+                error: translate(
+                  getDocumentLocale(),
+                  "chatToasts.fileExceedsAskTokenLimit",
+                  { name: file.name },
+                ),
               });
             } else {
               uploadedFilesRef.current = uploadedFilesRef.current.filter(

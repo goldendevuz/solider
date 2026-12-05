@@ -261,7 +261,7 @@ describe("checkRateLimit", () => {
         expect.fail("Should have thrown");
       } catch (error: any) {
         expect(error.cause).toContain("daily requests");
-        expect(error.cause).toContain("Upgrade plan");
+        expect(error.cause).not.toContain("Upgrade");
       }
     });
   });

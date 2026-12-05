@@ -13,7 +13,7 @@ import { translate } from "@/lib/i18n/translate";
 import type { ChatMode } from "@/types";
 import type { RetryOptions } from "../hooks/useChatHandlers";
 import { formatTaskUiCopy } from "@/app/utils/task-ui-copy";
-import { streamErrorKey } from "@/lib/chat/stream-error-copy";
+import { resolveChatErrorKey } from "@/lib/chat/stream-error-copy";
 
 interface MessageErrorStateProps {
   error: Error;
@@ -78,14 +78,14 @@ export const MessageErrorState = ({
         ? displayError.cause
         : displayError.message
       : displayError.message || t("errors.generic");
-  const streamKey = streamErrorKey(rawMessage);
-  const errorMessage = formatTaskUiCopy(
-    streamKey
-      ? t(streamKey)
-      : rawMessage === "An error occurred."
-        ? t("errors.generic")
-        : rawMessage,
+  const errorKey = resolveChatErrorKey(
+    rawMessage,
+    displayError instanceof ChatSDKError &&
+      typeof displayError.cause !== "string"
+      ? `${displayError.type}:${displayError.surface}`
+      : undefined,
   );
+  const errorMessage = errorKey ? t(errorKey) : formatTaskUiCopy(rawMessage);
   const isProviderContentBlocked =
     metadata?.providerErrorCategory === "content_blocked" ||
     /provider blocked this request|flagged by its safety system|PROHIBITED_CONTENT|content[_ -]?filter|content[_ -]?policy/i.test(

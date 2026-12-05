@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image, { type ImageProps } from "next/image";
 
+import { useI18n } from "@/app/contexts/I18nContext";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -24,13 +25,14 @@ export function ZoomableImage({
   frameClassName,
 }: ZoomableImageProps) {
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`View larger: ${alt}`}
+        aria-label={t("computerSidebar.viewFullSize", { label: alt })}
         className={cn(
           "block w-full cursor-zoom-in overflow-hidden text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           frameClassName,

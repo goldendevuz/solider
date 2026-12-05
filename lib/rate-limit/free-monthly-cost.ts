@@ -64,7 +64,7 @@ const getLimitMessage = (reset: number) =>
     month: "short",
     day: "numeric",
     timeZone: "UTC",
-  })}. Upgrade for higher limits and more features.`;
+  })}.`;
 
 /** Enforce the configured monthly cost cap for a free quota subject. */
 export async function checkFreeMonthlyCostLimit(

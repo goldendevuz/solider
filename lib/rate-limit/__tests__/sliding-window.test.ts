@@ -118,7 +118,7 @@ describe("sliding-window", () => {
       } catch (error: any) {
         expect(error.cause).toContain("daily requests");
         expect(error.cause).toContain("midnight UTC");
-        expect(error.cause).toContain("Upgrade plan");
+        expect(error.cause).not.toContain("Upgrade");
       }
     });
 
@@ -181,7 +181,7 @@ describe("sliding-window", () => {
       } catch (error: any) {
         expect(error.cause).toContain("daily requests");
         expect(error.cause).toContain("midnight UTC");
-        expect(error.cause).toContain("Upgrade plan");
+        expect(error.cause).not.toContain("Upgrade");
       }
     });
   });

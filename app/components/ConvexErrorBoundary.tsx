@@ -5,15 +5,10 @@ import { ConvexError } from "convex/values";
 import { toast } from "sonner";
 import { isExpectedConvexErrorCode } from "@/lib/utils/expected-convex-errors";
 import { useI18n } from "@/app/contexts/I18nContext";
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
+import { getDocumentLocale } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
+import { resolveChatErrorKey } from "@/lib/chat/stream-error-copy";
 import { ISSUES_URL } from "@/lib/seo/site";
-
-const getDocumentLocale = () => {
-  if (typeof document === "undefined") return DEFAULT_LOCALE;
-  const lang = document.documentElement.lang;
-  return isLocale(lang) ? lang : DEFAULT_LOCALE;
-};
 
 function ConvexErrorFallback({
   isSuspended,
@@ -29,6 +24,12 @@ function ConvexErrorFallback({
   onGoHome: () => void;
 }) {
   const { t } = useI18n();
+  const translatedMessageKey = errorMessage
+    ? resolveChatErrorKey(errorMessage)
+    : undefined;
+  const localizedErrorMessage = translatedMessageKey
+    ? t(translatedMessageKey)
+    : errorMessage;
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-4 py-8 min-h-0">
       <div className="w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col items-center space-y-8">
@@ -40,7 +41,7 @@ function ConvexErrorFallback({
           </h1>
           <p className="text-muted-foreground mb-6">
             {isSuspended
-              ? errorMessage || t("convexBoundary.suspendedBody")
+              ? localizedErrorMessage || t("convexBoundary.suspendedBody")
               : t("convexBoundary.unexpectedFallback")}
           </p>
           <div className="flex gap-3 justify-center">
@@ -118,14 +119,18 @@ export class ConvexErrorBoundary extends Component<Props, State> {
           description: translate(locale, "convexBoundary.accessDeniedDesc"),
         });
       } else {
+        const translatedKey = errorData?.message
+          ? resolveChatErrorKey(errorData.message)
+          : undefined;
         toast.error(
           errorData?.code === "CHAT_ACCESS_SUSPENDED"
             ? translate(locale, "convexBoundary.accountSuspended")
             : translate(locale, "convexBoundary.errorTitle"),
           {
-            description:
-              errorData?.message ||
-              translate(locale, "convexBoundary.unexpectedError"),
+            description: translatedKey
+              ? translate(locale, translatedKey)
+              : errorData?.message ||
+                translate(locale, "convexBoundary.unexpectedError"),
           },
         );
       }

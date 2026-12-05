@@ -70,6 +70,70 @@ export const en = {
       server:
         "The model provider had a server error. Please try again or choose another model.",
     },
+    code: {
+      database: "An error occurred while executing a database query.",
+      badRequestApi:
+        "The request couldn't be processed. Please check your input and try again.",
+      unauthorizedAuth: "You need to sign in before continuing.",
+      forbiddenAuth: "Your account does not have access to this feature.",
+      rateLimitChat:
+        "You have exceeded your maximum number of messages for the day. Please try again later.",
+      badRequestChat:
+        "The chat couldn't accept that message. Please try again.",
+      notFoundChat:
+        "The requested task was not found. Please check the task ID and try again.",
+      forbiddenChat:
+        "This task belongs to another user. Please check the task ID and try again.",
+      unauthorizedChat:
+        "You need to sign in to view this task. Please sign in and try again.",
+      offlineChat:
+        "We're having trouble sending your message. Please check your internet connection and try again.",
+      badRequestStream: "The model provider returned an error.",
+      badRequestSandbox: "The computer attachment upload failed.",
+      forbiddenStream: "The model provider blocked this request.",
+      notFoundDocument:
+        "The requested document was not found. Please check the document ID and try again.",
+      forbiddenDocument:
+        "This document belongs to another user. Please check the document ID and try again.",
+      unauthorizedDocument:
+        "You need to sign in to view this document. Please sign in and try again.",
+      badRequestDocument:
+        "The request to create or update the document was invalid. Please check your input and try again.",
+    },
+    rateLimit: {
+      dailyRequestsExhausted:
+        "You've used all your daily requests. Daily requests reset at midnight UTC.",
+      dailyAgentExhausted:
+        "You've used today's free Agent allowance. It resets at midnight UTC.",
+      dailyAgentWindowEnded:
+        "This Agent run's daily allowance window has ended. Start a new Agent request to use today's allowance.",
+      dailyCostExhausted:
+        "You've used today's free allowance. It resets at midnight UTC.",
+      monthlyCostExhausted:
+        "You've used your free monthly usage. It resets at the next period (UTC).",
+      concurrentRequest:
+        "You already have a free request running. Please wait for it to finish before starting another one.",
+      serviceUnavailable:
+        "The rate limiting service is temporarily unavailable. Please try again later.",
+    },
+    suspension: {
+      policyViolations:
+        "Your account has been suspended due to policy violations. Please contact support via https://github.com/goldendevuz/solider/issues if you believe this is a mistake.",
+      suspiciousActivity:
+        "Your account has been suspended due to suspicious activity. Please contact support via https://github.com/goldendevuz/solider/issues if you believe this is a mistake.",
+    },
+    chat: {
+      anotherAgentRunStarted:
+        "Another Agent run started in this task. Reconnect to that run before sending again.",
+      chatDeletedWhileStarting:
+        "The task was deleted while the Agent run was starting.",
+      emptyPrompt:
+        "No message content was found for this request. Please send a new message and try again.",
+      desktopAttachmentsOnly:
+        "Desktop-local attachments can only be used with the desktop sandbox.",
+      approvalDeploying:
+        "Agent approval is temporarily unavailable while its worker version is being deployed.",
+    },
   },
   settings: {
     account: "Account",
@@ -2270,6 +2334,14 @@ export const en = {
     branchTooLarge:
       "This task is too large to branch at this message. Try branching from an earlier message. Your original task is unchanged.",
     branchFailed: "Failed to branch task. Please try again.",
+    fileSaved: "File saved successfully",
+    showInFinder: "Show in Finder",
+    updateDesktopSaveReports: "Update Desktop to save reports",
+    saveFileFailed: "Failed to save file",
+    fileDownloaded: "File downloaded successfully",
+    downloadFileFailed: "Failed to download file",
+    unknownError: "Unknown error occurred",
+    fileExceedsAskTokenLimit: "{name} exceeds the Ask mode token limit",
   },
   duration: {
     daysHours: "{days}d {hours}h",
