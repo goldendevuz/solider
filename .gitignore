@@ -62,3 +62,4 @@ packages/desktop/src-tauri/target/
 .trigger
 /.artifacts/
 .scripts/
+/.impeccable/
