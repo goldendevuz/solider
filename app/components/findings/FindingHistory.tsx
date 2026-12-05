@@ -1,5 +1,7 @@
 "use client";
 
+import { format } from "date-fns";
+import { uz } from "date-fns/locale";
 import Link from "next/link";
 import type { FindingDetailRecord } from "@/types/finding";
 import { useI18n } from "@/app/contexts/I18nContext";
@@ -112,9 +114,13 @@ export function FindingHistory({ finding }: { finding: FindingDetailRecord }) {
               className="ml-3 text-xs text-muted-foreground"
               dateTime={new Date(revision.updated_at).toISOString()}
             >
-              {new Date(revision.updated_at).toLocaleString(
-                INTL_LOCALES[locale],
-              )}
+              {locale === "uz"
+                ? format(new Date(revision.updated_at), "d MMM yyyy, HH:mm", {
+                    locale: uz,
+                  })
+                : new Date(revision.updated_at).toLocaleString(
+                    INTL_LOCALES[locale],
+                  )}
             </time>
           </li>
         ))}

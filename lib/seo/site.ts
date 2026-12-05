@@ -18,20 +18,71 @@ export const PUBLIC_PAGE_LAST_MODIFIED = {
   terms: "2026-12-02",
 } as const;
 
-const PUBLIC_DATE_LOCALES: Record<Locale, string> = {
-  en: "en-US",
-  ru: "ru-RU",
-  uz: "uz-UZ",
-};
+const UZ_MONTHS = [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
+] as const;
 
+const RU_MONTHS_GENITIVE = [
+  "января",
+  "февраля",
+  "марта",
+  "апреля",
+  "мая",
+  "июня",
+  "июля",
+  "августа",
+  "сентября",
+  "октября",
+  "ноября",
+  "декабря",
+] as const;
+
+const EN_MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+// Explicit month tables prevent Alpine/small-ICU Node runtimes from degrading
+// Uzbek dates to numeric placeholders such as "2026 M12 2".
 export function formatPublicPageDate(
   date: string,
   locale: Locale = "en",
 ): string {
-  return new Intl.DateTimeFormat(PUBLIC_DATE_LOCALES[locale], {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return date;
+  const year = Number(match[1]);
+  const monthIndex = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  if (monthIndex < 0 || monthIndex > 11) return date;
+
+  if (locale === "uz") {
+    return `${day}-${UZ_MONTHS[monthIndex]}, ${year}`;
+  }
+  if (locale === "ru") {
+    return `${day} ${RU_MONTHS_GENITIVE[monthIndex]} ${year} г.`;
+  }
+  return `${EN_MONTHS[monthIndex]} ${day}, ${year}`;
 }
 
 export function canonicalMetadata(

@@ -1,6 +1,6 @@
 "use client";
 
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { enUS, ru, uz } from "date-fns/locale";
 import { useSyncExternalStore } from "react";
 import { useI18n } from "@/app/contexts/I18nContext";
@@ -29,12 +29,23 @@ const useClientLocale = () =>
     getServerSnapshot,
   );
 
-const formatAbsoluteTime = (date: Date, clientLocale: boolean, locale: Locale) =>
-  new Intl.DateTimeFormat(clientLocale ? INTL_LOCALES[locale] : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    ...(clientLocale ? {} : { timeZone: "UTC" }),
-  }).format(date);
+const formatAbsoluteTime = (
+  date: Date,
+  clientLocale: boolean,
+  locale: Locale,
+) => {
+  if (clientLocale && locale === "uz") {
+    return format(date, "d MMM yyyy, HH:mm", { locale: uz });
+  }
+  return new Intl.DateTimeFormat(
+    clientLocale ? INTL_LOCALES[locale] : "en-US",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+      ...(clientLocale ? {} : { timeZone: "UTC" }),
+    },
+  ).format(date);
+};
 
 export function FindingDiscoveredAt({ timestamp }: { timestamp: number }) {
   const { locale } = useI18n();
