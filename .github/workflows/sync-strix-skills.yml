@@ -61,8 +61,53 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$branch"
           git add third_party/strix-skills lib/ai/subagents/skills/strix-skill-*.generated.json
-          git commit -m "chore(skills): sync Strix skills to $SHORT_COMMIT"
-          git push --force origin "HEAD:refs/heads/$branch"
+
+          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          needs_push=true
+          if git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch" 2>/dev/null \
+            && git diff --cached --quiet "origin/$branch" -- third_party/strix-skills/skills third_party/strix-skills/LICENSE \
+            && SYNC_BRANCH="$branch" node -e '
+              const { execFileSync } = require("node:child_process");
+              const { readFileSync } = require("node:fs");
+              const files = [
+                "third_party/strix-skills/UPSTREAM.json",
+                "lib/ai/subagents/skills/strix-skill-catalog.generated.json",
+                "lib/ai/subagents/skills/strix-skill-content.generated.json",
+              ];
+              const normalize = (raw) => {
+                const parsed = JSON.parse(raw);
+                parsed.sourceCommit = "";
+                return JSON.stringify(parsed);
+              };
+              for (const file of files) {
+                const remote = execFileSync("git", ["show", `origin/${process.env.SYNC_BRANCH}:${file}`], { encoding: "utf8" });
+                const local = readFileSync(file, "utf8");
+                if (normalize(remote) !== normalize(local)) process.exit(1);
+              }
+            '; then
+            needs_push=false
+            remote_source_commit=$(git show "origin/$branch:third_party/strix-skills/UPSTREAM.json" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).sourceCommit")
+            if [[ -n "$remote_source_commit" ]]; then
+              SOURCE_COMMIT="$remote_source_commit"
+              SHORT_COMMIT="${SOURCE_COMMIT:0:12}"
+            fi
+          fi
+
+          if [[ "$needs_push" == "false" && -n "$existing" ]]; then
+            echo "Open sync PR #$existing already contains the current Strix skills ($SHORT_COMMIT); skipping push."
+            {
+              echo "### Strix skills sync already up to date"
+              echo ""
+              echo "- Open PR: #$existing (\`$branch\`)"
+              echo "- Synced upstream commit: \`$SOURCE_COMMIT\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [[ "$needs_push" == "true" ]]; then
+            git commit -m "chore(skills): sync Strix skills to $SHORT_COMMIT"
+            git push --force origin "HEAD:refs/heads/$branch"
+          fi
 
           cat > /tmp/strix-skills-pr.md <<EOF
           Automated vendored-skill update from [usestrix/strix](https://github.com/usestrix/strix/commit/$SOURCE_COMMIT).
@@ -74,7 +119,6 @@ jobs:
           The generated registry and every vendored file are hash-checked by \`pnpm skills:sync:strix:check\`.
           EOF
 
-          existing=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
           if [[ -n "$existing" ]]; then
             gh pr edit "$existing" \
               --title "chore(skills): sync Strix skills to $SHORT_COMMIT" \
