@@ -318,6 +318,7 @@ export const en = {
     newTask: "New task",
     search: "Search",
     openFindings: "Open findings",
+    history: "History",
     findings: "Findings",
     home: "Solider home",
     planHome: "Solider {plan} home",
@@ -397,10 +398,25 @@ export const en = {
     point2Text: "Check my server for open ports",
     point3Label: "Code",
     point3Text: "Did this repository leak any secrets?",
+    recent: "Recent findings",
+    allFindings: "All findings",
+    emptyFindings:
+      "No findings yet. Start a check — every proven weakness appears here with its target and severity.",
+    loadingFindings: "Loading findings…",
+    colFinding: "Finding",
+    colTarget: "Target",
+    colStatus: "Status",
+    colSeverity: "Severity",
     placeholderAgent: "Do anything",
     placeholderAsk: "Ask, learn, brainstorm",
   },
   landing: {
+    sampleTitle: "Sample report",
+    sampleNote: "Invented example data",
+    sample1: "SQL injection in the login form",
+    sample2: "PostgreSQL port open to the internet",
+    sample3: "HSTS header is missing",
+    sampleFix: "Each finding comes with its proof and the steps to fix it.",
     title: "What will we secure today?",
     subtitle:
       "Find and fix vulnerabilities by working with AI. Free for everyone.",
@@ -424,9 +440,6 @@ export const en = {
     f3Body:
       "You see which model and provider answers, and whether it is free or paid, before you send.",
     authorizedOnly: "For systems you own or have written permission to test.",
-    exampleTitle: "Example",
-    exampleQuery: "“Is there SQL injection on my login page?”",
-    exampleResult: "→ Report: severity, steps, how to fix",
   },
   messageSearch: {
     title: "Search messages",

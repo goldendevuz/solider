@@ -7,11 +7,9 @@ import {
   ChevronRight,
   Download,
   Filter,
-  PanelLeft,
   Play,
   Search,
   ShieldAlert,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -148,7 +146,7 @@ function FindingsPageContent() {
     other: t("findings.categories.other"),
   };
   const { isLoading, isAuthenticated } = useConvexAuth();
-  const { setChatSidebarOpen, closeSidebar, initializeNewChat, setChatMode } =
+  const { closeSidebar, initializeNewChat, setChatMode } =
     useGlobalState();
   const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
   const deferredSearch = useDeferredValue(search.trim());
@@ -429,24 +427,12 @@ function FindingsPageContent() {
   return (
     <div className="flex h-full min-h-0 bg-background">
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3 sm:px-6">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden"
-            onClick={() => setChatSidebarOpen(true)}
-            aria-label={t("findings.openNavigationAria")}
-          >
-            <PanelLeft className="size-5" aria-hidden="true" />
-          </Button>
-          <div className="hidden size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/30 text-muted-foreground sm:flex">
-            <ShieldCheck className="size-4" aria-hidden="true" />
-          </div>
+        <header className="flex shrink-0 items-center gap-3 border-b-2 border-foreground px-4 py-4 sm:px-6">
           <div className="min-w-0 flex-1">
             <h1
               ref={findingsHeadingRef}
               tabIndex={-1}
-              className="text-lg font-semibold text-foreground"
+              className="text-2xl font-extrabold tracking-tight text-foreground"
             >
               {t("findings.pageTitle")}
             </h1>
@@ -530,7 +516,7 @@ function FindingsPageContent() {
                     </dt>
                     <dd className="mt-1 flex items-center gap-2 text-xl font-semibold tabular-nums text-foreground">
                       <span
-                        className="size-2 rounded-full bg-emerald-500"
+                        className="size-2 rounded-full bg-brand"
                         aria-hidden="true"
                       />
                       {visibleStatusCounts.active}
@@ -813,7 +799,7 @@ function FindingsPageContent() {
                       <div />
                     </div>
                     <ul
-                      className="space-y-2"
+                      className="divide-y divide-border border-y border-border"
                       aria-label={t("findings.listAria")}
                     >
                       {findings.map((finding) => (
@@ -852,9 +838,9 @@ function FindingsPageContent() {
                               );
                             }}
                             className={cn(
-                              "group block min-w-0 rounded-xl border border-border bg-card/30 p-4 text-left shadow-sm transition-[background-color,border-color] hover:border-foreground/15 hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @min-[58rem]:grid @min-[58rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_120px_100px_90px_20px] @min-[58rem]:items-center @min-[58rem]:gap-4",
+                              "group block min-w-0 px-4 py-3 text-left transition-colors hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @min-[58rem]:grid @min-[58rem]:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_120px_100px_90px_20px] @min-[58rem]:items-center @min-[58rem]:gap-4",
                               selectedFindingId === finding.finding_id &&
-                                "border-foreground/20 bg-muted/40",
+                                "bg-brand-soft",
                             )}
                           >
                             <div className="flex min-w-0 items-start gap-3">
@@ -914,7 +900,7 @@ function FindingsPageContent() {
                                   className={cn(
                                     "size-2 rounded-full",
                                     finding.status === "active"
-                                      ? "bg-emerald-500"
+                                      ? "bg-brand"
                                       : "bg-muted-foreground/50",
                                   )}
                                   aria-hidden="true"

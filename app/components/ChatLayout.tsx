@@ -4,13 +4,12 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useCompactTaskSidebar } from "@/hooks/use-workspace-layout";
 import { useGlobalState } from "../contexts/GlobalState";
 import { useI18n } from "../contexts/I18nContext";
 import { useChats } from "../hooks/useChats";
 import { useProjects } from "../hooks/useProjects";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import MainSidebar from "./Sidebar";
+import { TopBar } from "./TopBar";
 import { ConvexErrorBoundary } from "./ConvexErrorBoundary";
 import {
   loadSettingsDialog,
@@ -26,8 +25,8 @@ const SettingsDialog = dynamic(
 );
 
 /**
- * Shared layout for chat routes: Chat Sidebar (left) + main content slot.
- * Stays mounted across / and /c/[id] navigation so the sidebar does not re-render.
+ * Shared layout for chat routes: top bar + main content slot, with tasks and
+ * projects in a history drawer. Stays mounted across / and /c/[id] navigation.
  * Does NOT include the Computer Sidebar (right); that remains in ChatContent.
  */
 export function ChatLayout({ children }: { children: React.ReactNode }) {
@@ -42,11 +41,9 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const compactTaskSidebar = useCompactTaskSidebar();
-  const { chatSidebarOpen, setChatSidebarOpen, sidebarOpen } = useGlobalState();
+  const { chatSidebarOpen, setChatSidebarOpen } = useGlobalState();
   const panelRef = useRef<HTMLDivElement>(null);
-  const [compactSidebarOverlayOpen, setCompactSidebarOverlayOpen] =
-    useState(false);
+  const [desktopHistoryOpen, setDesktopHistoryOpen] = useState(false);
   // Keep list subscriptions in the layout so mobile overlay remounts do not refetch.
   const chatListData = useChats();
   const projectListData = useProjects();
@@ -74,34 +71,29 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
     [handleOpenSettings],
   );
 
-  const forceTaskSidebarRail = Boolean(
-    isMobile === false && sidebarOpen && compactTaskSidebar,
-  );
-  const taskSidebarOverlayOpen =
-    isMobile === true
-      ? chatSidebarOpen
-      : forceTaskSidebarRail && compactSidebarOverlayOpen;
-  const closeTaskSidebarOverlay = useCallback(() => {
-    if (isMobile) {
-      setChatSidebarOpen(false);
-      return;
-    }
-    setCompactSidebarOverlayOpen(false);
+  const historyOpen = isMobile ? chatSidebarOpen : desktopHistoryOpen;
+  const openHistory = useCallback(() => {
+    if (isMobile) setChatSidebarOpen(true);
+    else setDesktopHistoryOpen(true);
+  }, [isMobile, setChatSidebarOpen]);
+  const closeHistory = useCallback(() => {
+    if (isMobile) setChatSidebarOpen(false);
+    else setDesktopHistoryOpen(false);
   }, [isMobile, setChatSidebarOpen]);
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
-      if (!cancelled) setCompactSidebarOverlayOpen(false);
+      if (!cancelled) setDesktopHistoryOpen(false);
     });
     return () => {
       cancelled = true;
     };
-  }, [forceTaskSidebarRail, pathname]);
+  }, [pathname]);
 
   // Escape key handler and focus trap for mobile and compact desktop overlays.
   useEffect(() => {
-    if (!taskSidebarOverlayOpen) return;
+    if (!historyOpen) return;
 
     // Store the previously focused element
     previousActiveElementRef.current = document.activeElement as HTMLElement;
@@ -121,7 +113,7 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        closeTaskSidebarOverlay();
+        closeHistory();
         return;
       }
 
@@ -174,57 +166,31 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
         previousActiveElementRef.current.focus();
       }
     };
-  }, [closeTaskSidebarOverlay, taskSidebarOverlayOpen]);
-
-  const handleDesktopSidebarOpenChange = useCallback(
-    (open: boolean) => {
-      if (forceTaskSidebarRail) {
-        setCompactSidebarOverlayOpen(open);
-        return;
-      }
-      setChatSidebarOpen(open);
-    },
-    [forceTaskSidebarRail, setChatSidebarOpen],
-  );
-
-  const desktopSidebarExpanded = chatSidebarOpen && !forceTaskSidebarRail;
+  }, [closeHistory, historyOpen]);
 
   return (
-    <div className="flex min-h-0 flex-1 w-full overflow-hidden">
-      {/* Chat Sidebar - Desktop: only mount once isMobile is resolved to avoid flash on mobile */}
-      {isMobile === false && (
-        <div
-          data-testid="sidebar"
-          data-layout={forceTaskSidebarRail ? "compact-rail" : "standard"}
-          // Sidebar's gap owns the width so the chat tracks its panel throughout toggles.
-          className="relative z-10 min-w-0 shrink-0 overflow-hidden bg-sidebar"
-        >
-          <SidebarProvider
-            open={desktopSidebarExpanded}
-            onOpenChange={handleDesktopSidebarOpenChange}
-            persistOpenState={!forceTaskSidebarRail}
-            defaultOpen={true}
-          >
-            <MainSidebar
-              chatListData={chatListData}
-              projectListData={projectListData}
-            />
-          </SidebarProvider>
-        </div>
-      )}
+    <div className="flex min-h-0 flex-1 w-full flex-col overflow-hidden">
+      <TopBar onOpenHistory={openHistory} />
 
       {/* Main content slot - pages render here */}
-      <div className="flex min-h-0 flex-1 min-w-0 flex-col relative">
+      <div
+        className={`flex min-h-0 flex-1 min-w-0 flex-col relative ${
+          pathname === "/"
+            ? ""
+            : // Chat va topilmalar bitta oq varaqda: ichidagi bg-background ham oq bo'ladi.
+              "overflow-hidden bg-card [--background:var(--card)] sm:m-3 sm:rounded-xl sm:border sm:border-border"
+        }`}
+      >
         {/* Billing status is checked on demand in Account settings. Keep the
             global layout free of billing/Stripe status requests. */}
         {children}
       </div>
 
-      {/* Overlay task sidebar for mobile and constrained desktop workspaces. */}
-      {taskSidebarOverlayOpen && (
+      {/* Tasks and projects drawer. */}
+      {historyOpen && (
         <div
           className="fixed inset-0 z-[55] flex bg-black/50"
-          onClick={closeTaskSidebarOverlay}
+          onClick={closeHistory}
           data-testid="task-sidebar-overlay"
         >
           <div
@@ -233,16 +199,12 @@ function ChatLayoutContent({ children }: { children: React.ReactNode }) {
             aria-modal="true"
             aria-label={t("chatLayout.taskSidebarAria")}
             tabIndex={-1}
-            className={`h-full bg-background shadow-lg transform transition-transform duration-300 ease-in-out ${
-              isMobile
-                ? "w-full max-w-80"
-                : "w-[272px] max-w-[calc(100vw-2rem)]"
-            }`}
+            className="h-full w-full max-w-80 bg-background shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <MainSidebar
               isMobileOverlay={true}
-              onClose={closeTaskSidebarOverlay}
+              onClose={closeHistory}
               chatListData={chatListData}
               projectListData={projectListData}
             />

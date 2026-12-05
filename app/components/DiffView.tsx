@@ -117,7 +117,7 @@ export const DiffView: React.FC<DiffViewProps> = ({
               original={originalContent}
               modified={modifiedContent}
               language={getMonacoLanguage(language)}
-              theme="vs-dark"
+              theme="light"
               onMount={handleEditorMount}
               options={{
                 readOnly: true,

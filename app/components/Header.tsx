@@ -73,6 +73,8 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
       ref={headerRef}
       className={cn(
         "w-full px-6 max-lg:px-4 max-[360px]:px-3 flex-shrink-0 bg-background",
+        // Indigo yuqori chiziq: ichidagi barcha token ranglari shu yerda almashadi.
+        "[--accent-foreground:#fff] [--accent:rgb(255_255_255/0.18)] [--background:#3b2fc4] [--border:rgb(255_255_255/0.35)] [--foreground:#fff] [--input:rgb(255_255_255/0.45)] [--muted-foreground:rgb(255_255_255/0.85)] [--muted:rgb(255_255_255/0.14)] [--primary-foreground:#fff] [--primary:#2b2191] [--ring:#fff] [--secondary-foreground:#fff] [--secondary:rgb(255_255_255/0.14)] text-foreground",
         menuOpen && "relative z-[70]",
       )}
     >
@@ -83,8 +85,13 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
           className="flex shrink-0 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={t("header.home")}
         >
-          <SoliderMark scale={0.15} />
-          <span className="text-foreground text-xl font-semibold">Solider</span>
+          <SoliderMark
+            scale={0.15}
+            className="rounded-lg ring-2 ring-white/70"
+          />
+          <span className="text-foreground text-xl font-extrabold">
+            Solider
+          </span>
         </Link>
         <div className="flex flex-1 min-w-0 gap-2 justify-between items-center">
           {chatTitle ? (
@@ -158,7 +165,10 @@ const Header: React.FC<HeaderProps> = ({ chatTitle, currentPath }) => {
           className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           aria-label={t("header.home")}
         >
-          <SoliderMark scale={0.12} />
+          <SoliderMark
+            scale={0.12}
+            className="rounded-md ring-2 ring-white/70"
+          />
           <span className="text-foreground text-base sm:text-lg font-semibold">
             Solider
           </span>

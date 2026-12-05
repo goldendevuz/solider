@@ -83,7 +83,7 @@ const AnsiCodeBlock = ({
   code,
   isWrapped,
   isStreaming = false,
-  theme = "houston",
+  theme = "github-light",
   className,
   style,
   delay: customDelay,
@@ -309,7 +309,7 @@ export const TerminalCodeBlock = ({
                 code={displayContent}
                 isWrapped={isWrapped}
                 isStreaming={status === "streaming" || isExecuting}
-                theme="houston"
+                theme="github-light"
                 delay={150}
               />
             )}
@@ -385,7 +385,7 @@ export const TerminalCodeBlock = ({
             code={terminalContent}
             isWrapped={isWrapped}
             isStreaming={status === "streaming" || isExecuting}
-            theme="houston"
+            theme="github-light"
             delay={150}
             className="h-full w-full"
           />

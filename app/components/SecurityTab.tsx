@@ -66,7 +66,7 @@ const SecurityTab = () => {
             grayColor: "gray",
             hasBackground: false,
             panelBackground: "solid",
-            fontFamily: "var(--font-geist-sans)",
+            fontFamily: "var(--font-golos)",
           }}
         >
           <UserSecurity authToken={getWidgetAccessToken} />

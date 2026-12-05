@@ -320,6 +320,7 @@ export const uz: Messages = {
     newTask: "Yangi vazifa",
     search: "Qidirish",
     openFindings: "Topilmalarni ochish",
+    history: "Tarix",
     findings: "Topilmalar",
     home: "Solider bosh sahifasi",
     planHome: "Solider {plan} bosh sahifasi",
@@ -399,10 +400,25 @@ export const uz: Messages = {
     point2Text: "Serverimdagi ochiq portlarni tekshir",
     point3Label: "Kod",
     point3Text: "Bu repozitoriyda maxfiy kalitlar sizib chiqqanmi?",
+    recent: "So‘nggi topilmalar",
+    allFindings: "Barcha topilmalar",
+    emptyFindings:
+      "Hozircha topilma yo‘q. Tekshiruv boshlang: isbotlangan har bir zaiflik nishoni va xavf darajasi bilan shu yerda chiqadi.",
+    loadingFindings: "Topilmalar yuklanmoqda…",
+    colFinding: "Topilma",
+    colTarget: "Nishon",
+    colStatus: "Holat",
+    colSeverity: "Xavf",
     placeholderAgent: "Nimani tekshiramiz? Yozing...",
     placeholderAsk: "Savol bering, o‘rganing, fikrlashing",
   },
   landing: {
+    sampleTitle: "Namuna hisobot",
+    sampleNote: "O‘ylab topilgan ma’lumot",
+    sample1: "Login formasida SQL-injection",
+    sample2: "PostgreSQL porti internetga ochiq",
+    sample3: "HSTS sarlavhasi yo‘q",
+    sampleFix: "Har bir topilma isboti va tuzatish qadamlari bilan keladi.",
     title: "Bugun nimani himoyalaymiz?",
     subtitle:
       "Sun’iy intellekt bilan zaifliklarni toping va tuzating. Hamma uchun bepul.",
@@ -427,9 +443,6 @@ export const uz: Messages = {
       "Yuborishdan oldin qaysi model va provayder javob berishini, bepul yoki pullikligini ko‘rasiz.",
     authorizedOnly:
       "Faqat o‘zingizniki yoki yozma ruxsat olingan tizimlarni tekshiring.",
-    exampleTitle: "Namuna",
-    exampleQuery: "“Login sahifamda SQL-injection bormi?”",
-    exampleResult: "→ Hisobot: xavf darajasi, qadamlar, tuzatish yo‘li",
   },
   messageSearch: {
     title: "Xabarlarni qidirish",
@@ -1379,7 +1392,7 @@ export const uz: Messages = {
     chooseAnother: "Boshqa muhitni tanlash",
   },
   modeSelector: {
-    askTitle: "Ask",
+    askTitle: "Savol",
     askDescription: "Xavfsizlik bo‘yicha savollar bering",
     agentTitle: "Agent",
     agentDescription: "Tekshiring, tahlil qiling, himoyalang",

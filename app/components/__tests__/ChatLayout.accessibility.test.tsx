@@ -1,14 +1,11 @@
 import "@testing-library/jest-dom";
-import type { ReactNode } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { translate } from "@/lib/i18n/translate";
 
 let mockIsMobile = true;
-let mockCompactTaskSidebar = false;
 let mockChatSidebarOpen = true;
-let mockComputerSidebarOpen = false;
 let mockPathname = "/c/task-1";
 let mockHistoryError = false;
 const mockSetChatSidebarOpen = jest.fn();
@@ -23,14 +20,10 @@ jest.mock("next/navigation", () => ({
 jest.mock("@/hooks/use-mobile", () => ({
   useIsMobile: () => mockIsMobile,
 }));
-jest.mock("@/hooks/use-workspace-layout", () => ({
-  useCompactTaskSidebar: () => mockCompactTaskSidebar,
-}));
 jest.mock("@/app/contexts/GlobalState", () => ({
   useGlobalState: () => ({
     chatSidebarOpen: mockChatSidebarOpen,
     setChatSidebarOpen: mockSetChatSidebarOpen,
-    sidebarOpen: mockComputerSidebarOpen,
   }),
 }));
 jest.mock("@/app/hooks/useChats", () => ({
@@ -50,28 +43,13 @@ jest.mock("@/app/hooks/useProjects", () => ({
     loadMore: jest.fn(),
   }),
 }));
-jest.mock("@/components/ui/sidebar", () => ({
-  SidebarProvider: ({
-    children,
-    onOpenChange,
-    open,
-    persistOpenState,
-  }: {
-    children: ReactNode;
-    onOpenChange?: (open: boolean) => void;
-    open?: boolean;
-    persistOpenState?: boolean;
-  }) => (
-    <div
-      data-testid="sidebar-provider"
-      data-open={open ? "true" : "false"}
-      data-persist={persistOpenState ? "true" : "false"}
-    >
-      <button type="button" onClick={() => onOpenChange?.(true)}>
-        Open task sidebar
+jest.mock("../TopBar", () => ({
+  TopBar: ({ onOpenHistory }: { onOpenHistory: () => void }) => (
+    <header data-testid="top-bar">
+      <button type="button" onClick={onOpenHistory}>
+        Open history
       </button>
-      {children}
-    </div>
+    </header>
   ),
 }));
 jest.mock("../Sidebar", () => ({
@@ -110,9 +88,7 @@ describe("ChatLayout responsive accessibility", () => {
   beforeEach(() => {
     mockHistoryError = false;
     mockIsMobile = true;
-    mockCompactTaskSidebar = false;
     mockChatSidebarOpen = true;
-    mockComputerSidebarOpen = false;
     mockPathname = "/c/task-1";
     mockSetChatSidebarOpen.mockReset();
   });
@@ -171,10 +147,9 @@ describe("ChatLayout responsive accessibility", () => {
     );
   });
 
-  it("uses a rail and opens the task sidebar as an overlay in a compact workspace", () => {
+  it("keeps history closed on desktop until the top bar opens it", () => {
     mockIsMobile = false;
-    mockCompactTaskSidebar = true;
-    mockComputerSidebarOpen = true;
+    const name = translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria");
 
     render(
       <ChatLayout>
@@ -182,48 +157,23 @@ describe("ChatLayout responsive accessibility", () => {
       </ChatLayout>,
     );
 
-    expect(screen.getByTestId("sidebar")).toHaveAttribute(
-      "data-layout",
-      "compact-rail",
-    );
-    expect(screen.getByTestId("sidebar-provider")).toHaveAttribute(
-      "data-open",
-      "false",
-    );
-    expect(screen.getByTestId("sidebar-provider")).toHaveAttribute(
-      "data-persist",
-      "false",
-    );
-    expect(
-      screen.queryByRole("dialog", {
-        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
-      }),
-    ).toBeNull();
+    expect(screen.getByTestId("top-bar")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Open task sidebar" }));
-
-    expect(
-      screen.getByRole("dialog", {
-        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByTestId("main-sidebar").at(-1)).toHaveAttribute(
+    fireEvent.click(screen.getByRole("button", { name: "Open history" }));
+    expect(screen.getByRole("dialog", { name })).toBeInTheDocument();
+    expect(screen.getByTestId("main-sidebar")).toHaveAttribute(
       "data-overlay",
       "true",
     );
 
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(
-      screen.queryByRole("dialog", {
-        name: translate(DEFAULT_LOCALE, "chatLayout.taskSidebarAria"),
-      }),
-    ).toBeNull();
+    expect(screen.queryByRole("dialog", { name })).toBeNull();
+    expect(mockSetChatSidebarOpen).not.toHaveBeenCalled();
   });
 
-  it("keeps the preferred expanded sidebar in a wide workspace", () => {
-    mockIsMobile = false;
-    mockCompactTaskSidebar = false;
-    mockComputerSidebarOpen = true;
+  it("opens the mobile history through the shared sidebar state", () => {
+    mockChatSidebarOpen = false;
 
     render(
       <ChatLayout>
@@ -231,13 +181,7 @@ describe("ChatLayout responsive accessibility", () => {
       </ChatLayout>,
     );
 
-    expect(screen.getByTestId("sidebar")).toHaveAttribute(
-      "data-layout",
-      "standard",
-    );
-    expect(screen.getByTestId("sidebar-provider")).toHaveAttribute(
-      "data-open",
-      "true",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Open history" }));
+    expect(mockSetChatSidebarOpen).toHaveBeenCalledWith(true);
   });
 });

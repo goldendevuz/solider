@@ -307,7 +307,7 @@ function StepsList({ steps }: { steps: React.ReactNode[] }) {
     <ol className="space-y-3">
       {steps.map((step, i) => (
         <li key={i} className="flex gap-3 text-sm text-card-foreground">
-          <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+          <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
             {i + 1}
           </span>
           <span className="pt-0.5">{step}</span>

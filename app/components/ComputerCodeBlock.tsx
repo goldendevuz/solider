@@ -151,7 +151,7 @@ export const ComputerCodeBlock = ({
           >
             <ShikiHighlighter
               language={language}
-              theme="houston"
+              theme="github-light"
               delay={150}
               addDefaultStyles={false}
               showLanguage={false}

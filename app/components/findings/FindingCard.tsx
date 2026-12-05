@@ -6,19 +6,21 @@ import { cn } from "@/lib/utils";
 import type { FindingSeverity } from "@/types/finding";
 
 const severityClasses: Record<FindingSeverity, string> = {
-  critical: "border-red-500/30 bg-red-500/10 text-red-500",
-  high: "border-orange-500/30 bg-orange-500/10 text-orange-500",
-  medium: "border-yellow-500/30 bg-yellow-500/10 text-yellow-500",
-  low: "border-blue-500/30 bg-blue-500/10 text-blue-500",
-  info: "border-slate-500/30 bg-slate-500/10 text-slate-500",
+  critical:
+    "border-[#bc1238] bg-[#bc1238] text-white dark:border-[#ff6b86] dark:bg-[#ff6b86] dark:text-[#2a0710]",
+  high: "border-[#bc1238]/30 bg-[#fde5ea] text-[#a50f31] dark:bg-[#bc1238]/25 dark:text-[#ffb3c1]",
+  medium:
+    "border-[#8f4a00]/30 bg-[#fdf0dc] text-[#7f4200] dark:bg-[#8f4a00]/30 dark:text-[#ffd49a]",
+  low: "border-[#0b6280]/30 bg-[#e0f1f7] text-[#0b5873] dark:bg-[#0b6280]/30 dark:text-[#a9e2f5]",
+  info: "border-[#4a5878]/30 bg-[#eef2f8] text-[#3d4a69] dark:bg-[#4a5878]/30 dark:text-[#cdd5ea]",
 };
 
 const severityDotClasses: Record<FindingSeverity, string> = {
-  critical: "bg-red-500",
-  high: "bg-orange-500",
-  medium: "bg-yellow-500",
-  low: "bg-blue-500",
-  info: "bg-slate-500",
+  critical: "bg-[#bc1238]",
+  high: "bg-[#e0486a]",
+  medium: "bg-[#c97a14]",
+  low: "bg-[#1583a8]",
+  info: "bg-[#7a88a8]",
 };
 
 export const getFindingSeverityClasses = (severity: FindingSeverity) =>

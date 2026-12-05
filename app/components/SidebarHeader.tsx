@@ -10,6 +10,7 @@ import {
   SquarePen,
   Search,
   ShieldAlert,
+  X,
 } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import {
@@ -52,9 +53,7 @@ const SidebarActionTooltip: FC<SidebarActionTooltipProps> = ({
   >
     <span>{label}</span>
     {shortcut ? (
-      <kbd className="text-primary-foreground/70 font-sans text-xs">
-        {shortcut}
-      </kbd>
+      <kbd className="text-background/70 font-sans text-xs">{shortcut}</kbd>
     ) : null}
   </TooltipContent>
 );
@@ -111,6 +110,8 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
 
   // Add keyboard shortcut for search (Cmd/Ctrl + K)
   useEffect(() => {
+    // Overlay nusxalarida yorliqni yuqori menyu boshqaradi (ikkita oyna ochilmasin).
+    if (isMobileOverlay) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -122,7 +123,7 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [isMobileOverlay]);
 
   const handleNewChat = () => {
     startNewChat();
@@ -179,7 +180,10 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                     <SquarePen className="size-[18px]" />
                   </Button>
                 </TooltipTrigger>
-                <SidebarActionTooltip label={t("sidebar.newTask")} side="right" />
+                <SidebarActionTooltip
+                  label={t("sidebar.newTask")}
+                  side="right"
+                />
               </Tooltip>
             </div>
 
@@ -210,7 +214,9 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                 variant="ghost"
                 size="sm"
                 className={`h-8 w-8 p-0 hover:bg-sidebar-accent/50 ${
-                  pathname === "/findings" ? "bg-sidebar-accent shadow-[inset_2px_0_0_var(--brand)]" : ""
+                  pathname === "/findings"
+                    ? "bg-sidebar-accent shadow-[inset_2px_0_0_var(--brand)]"
+                    : ""
                 }`}
                 onClick={handleFindingsOpen}
                 aria-label={t("sidebar.openFindings")}
@@ -236,29 +242,40 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
       <div
         data-testid="sidebar-top-header"
         className={`sticky top-0 z-30 flex items-center justify-between bg-sidebar ${
-          isMobileOverlay ? "h-14 ps-3 pe-2.5" : "h-10"
+          isMobileOverlay
+            ? "h-14 border-b-2 border-foreground ps-4 pe-2.5"
+            : "h-10"
         }`}
       >
-        <Link
-          href="/"
-          data-testid="sidebar-home"
-          onClick={isMobileOverlay ? handleCloseSidebar : undefined}
-          aria-label={planLabel ? t("sidebar.planHome", { plan: planLabel }) : t("sidebar.home")}
-          className={`flex h-9 items-center rounded-lg text-sidebar-foreground no-underline outline-none hover:bg-transparent hover:no-underline focus-visible:underline focus-visible:underline-offset-4 ${
-            showPlanWordmark ? "px-2.5" : "w-9 justify-center"
-          }`}
-        >
-          {showPlanWordmark ? (
-            <span className="flex min-w-0 items-baseline gap-1 whitespace-nowrap text-[18px] leading-6 font-semibold">
-              <span>Solider</span>
-              <span className="font-medium text-sidebar-foreground/55">
-                {planLabel}
+        {isMobileOverlay ? (
+          <h2 className="text-xl font-extrabold tracking-tight text-foreground">
+            {t("sidebar.history")}
+          </h2>
+        ) : (
+          <Link
+            href="/"
+            data-testid="sidebar-home"
+            aria-label={
+              planLabel
+                ? t("sidebar.planHome", { plan: planLabel })
+                : t("sidebar.home")
+            }
+            className={`flex h-9 items-center rounded-lg text-sidebar-foreground no-underline outline-none hover:bg-transparent hover:no-underline focus-visible:underline focus-visible:underline-offset-4 ${
+              showPlanWordmark ? "px-2.5" : "w-9 justify-center"
+            }`}
+          >
+            {showPlanWordmark ? (
+              <span className="flex min-w-0 items-baseline gap-1 whitespace-nowrap text-[18px] leading-6 font-semibold">
+                <span>Solider</span>
+                <span className="font-medium text-sidebar-foreground/55">
+                  {planLabel}
+                </span>
               </span>
-            </span>
-          ) : (
-            <SoliderMark theme="dark" scale={isMobileOverlay ? 0.11 : 0.1} />
-          )}
-        </Link>
+            ) : (
+              <SoliderMark theme="dark" scale={0.1} />
+            )}
+          </Link>
+        )}
 
         <div className="flex items-center gap-0">
           <Tooltip>
@@ -289,7 +306,11 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
                 onClick={handleCloseSidebar}
                 aria-label={t("sidebar.close")}
               >
-                <PanelLeft className="size-[18px]" />
+                {isMobileOverlay ? (
+                  <X className="size-[18px]" />
+                ) : (
+                  <PanelLeft className="size-[18px]" />
+                )}
               </Button>
             </TooltipTrigger>
             <SidebarActionTooltip label={t("sidebar.toggle")} />
@@ -297,40 +318,43 @@ const SidebarHeaderContentImpl: FC<SidebarHeaderContentImplProps> = ({
         </div>
       </div>
 
-      {/* Sidebar Actions - Expanded */}
-      <div className={`flex flex-col ${isMobileOverlay ? "px-2" : ""}`}>
-        {/* New Chat Button styled like a chat item */}
-        <div className="py-1">
-          <Button
-            variant="ghost"
-            className="group relative flex w-full justify-start items-center gap-2 rounded-xl border border-border bg-secondary px-3 py-2.5 h-auto text-left transition-colors hover:border-brand-line hover:bg-sidebar-accent"
-            onClick={handleNewChat}
-            aria-label={t("sidebar.startNewTask")}
-          >
-            <SquarePen className="size-4 text-brand" />
-            <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
-              {t("sidebar.newTask")}
-            </div>
-          </Button>
-        </div>
+      {/* Sidebar Actions - Expanded. Drawerda (isMobileOverlay) bular yuqori
+          menyuda allaqachon bor, shuning uchun bu yerda takrorlanmaydi. */}
+      {!isMobileOverlay && (
+        <div className="flex flex-col">
+          {/* New Chat Button styled like a chat item */}
+          <div className="py-1">
+            <Button
+              variant="ghost"
+              className="group relative flex w-full justify-start items-center gap-2 rounded-xl border border-border bg-secondary px-3 py-2.5 h-auto text-left transition-colors hover:border-brand-line hover:bg-sidebar-accent"
+              onClick={handleNewChat}
+              aria-label={t("sidebar.startNewTask")}
+            >
+              <SquarePen className="size-4 text-brand" />
+              <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
+                {t("sidebar.newTask")}
+              </div>
+            </Button>
+          </div>
 
-        <div className="py-1">
-          <Button
-            variant="ghost"
-            className={`relative flex w-full justify-start items-center rounded-lg p-2 h-auto hover:bg-sidebar-accent/50 text-left ${
-              pathname === "/findings" ? "bg-sidebar-accent" : ""
-            }`}
-            onClick={handleFindingsOpen}
-            aria-label={t("sidebar.openFindings")}
-            aria-current={pathname === "/findings" ? "page" : undefined}
-          >
-            <ShieldAlert className="w-4 h-4" />
-            <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
-              {t("sidebar.findings")}
-            </div>
-          </Button>
+          <div className="py-1">
+            <Button
+              variant="ghost"
+              className={`relative flex w-full justify-start items-center rounded-lg p-2 h-auto hover:bg-sidebar-accent/50 text-left ${
+                pathname === "/findings" ? "bg-sidebar-accent" : ""
+              }`}
+              onClick={handleFindingsOpen}
+              aria-label={t("sidebar.openFindings")}
+              aria-current={pathname === "/findings" ? "page" : undefined}
+            >
+              <ShieldAlert className="w-4 h-4" />
+              <div className="mr-2 flex-1 overflow-hidden text-clip whitespace-nowrap text-sm font-medium text-left">
+                {t("sidebar.findings")}
+              </div>
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Search Dialog */}
       <MessageSearchDialog isOpen={isSearchOpen} onClose={handleSearchClose} />

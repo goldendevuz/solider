@@ -61,7 +61,7 @@ const SidebarUserNav = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
         src={user.profilePictureUrl || undefined}
         alt={displayName}
       />
-      <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+      <AvatarFallback className="bg-muted text-xs font-bold text-foreground">{initials}</AvatarFallback>
     </Avatar>
   );
 

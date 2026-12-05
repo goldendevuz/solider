@@ -19,7 +19,7 @@ export function PriceBadge({ price }: { price: ModelPrice }) {
         <span
           className={`inline-flex items-center rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide cursor-default ${
             isFree
-              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+              ? "bg-brand-soft text-brand"
               : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
           }`}
         >

@@ -146,19 +146,22 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
     : translate(locale, "signupPage.referralLineGeneric");
 
   return (
-    <main className="bg-background text-foreground flex min-h-dvh items-center justify-center px-5 py-10">
-      <div className="w-full max-w-xl">
-        <div className="mb-14 flex justify-start">
+    <main className="bg-background text-foreground flex min-h-dvh items-center justify-center px-3 py-6">
+      <div className="border-border bg-card w-full max-w-xl rounded-xl border p-5 sm:p-8">
+        <div className="border-foreground mb-8 flex justify-start border-b-2 pb-5">
           <SoliderMark theme="dark" scale={0.15} />
+          <span className="ml-2.5 self-center text-xl font-extrabold">
+            Solider
+          </span>
         </div>
 
-        <h1 className="break-words text-3xl font-semibold tracking-normal sm:text-4xl md:text-5xl">
+        <h1 className="break-words text-3xl font-extrabold tracking-tight sm:text-4xl">
           {translate(locale, "signupPage.title")}
         </h1>
 
-        <div className="border-border bg-muted/25 mt-8 rounded-2xl border p-4 sm:p-6">
+        <div className="bg-brand-soft mt-8 rounded-lg p-4 sm:p-6">
           <div className="flex gap-3 sm:gap-4">
-            <div className="bg-background border-border flex size-10 shrink-0 items-center justify-center rounded-xl border">
+            <div className="bg-card text-brand border-border flex size-10 shrink-0 items-center justify-center rounded-lg border">
               <Gift className="size-5" />
             </div>
             <div className="min-w-0 space-y-2">

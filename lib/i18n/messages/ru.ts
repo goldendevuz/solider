@@ -318,6 +318,7 @@ export const ru: Messages = {
     newTask: "Новая задача",
     search: "Поиск",
     openFindings: "Открыть результаты",
+    history: "История",
     findings: "Результаты",
     home: "Главная Solider",
     planHome: "Главная Solider, тариф {plan}",
@@ -397,10 +398,25 @@ export const ru: Messages = {
     point2Text: "Проверь открытые порты на моём сервере",
     point3Label: "Код",
     point3Text: "Утекли ли в этом репозитории секреты?",
+    recent: "Последние находки",
+    allFindings: "Все находки",
+    emptyFindings:
+      "Находок пока нет. Запустите проверку: каждая доказанная уязвимость появится здесь с целью и уровнем риска.",
+    loadingFindings: "Загружаем находки…",
+    colFinding: "Находка",
+    colTarget: "Цель",
+    colStatus: "Статус",
+    colSeverity: "Риск",
     placeholderAgent: "Что проверяем? Пишите...",
     placeholderAsk: "Спрашивайте, изучайте, обсуждайте",
   },
   landing: {
+    sampleTitle: "Пример отчёта",
+    sampleNote: "Данные вымышлены",
+    sample1: "SQL-инъекция в форме входа",
+    sample2: "Порт PostgreSQL открыт в интернет",
+    sample3: "Нет заголовка HSTS",
+    sampleFix: "У каждой находки есть доказательство и шаги по исправлению.",
     title: "Что защитим сегодня?",
     subtitle:
       "Находите и исправляйте уязвимости вместе с ИИ. Бесплатно для всех.",
@@ -425,9 +441,6 @@ export const ru: Messages = {
       "Перед отправкой видно, какая модель и какой провайдер отвечает и бесплатна ли она.",
     authorizedOnly:
       "Проверяйте только свои системы или те, на которые есть письменное разрешение.",
-    exampleTitle: "Пример",
-    exampleQuery: "«Есть ли SQL-инъекция на моей странице входа?»",
-    exampleResult: "→ Отчёт: уровень риска, шаги, как исправить",
   },
   messageSearch: {
     title: "Поиск сообщений",
@@ -1365,7 +1378,7 @@ export const ru: Messages = {
     chooseAnother: "Выбрать другую среду",
   },
   modeSelector: {
-    askTitle: "Ask",
+    askTitle: "Вопрос",
     askDescription: "Задайте вопросы по безопасности",
     agentTitle: "Agent",
     agentDescription: "Тестируйте, проверяйте и защищайте",

@@ -50,7 +50,7 @@ function ConvexErrorFallback({
                 href={ISSUES_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"
+                className="px-4 py-2 bg-brand text-brand-foreground rounded-md hover:bg-brand/90 transition-colors text-sm font-medium"
               >
                 {t("convexBoundary.contactSupport")}
               </a>
@@ -58,7 +58,7 @@ function ConvexErrorFallback({
               <>
                 <button
                   onClick={onRetry}
-                  className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-sm font-medium"
+                  className="px-4 py-2 bg-brand text-brand-foreground rounded-md hover:bg-brand/90 transition-colors text-sm font-medium"
                 >
                   {t("convexBoundary.tryAgain")}
                 </button>

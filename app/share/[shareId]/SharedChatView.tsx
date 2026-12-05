@@ -10,9 +10,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import Header from "@/app/components/Header";
 import ChatHeader from "@/app/components/ChatHeader";
-import MainSidebar from "@/app/components/Sidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { useGlobalState } from "@/app/contexts/GlobalState";
+import { ChatLayout } from "@/app/components/ChatLayout";
 import { useComposerInput } from "@/app/contexts/ComposerState";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -101,7 +99,6 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
   const { locale, t } = useI18n();
   const isMobile = useIsMobile();
   const { user, loading: authLoading } = useAuth();
-  const { chatSidebarOpen, setChatSidebarOpen } = useGlobalState();
   const input = useComposerInput();
   const router = useRouter();
   const convex = useConvex();
@@ -245,6 +242,63 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
     );
   }
 
+  const content = (
+    <div className="flex w-full h-full min-h-0 overflow-hidden">
+      {/* Main Content Area - matches normal chat structure */}
+      <div className="flex flex-1 min-w-0 relative overflow-hidden">
+        {/* Left side - Chat content */}
+        <div className="flex flex-col flex-1 min-w-0 h-full">
+          {/* ChatHeader for logged users - always show title */}
+          {(authLoading || user) && (
+            <ChatHeader
+              hasMessages={true}
+              hasActiveChat={true}
+              chatTitle={formatTaskTitle(chat.title, locale)}
+              isExistingChat={true}
+              isChatNotFound={false}
+            />
+          )}
+
+          {/* Messages area - scrollable */}
+          <div className="bg-background flex flex-col flex-1 relative min-h-0 overflow-hidden">
+            <div className="flex-1 overflow-y-auto p-4">
+              <div className="mx-auto w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col space-y-4 pb-20">
+                {messages === undefined ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                  </div>
+                ) : (
+                  <SharedMessages
+                    messages={messages}
+                    shareDate={chat.share_date}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Chat input for logged-in users to continue the conversation */}
+            {!authLoading && user && messages && messages.length > 0 && (
+              <ChatInput
+                onSubmit={handleContinueChat}
+                onStop={() => {}}
+                onSendNow={() => {}}
+                status={isForking ? "submitted" : "ready"}
+                hasMessages={true}
+                isNewChat={false}
+                clearDraftOnSubmit={false}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Computer Sidebar - fixed, independent scrolling */}
+        {!isMobile && (
+          <SharedComputerSidebarDesktop messages={messages || []} />
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <SharedChatProvider>
       <div className="h-screen bg-background flex flex-col overflow-hidden">
@@ -255,90 +309,10 @@ export function SharedChatView({ shareId }: SharedChatViewProps) {
           </div>
         )}
 
-        <div className="flex w-full h-full overflow-hidden">
-          {/* Chat Sidebar - Desktop screens for logged users */}
-          {!isMobile && !authLoading && user && (
-            <div className="shrink-0">
-              <SidebarProvider
-                open={chatSidebarOpen}
-                onOpenChange={setChatSidebarOpen}
-                defaultOpen={false}
-              >
-                <MainSidebar />
-              </SidebarProvider>
-            </div>
-          )}
-
-          {/* Main Content Area - matches normal chat structure */}
-          <div className="flex flex-1 min-w-0 relative overflow-hidden">
-            {/* Left side - Chat content */}
-            <div className="flex flex-col flex-1 min-w-0 h-full">
-              {/* ChatHeader for logged users - always show title */}
-              {(authLoading || user) && (
-                <ChatHeader
-                  hasMessages={true}
-                  hasActiveChat={true}
-                  chatTitle={formatTaskTitle(chat.title, locale)}
-                  isExistingChat={true}
-                  isChatNotFound={false}
-                  chatSidebarOpen={chatSidebarOpen}
-                />
-              )}
-
-              {/* Messages area - scrollable */}
-              <div className="bg-background flex flex-col flex-1 relative min-h-0 overflow-hidden">
-                <div className="flex-1 overflow-y-auto p-4">
-                  <div className="mx-auto w-full max-w-full sm:max-w-[768px] sm:min-w-[390px] flex flex-col space-y-4 pb-20">
-                    {messages === undefined ? (
-                      <div className="flex justify-center py-8">
-                        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                      </div>
-                    ) : (
-                      <SharedMessages
-                        messages={messages}
-                        shareDate={chat.share_date}
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {/* Chat input for logged-in users to continue the conversation */}
-                {!authLoading && user && messages && messages.length > 0 && (
-                  <ChatInput
-                    onSubmit={handleContinueChat}
-                    onStop={() => {}}
-                    onSendNow={() => {}}
-                    status={isForking ? "submitted" : "ready"}
-                    hasMessages={true}
-                    isNewChat={false}
-                    clearDraftOnSubmit={false}
-                  />
-                )}
-              </div>
-            </div>
-
-            {/* Desktop Computer Sidebar - fixed, independent scrolling */}
-            {!isMobile && (
-              <SharedComputerSidebarDesktop messages={messages || []} />
-            )}
-          </div>
-        </div>
+        {!authLoading && user ? <ChatLayout>{content}</ChatLayout> : content}
 
         {/* Mobile Computer Sidebar */}
         {isMobile && <SharedComputerSidebarMobile messages={messages || []} />}
-
-        {/* Overlay Chat Sidebar - Mobile screens for logged users */}
-        {isMobile && !authLoading && user && chatSidebarOpen && (
-          <div className="fixed inset-0 z-50 bg-background">
-            <SidebarProvider
-              open={chatSidebarOpen}
-              onOpenChange={setChatSidebarOpen}
-              defaultOpen={false}
-            >
-              <MainSidebar />
-            </SidebarProvider>
-          </div>
-        )}
       </div>
     </SharedChatProvider>
   );
