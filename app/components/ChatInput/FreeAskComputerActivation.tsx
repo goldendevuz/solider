@@ -9,12 +9,10 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useDetectedPlatform } from "@/app/download/DownloadSection";
-import { redirectToPricing } from "@/app/hooks/usePricingDialog";
 import { useTauri } from "@/app/hooks/useTauri";
 import {
   captureAuthenticatedEvent,
   captureComputerActivationImpression,
-  captureUpgradeCtaImpression,
 } from "@/lib/analytics/client";
 import { useI18n } from "@/app/contexts/I18nContext";
 
@@ -25,7 +23,6 @@ export function FreeAskComputerActivation() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const capturedImpressionRef = useRef(false);
-  const capturedUpgradeImpressionRef = useRef(false);
   const detectedPlatform = useDetectedPlatform();
   const { isTauri } = useTauri();
 
@@ -51,18 +48,6 @@ export function FreeAskComputerActivation() {
     capture();
     return () => clearTimeout(retry);
   }, [isTauri]);
-
-  useEffect(() => {
-    if (!open || capturedUpgradeImpressionRef.current) return;
-
-    capturedUpgradeImpressionRef.current = true;
-    captureUpgradeCtaImpression({
-      surface: ANALYTICS_SURFACE,
-      source: ANALYTICS_SOURCE,
-      from_tier: "free",
-      cta_text: "Upgrade for Cloud Agent",
-    });
-  }, [open]);
 
   if (isTauri) return null;
 
@@ -92,16 +77,6 @@ export function FreeAskComputerActivation() {
       platform: detectedPlatform?.platform ?? "unknown",
     });
     setOpen(false);
-  };
-
-  const handleCloudUpgrade = () => {
-    setOpen(false);
-    redirectToPricing({
-      surface: ANALYTICS_SURFACE,
-      source: ANALYTICS_SOURCE,
-      from_tier: "free",
-      cta_text: "Upgrade for Cloud Agent",
-    });
   };
 
   return (
@@ -169,7 +144,7 @@ export function FreeAskComputerActivation() {
         </div>
 
         <div className="border-t p-3">
-          <div className="mb-3 flex items-start gap-2">
+          <div className="flex items-start gap-2">
             <Cloud
               className="mt-0.5 size-5 shrink-0 text-muted-foreground"
               aria-hidden="true"
@@ -183,16 +158,6 @@ export function FreeAskComputerActivation() {
               </p>
             </div>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="w-full"
-            onClick={handleCloudUpgrade}
-            data-testid="free-ask-cloud-upgrade"
-          >
-            {t("desktopActivation.upgradeCloudAgent")}
-          </Button>
         </div>
       </PopoverContent>
     </Popover>

@@ -2191,7 +2191,6 @@ export const en = {
     cloudComputer: "Cloud Computer",
     cloudComputerDesc:
       "An always-available workspace for Agent, with no local setup.",
-    upgradeCloudAgent: "Upgrade for Cloud Agent",
   },
   chatToasts: {
     taskNotFoundTitle: "Task Not Found",

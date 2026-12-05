@@ -196,10 +196,6 @@ interface GlobalStateType {
   initializeChat: (chatId: string, fromRoute?: boolean) => void;
   initializeNewChat: () => void;
 
-  // Team pricing dialog state
-  teamPricingDialogOpen: boolean;
-  setTeamPricingDialogOpen: (open: boolean) => void;
-
   // Team welcome dialog state
   teamWelcomeDialogOpen: boolean;
   setTeamWelcomeDialogOpen: (open: boolean) => void;
@@ -823,12 +819,6 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
     setSandboxPreference,
   ]);
 
-  // Initialize team pricing dialog from URL hash
-  const [teamPricingDialogOpen, setTeamPricingDialogOpen] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.location.hash === "#team-pricing-seat-selection";
-  });
-
   // Initialize team welcome dialog from URL parameter
   const [teamWelcomeDialogOpen, setTeamWelcomeDialogOpen] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -1067,29 +1057,6 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
     refreshAuthTokenAfterEntitlementRefresh,
     setSubscriptionWithNormalize,
   ]);
-
-  // Listen for hash changes to sync team pricing dialog state
-  useEffect(() => {
-    const handleHashChange = () => {
-      if (typeof window === "undefined") return;
-      const shouldOpen =
-        window.location.hash === "#team-pricing-seat-selection";
-
-      // Only update state if it differs to avoid infinite loops
-      if (teamPricingDialogOpen !== shouldOpen) {
-        setTeamPricingDialogOpen(shouldOpen);
-      }
-    };
-
-    // Listen for hash changes
-    window.addEventListener("hashchange", handleHashChange);
-    window.addEventListener("popstate", handleHashChange);
-
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-      window.removeEventListener("popstate", handleHashChange);
-    };
-  }, [teamPricingDialogOpen]);
 
   // Listen for URL changes to sync team welcome dialog state
   useEffect(() => {
@@ -1408,9 +1375,6 @@ const GlobalStateProviderInner: React.FC<GlobalStateProviderProps> = ({
     toggleChatSidebar,
     initializeChat,
     initializeNewChat,
-
-    teamPricingDialogOpen,
-    setTeamPricingDialogOpen,
 
     teamWelcomeDialogOpen,
     setTeamWelcomeDialogOpen: setTeamWelcomeDialogOpenWithUrl,
