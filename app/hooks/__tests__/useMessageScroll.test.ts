@@ -210,4 +210,32 @@ describe("useMessageScroll touch navigation", () => {
     expect(mockStopScroll).not.toHaveBeenCalled();
     unmount();
   });
+
+  it("escapes sticky follow on an upward wheel scroll", () => {
+    const { unmount } = renderHook(() => useMessageScroll("user-2"));
+    const scrollElement = mockScrollElement!;
+
+    act(() => {
+      scrollElement.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: -120, bubbles: true }),
+      );
+    });
+
+    expect(mockStopScroll).toHaveBeenCalledTimes(1);
+    unmount();
+  });
+
+  it("ignores a downward wheel scroll", () => {
+    const { unmount } = renderHook(() => useMessageScroll("user-2"));
+    const scrollElement = mockScrollElement!;
+
+    act(() => {
+      scrollElement.dispatchEvent(
+        new WheelEvent("wheel", { deltaY: 120, bubbles: true }),
+      );
+    });
+
+    expect(mockStopScroll).not.toHaveBeenCalled();
+    unmount();
+  });
 });
