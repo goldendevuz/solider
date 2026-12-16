@@ -33,7 +33,7 @@ services:
   # shunday vaqti-vaqti bilan uzilish xavfi bor; shu sabab bu avval productionga
   # emas, avval staging/parallel sinovga tavsiya etiladi.
   convex-backend:
-    image: ghcr.io/get-convex/convex-backend:latest
+    image: ghcr.io/convex/convex-backend:latest
     environment:
       INSTANCE_NAME: ${CONVEX_INSTANCE_NAME:-solider}
       INSTANCE_SECRET: ${CONVEX_INSTANCE_SECRET:?CONVEX_INSTANCE_SECRET .env da shart (openssl rand -hex 32)}
@@ -48,7 +48,7 @@ services:
     profiles: ["full"]
 
   convex-dashboard:
-    image: ghcr.io/get-convex/convex-dashboard:latest
+    image: ghcr.io/convex/convex-dashboard:latest
     environment:
       NEXT_PUBLIC_DEPLOYMENT_URL: ${CONVEX_CLOUD_ORIGIN:-http://127.0.0.1:3210}
     ports:

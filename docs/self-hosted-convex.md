@@ -34,8 +34,16 @@ qilish va ma'lumot import qilish uchun kerak.
 ```bash
 npx convex deploy \
   --admin-key "$CONVEX_ADMIN_KEY" \
-  --url http://127.0.0.1:3210
+  --url http://127.0.0.1:3210 \
+  --typecheck disable
 ```
+
+`--typecheck disable` is needed because `convex/tsconfig.json` has no `@/*`
+path mapping, so Convex's own typecheck can't resolve `@/lib/...` imports
+used in `convex/__tests__/*` and a few `convex/*.ts` files -- pre-existing,
+unrelated to self-hosting (CI doesn't run `npx convex deploy` at all, so it
+was never hit before). Project-wide `tsc`/tests still run and catch real
+type errors; this only skips Convex CLI's separate, narrower check.
 
 ## 3-qadam: Convex Cloud'dan ma'lumotlarni ko'chirish
 
