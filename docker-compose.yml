@@ -17,6 +17,47 @@ name: hackerai
 # "Rate limiting service unavailable: fetch failed" in production. A
 # managed Redis in the same region removes that dependency entirely.
 services:
+  # Self-hosted Convex (ochiq-manba, bepul) -- Convex Cloud'ning Free tarifda
+  # fayl yuklash amallarini (S3 presigned URL generatsiyasi action sifatida)
+  # to'lovli tarifga bog'lab qo'yishi sababli ko'chirildi. Birinchi marta
+  # ishga tushirgach: `docker compose --profile full logs convex-backend |
+  # grep "generated admin key"` bilan admin kalitni oling, keyin
+  # `npx convex dev --once --admin-key <kalit> --url http://127.0.0.1:${CONVEX_PORT:-3210}`
+  # bilan funksiyalarni deploy qiling va Convex Cloud'dagi ma'lumotlarni
+  # `npx convex export`/`import` orqali ko'chiring.
+  #
+  # Diqqat: bu host'ning uy internetida Trigger.dev kabi tashqi bulut
+  # worker'lari uchun ishonchlilik muammosi avval Redis'da chiqqan edi
+  # (shu faylning yuqoridagi izohiga qarang) -- agar Trigger.dev yoki WorkOS
+  # webhook'lari Convex HTTP Actions URL'iga tashqaridan murojaat qilsa, xuddi
+  # shunday vaqti-vaqti bilan uzilish xavfi bor; shu sabab bu avval productionga
+  # emas, avval staging/parallel sinovga tavsiya etiladi.
+  convex-backend:
+    image: ghcr.io/convex/convex-backend:latest
+    environment:
+      INSTANCE_NAME: ${CONVEX_INSTANCE_NAME:-solider}
+      INSTANCE_SECRET: ${CONVEX_INSTANCE_SECRET:?CONVEX_INSTANCE_SECRET .env da shart (openssl rand -hex 32)}
+      CONVEX_CLOUD_ORIGIN: ${CONVEX_CLOUD_ORIGIN:-http://127.0.0.1:3210}
+      CONVEX_SITE_ORIGIN: ${CONVEX_SITE_ORIGIN:-http://127.0.0.1:3211}
+    ports:
+      - "127.0.0.1:${CONVEX_PORT:-3210}:3210"
+      - "127.0.0.1:${CONVEX_SITE_PORT:-3211}:3211"
+    volumes:
+      - convex_data:/convex/data
+    restart: unless-stopped
+    profiles: ["full"]
+
+  convex-dashboard:
+    image: ghcr.io/convex/convex-dashboard:latest
+    environment:
+      NEXT_PUBLIC_DEPLOYMENT_URL: ${CONVEX_CLOUD_ORIGIN:-http://127.0.0.1:3210}
+    ports:
+      - "127.0.0.1:${CONVEX_DASHBOARD_PORT:-6791}:6791"
+    depends_on:
+      - convex-backend
+    restart: unless-stopped
+    profiles: ["full"]
+
   web:
     # CI (.github/workflows/deploy.yml) builds this on GitHub's runners and
     # pushes it to GHCR. `docker compose pull && up -d` on the server just
@@ -56,3 +97,6 @@ services:
       - web
     restart: unless-stopped
     profiles: ["tunnel"]
+
+volumes:
+  convex_data:
