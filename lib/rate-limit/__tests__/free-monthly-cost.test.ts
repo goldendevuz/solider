@@ -44,6 +44,25 @@ describe("free monthly cost limit", () => {
     return isolatedModule!;
   };
 
+  it("does not cap an owner listed in FREE_OWNER_EMAILS", async () => {
+    process.env.FREE_OWNER_EMAILS = "other@example.com, Owner@example.com";
+    process.env.ACCOUNT_IDENTITY_HMAC_SECRET = "test-secret";
+    mockCreateRedisClient.mockReturnValue({ get: mockGet, eval: mockEval });
+    mockGet.mockResolvedValue(10_000_000);
+    const { checkFreeMonthlyCostLimit } = getIsolatedModule();
+    const { createFreeQuotaSubject } = require("@/lib/auth/free-quota-subject");
+
+    const owner = createFreeQuotaSubject("owner@example.com");
+    await expect(checkFreeMonthlyCostLimit(owner)).resolves.toMatchObject({
+      rateLimitSkipped: true,
+    });
+    await expect(
+      checkFreeMonthlyCostLimit(createFreeQuotaSubject("x@example.com")),
+    ).rejects.toThrow("exceeded");
+    delete process.env.FREE_OWNER_EMAILS;
+    delete process.env.ACCOUNT_IDENTITY_HMAC_SECRET;
+  });
+
   it("checks the default $0.25 monthly free cost cap", async () => {
     mockCreateRedisClient.mockReturnValue({ get: mockGet, eval: mockEval });
     mockGet.mockResolvedValue(1250);
