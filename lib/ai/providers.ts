@@ -1382,7 +1382,7 @@ export const getOpenRouterProviderRoutingForModel = (
 };
 
 const buildProviderMap = (
-  or: OpenRouterInstance,
+  orPaid: OpenRouterInstance,
   // Preserve the DeepSeek alias used by paid daily free allowance rescue.
   // Regular free Ask uses ask-model-free-glm with low reasoning per request.
   freeAskModelSlug = DEEPSEEK_V4_FLASH_VISION_SLUG,
@@ -1394,10 +1394,13 @@ const buildProviderMap = (
   // should stay cheap regardless of who triggered it) resolve through
   // `orFree` instead of `or`, so Auto for a free account and an explicitly
   // picked paid-looking tier are no longer the same pool.
-  orFree: OpenRouterInstance = or,
+  orFree: OpenRouterInstance = orPaid,
+  // Solider.uz: only the explicitly picked DeepSeek key may spend money; Auto,
+  // fallbacks and background calls all resolve through the free pool.
+  or: OpenRouterInstance = orFree,
 ) =>
   ({
-    [DEEPSEEK_1017_MODEL_KEY]: or(DEEPSEEK_1017_SLUG),
+    [DEEPSEEK_1017_MODEL_KEY]: orPaid(DEEPSEEK_1017_SLUG),
     "ask-model": or(GROK_4_6_SLUG),
     "ask-model-free": orFree(freeAskModelSlug),
     "ask-model-free-glm": orFree(GLM_5_3_FLASH_SLUG),
