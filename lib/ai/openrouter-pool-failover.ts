@@ -31,11 +31,15 @@ export const parsePool = (raw: string | undefined): string[] => [
 const urlOf = (url: Parameters<typeof fetch>[0]): string =>
   String(typeof url === "object" && "url" in url ? url.url : url);
 
+/** `getPools()` = [pullik, bepul]. Pullik havzada pul tugasa bepulga o'tadi. */
 export const createPoolFailoverFetch =
   (baseFetch: typeof fetch, getPools: () => string[][]): typeof fetch =>
   async (url, init) => {
     const response = await baseFetch(url, init);
-    if (response.ok || !RETRY_STATUSES.has(response.status)) return response;
+    // 403 = OpenRouter key limit; it only matters for the paid -> free switch.
+    const retryable = (status: number) =>
+      RETRY_STATUSES.has(status) || status === 403;
+    if (response.ok || !retryable(response.status)) return response;
     if (!urlOf(url).endsWith("/chat/completions")) return response;
     if (typeof init?.body !== "string") return response;
 
@@ -48,21 +52,23 @@ export const createPoolFailoverFetch =
     const sent = Array.isArray(body.models) ? (body.models as string[]) : [];
     if (sent.length === 0) return response;
 
-    const pool = getPools().find(
-      (candidate) =>
-        candidate.length > OPENROUTER_MODELS_PER_REQUEST &&
-        candidate[0] === sent[0],
-    );
-    if (!pool) return response;
+    const [paid = [], free = []] = getPools();
+    let chunks: string[][] = [];
+    if (paid.length > 0 && paid[0] === sent[0]) {
+      chunks = [...chunkPool(paid).slice(1), ...chunkPool(free)];
+    } else if (response.status !== 403) {
+      const pool = [paid, free].find((candidate) => candidate[0] === sent[0]);
+      chunks = chunkPool(pool ?? []).slice(1);
+    }
 
-    for (const chunk of chunkPool(pool).slice(1)) {
+    for (const chunk of chunks) {
       if (init.signal?.aborted) break;
       const retry = await baseFetch(url, {
         ...init,
         body: JSON.stringify({ ...body, model: chunk[0], models: chunk }),
       });
       if (retry.ok) return retry;
-      if (!RETRY_STATUSES.has(retry.status)) return retry;
+      if (!retryable(retry.status)) return retry;
     }
     return response;
   };

@@ -6,6 +6,7 @@ import {
 import { POINTS_PER_DOLLAR } from "./token-bucket";
 import { createRedisClient } from "./redis";
 import { getLimitPressureContext } from "@/lib/limit-pressure";
+import { createFreeQuotaSubject } from "@/lib/auth/free-quota-subject";
 
 const RECORD_FREE_MONTHLY_COST_SCRIPT = `
 local key = KEYS[1]
@@ -66,6 +67,12 @@ const getLimitMessage = (reset: number) =>
     timeZone: "UTC",
   })}.`;
 
+// Solider.uz change: the deployment owner is only bounded by the provider key.
+const isOwnerSubject = (subject: string): boolean =>
+  (process.env.FREE_OWNER_EMAILS ?? "")
+    .split(",")
+    .some((email) => createFreeQuotaSubject(email) === subject);
+
 /** Enforce the configured monthly cost cap for a free quota subject. */
 export async function checkFreeMonthlyCostLimit(
   quotaSubject: string,
@@ -77,8 +84,8 @@ export async function checkFreeMonthlyCostLimit(
   const { bucket, reset } = getCurrentUtcMonthWindow();
   const redis = createRedisClient();
 
-  if (!redis) {
-    if (process.env.NODE_ENV !== "production") {
+  if (!redis || isOwnerSubject(quotaSubject)) {
+    if (!!redis || process.env.NODE_ENV !== "production") {
       return {
         monthlyLimitPoints: limitPoints,
         monthlyRemainingAtStart: limitPoints,

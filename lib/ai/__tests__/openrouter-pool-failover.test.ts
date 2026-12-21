@@ -37,6 +37,22 @@ describe("chunkPool / parsePool", () => {
 });
 
 describe("createPoolFailoverFetch", () => {
+  it.each([402, 403])(
+    "switches from the paid pool to the free pool on %i",
+    async (status) => {
+      const base = jest.fn(async (_u: unknown, init?: RequestInit) => {
+        const models = JSON.parse(init!.body as string).models as string[];
+        return new Response("x", { status: models[0] === "f" ? 200 : status });
+      });
+      const f = createPoolFailoverFetch(base as unknown as typeof fetch, () => [
+        ["p", "q"],
+        ["f", "g"],
+      ]);
+      expect((await f(URL_, req(["p", "q"]))).status).toBe(200);
+      expect(base).toHaveBeenCalledTimes(2);
+    },
+  );
+
   it("retries the next chunk after a 429 and returns the first success", async () => {
     const base = jest.fn(async (_u: unknown, init?: RequestInit) => {
       const models = JSON.parse(init!.body as string).models as string[];
